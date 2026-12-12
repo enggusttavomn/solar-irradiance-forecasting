@@ -1,0 +1,41 @@
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{MAE cumulativo médio entre localidades (W/m$^2$) no horizonte final
+de cada tarefa. O primeiro bloco mostra a comparação principal sem
+quantização. Os demais usam o mesmo número de níveis de GHI para os cinco
+modelos em cada bloco. Alvos e saídas permanecem contínuos. O negrito e o
+sublinhado identificam o menor e o segundo menor MAE em cada tarefa e condição
+de entrada.}
+\label{tab:quantization_five}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Níveis da GHI de entrada & Modelo & 72 h & 30 d & 1 mês & 6 meses \\
+\midrule
+Sem quantização & TimesNet & \textbf{47,91} & \textbf{42,17} & \underline{13,86} & \textbf{14,20} \\
+ & Persistência & 58,11 & 60,28 & 35,09 & 91,89 \\
+ & Sazonal ingênuo & 65,90 & 58,78 & 16,94 & 18,00 \\
+ & Transformer & \underline{53,21} & \underline{43,88} & \textbf{13,12} & \underline{14,43} \\
+ & LSTM & 54,09 & 44,18 & 14,27 & 14,76 \\
+\midrule
+64 níveis & TimesNet & \textbf{47,93} & \textbf{42,17} & \underline{13,79} & \textbf{14,08} \\
+ & Persistência & 58,29 & 60,28 & 35,21 & 91,97 \\
+ & Sazonal ingênuo & 66,04 & 58,85 & 16,85 & 17,88 \\
+ & Transformer & \underline{53,21} & \underline{43,88} & \textbf{13,04} & \underline{14,40} \\
+ & LSTM & 53,52 & 44,21 & 14,27 & 14,75 \\
+\midrule
+128 níveis & TimesNet & \textbf{47,90} & \textbf{42,17} & \underline{13,94} & \textbf{14,22} \\
+ & Persistência & 58,15 & 60,28 & 35,11 & 91,94 \\
+ & Sazonal ingênuo & 65,93 & 58,78 & 17,00 & 18,06 \\
+ & Transformer & \underline{53,22} & \underline{43,88} & \textbf{13,15} & \underline{14,49} \\
+ & LSTM & 54,29 & 44,62 & 14,29 & 14,76 \\
+\midrule
+256 níveis & TimesNet & \textbf{47,92} & \textbf{42,17} & \underline{13,92} & \textbf{14,21} \\
+ & Persistência & 58,12 & 60,27 & 35,06 & 91,82 \\
+ & Sazonal ingênuo & 65,91 & 58,79 & 16,97 & 18,03 \\
+ & Transformer & 53,22 & \underline{43,89} & \textbf{13,10} & \underline{14,43} \\
+ & LSTM & \underline{53,18} & 44,41 & 14,27 & 14,78 \\
+\bottomrule
+\end{tabular}
+\end{table}

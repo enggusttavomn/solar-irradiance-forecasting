@@ -1,0 +1,112 @@
+\section{Detailed Forecasting Algorithms}
+
+The algorithms describe the experiment that produced the forecasts analyzed
+here. Each input variant was evaluated separately, with the same forecast
+origins and observed targets for all five models. We analyzed the existing
+results without repeating the training runs.
+
+\setcounter{algorithm}{0}
+\renewcommand{\thealgorithm}{S\arabic{algorithm}}
+
+\begin{algorithm}[H]
+\caption{Causal preparation and common input variants}
+\label{alg:supp-block-a}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Site time series, resolution $r$, context $C$, horizon $H$ and cutoff dates
+\Ensure Common observed target keys and four input variants per model
+\For{each site}
+ \State Parse, sort, and verify a complete nonnegative GHI series
+ \State Aggregate daily values into civil-month means for monthly tasks
+ \State Fit selection scale before 2023 and refit scale before 2024
+ \State Construct causal windows with complete targets inside each partition
+ \State Verify origin counts, boundaries, input hashes, and observed targets
+ \State Index the historical observations by calendar date for seasonal forecasts
+ \For{each $v\in\{0,64,128,256\}$}
+  \State Transform only historical inputs using $Q_v$ and the proper site scale
+  \State Keep targets continuous and record clipping and rounding diagnostics
+ \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Epoch selection, refitting and averaging of neural forecasts}
+\label{alg:supp-block-b}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Registered task-specific settings, input variants, partitions, and seeds
+\Ensure Forecasts for each seed and their mean for the daily and monthly tasks
+\State $\mathcal M\gets\{\mathrm{TimesNet,Transformer,LSTM}\}$
+\State $\mathcal S\gets\{42\}$ for the hourly task and $\{11,23,42,67,89\}$ for the other tasks
+\For{each variant and $(m,s)\in\mathcal M\times\mathcal S$}
+ \State Verify contract and source hashes of the completed run
+ \State Train with the recorded loss function and the scale fitted to data before 2023
+ \State Select $E^\star$ on the 2023 validation set by minimizing macro-MAE in physical units for TimesNet
+ \Statex \hspace{\algorithmicindent}and normalized MSE for Transformer and LSTM
+ \State Save the validation forecasts and discard the fitted weights
+ \State Reinitialize with $s$ and fit for $E^\star$ epochs using windows before 2024
+ \State Generate direct 2024 forecasts with fixed weights and input variant
+ \State Invert site scaling before physical post-processing
+\EndFor
+\For{each model and input variant in the daily and monthly tasks}
+ \State Average the five forecasts point by point in physical units before applying bounds
+\EndFor
+\State Use the recorded forecasts for evaluation without retraining
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Direct forecasting with the three neural networks}
+\label{alg:supp-forward}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Fitted model $m$, scaled GHI history $\mathbf x$, site identifier and horizon $H$
+\Ensure A continuous length-$H$ forecast on the site scale
+\If{$m=\mathrm{TimesNet}$}
+ \State Standardize the current window, retaining its mean and variance
+ \State Add the value, relative position and learned site embeddings
+ \State Select nonzero FFT periods separately for each sample
+ \State Reshape the sequence into a grid for each period and apply the Inception blocks
+ \State Restore the sequence, weight branches by amplitude and normalize after the residual connection
+ \State Project time from $C$ to $H$ and channels to scalar GHI
+ \State Reverse within-window standardization
+\ElsIf{$m=\mathrm{LSTM}$}
+ \State Encode the context with one 32-unit LSTM layer
+ \State Concatenate the final hidden state and the 8-dimensional site embedding
+ \State Pass the concatenated vector through a linear layer with $H$ outputs
+\Else
+ \State Embed scalar GHI, relative positions, and projected site identity
+ \State Encode historical context with two full-attention layers
+ \State Decode the last $\lfloor C/2\rfloor$ observations followed by $H$ zeros
+ \State Use causal full self-attention and full cross-attention
+ \State Normalize and project the final $H$ positions to scalar GHI
+\EndIf
+\State Return the vector without feedback of previous predictions
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Reference forecasts and common cumulative evaluation}
+\label{alg:supp-baselines}
+\label{alg:supp-block-c}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Historical GHI, target identifiers, common input variant and neural forecasts
+\Ensure Cumulative metrics at each site and their equally weighted means across sites
+\State For persistence, retrieve the previous day's hourly profile or the latest daily or monthly mean
+\State For the seasonal na\"ive method, retrieve the matching prior-year values, accounting for leap days
+\State Verify that all retrieved timestamps precede the origin
+\State Apply the common input transformation to the retrieved history and restore physical units
+\State Repeat reference values according to their registered lag rule
+\State Apply the zero lower bound to all forecasts and the solar elevation mask to hourly forecasts
+\State Assert equality of observed target and forecast keys across models
+\For{each site, task, variant, and declared checkpoint $h$}
+ \State Evaluate every origin and lead pair over steps $1{:}h$
+ \State Record MAE, MSE, RMSE, nRMSE, and $R^2$
+\EndFor
+\State Average site metrics with equal weights
+\State Rank models separately by task, horizon, metric and input variant
+\State Attach geographic context after scores are fixed
+\end{algorithmic}
+\end{algorithm}

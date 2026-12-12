@@ -1,0 +1,29 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+In the retrospective 2024 test, TimesNet's lead in MAE was most consistent
+across sites in the hourly and daily tasks. Among the five models, it had
+the lowest cumulative MAE at all ten sites over 72 hours and at nine of
+the ten over 30 days. This pattern held with unquantized inputs and with
+inputs quantized to 64, 128 or 256 levels.
+
+With unquantized inputs, TimesNet's site-averaged MAE over 72 hours was
+9.95\% lower than that of the runner-up, Transformer, and 17.54\% lower
+than that of persistence. Over 30 days, its MAE was 28.25\% lower than
+that of the annual seasonal na\"ive forecast. For the next month's mean,
+Transformer led TimesNet by 0.74~W/m$^2$. In the exploratory six-month
+task, TimesNet ranked first at three sites and outperformed the seasonal
+baseline at nine. Averaged across all ten sites, its MAE was the lowest
+of the five, just 0.23~W/m$^2$ below Transformer's.
+
+Under every input condition, TimesNet outperformed both deterministic
+baselines in site-averaged MAE on all four tasks and ranked first among
+the five models on three of them. TimesNet had the lowest RMSE over
+72 hours, and Transformer led in the other three tasks.
+
+Preliminary 2024 results informed TimesNet tuning, so our conclusions
+apply to the configurations tested. A test in another year with matched
+validation criteria and tuning budgets would help isolate the effect of
+architecture. We propose testing stability by varying the hourly training
+seed, measuring daylight-only MAE and evaluating six-month forecasts from
+more than seven origins per site.

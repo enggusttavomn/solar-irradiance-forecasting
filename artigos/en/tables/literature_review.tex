@@ -1,0 +1,148 @@
+\begin{table}[!htbp]
+\centering
+\caption{Studies of solar forecasts for the next few minutes or hours.
+Differences in targets and test protocols preclude a direct ranking of
+results.}
+\label{tab:literature_review}
+\label{tab:literature_review_short}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\toprule
+\textbf{Study} & \textbf{Target and scope} & \textbf{Inputs and processing} &
+\textbf{Predictor} & \textbf{Horizon and evaluation design} \\
+\midrule
+Chow et al.\ \cite{chow2011} &
+GHI and cloud conditions at the UC San Diego test bed &
+30-s total-sky images, clear-sky library, cloud map, shadows, and motion vectors &
+Image-based physical nowcast &
+Cloud forecasts up to 5~min ahead. Six pyranometers on four partly cloudy days. Qualitative GHI assessment \\
+
+Li et al.\ \cite{li2025timesnet} &
+Ultra-short-term GHI &
+Multimodal feature fusion of irradiance history and sky images &
+TimesNet and T2T-ViT &
+Multimodal prediction of six 10-min steps up to 1~h ahead \\
+
+Guariso et al.\ \cite{guariso2020} &
+Hourly GHI at an Italian station, with transfer to other sites &
+Autoregressive irradiance windows without decomposition &
+Feed-forward and LSTM networks &
+1--12~h. Recursive, horizon-specific and multi-output strategies. Persistence and clear-sky baselines \\
+
+Huang et al.\ \cite{huang2021} &
+Hourly irradiance at Denver, Clark, and Folsom &
+Irradiance and weather history with next-hour forecasts of temperature, humidity and wind speed. Wavelet packet decomposition &
+WPD--CNN--LSTM--MLP hybrid &
+Forecasts 1~h ahead compared with individual networks and climatology--persistence \\
+
+Chen and Zhou \cite{chen2026informer} &
+GHI in Beijing during summer and winter &
+Weather inputs sampled every 10, 30 and 60~min, rolling windows and LIME analysis &
+Improved-Informer &
+Short-term forecasts compared across sampling intervals and seasons \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Studies of day-ahead solar forecasting and direct multi-step
+prediction.}
+\label{tab:literature_review_multistep}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\toprule
+\textbf{Study} & \textbf{Target and scope} & \textbf{Inputs and processing} &
+\textbf{Predictor} & \textbf{Horizon and evaluation design} \\
+\midrule
+Cheng et al.\ \cite{cheng2021} &
+Daytime hourly irradiance in Taiwan under tropical and subtropical marine conditions &
+Previous days of irradiance and selected temperature, humidity, and rainfall observations or forecasts &
+One-dimensional CNN, LSTM, skip concatenation, and dense output &
+From the next day to 7~days ahead in a deployment test with limited data \\
+
+Voyant et al.\ \cite{voyant2022} &
+Solar-radiation series from sites in multiple climates &
+Statistical structure of the target with little or no training history &
+Five na\"ive references (including a second-order autoregressive model) and their forecast combination &
+Direct multi-step benchmark evaluated with several complementary metrics \\
+
+Zhao et al.\ \cite{zhao2024timesnet} &
+Hourly solar radiation &
+ICEEMDAN-decomposed solar-radiation sequences combined with meteorological data &
+ICEEMDAN--TimesNet &
+Week-ahead forecasts compared with alternative multi-step models \\
+
+
+
+Umar et al.\ \cite{umar2026daily} &
+Daily solar irradiance at Abu Dhabi, Aswan, Islamabad, and Longreach &
+Gaussian-weighted lag embeddings of historical atmospheric dynamics and future clear-sky potential &
+Fifteen horizon-specific submodels with clear-sky cross-attention and decorrelated bagging &
+1--15~days. Comparison with gradient boosting and deep learning models, including PatchTST \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Studies of monthly forecasts, forecasts across climates and forecasts
+at multiple time resolutions.}
+\label{tab:literature_review_long}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\toprule
+\textbf{Study} & \textbf{Target and scope} & \textbf{Inputs and processing} &
+\textbf{Predictor} & \textbf{Horizon and evaluation design} \\
+\midrule
+Ozoegwu \cite{ozoegwu2019} &
+Monthly-mean daily global solar radiation at selected locations &
+Radiation history and month-number information &
+NAR, NARX, and hybrid ANN &
+Comparison of three neural models for monthly forecasts \\
+
+Zhu et al.\ \cite{zhu2024} &
+Solar irradiance in a photovoltaic-greenhouse setting &
+Weather variable combinations and training history lengths &
+TimesNet, Informer, Transformer, and Pyraformer &
+Nine forecast horizons analyzed by season, input combination and training history length \\
+
+Cabral et al.\ \cite{cabral2026} &
+GHI at 40 locations spanning multiple climate classes &
+GHI-only pipeline with monthly aggregation and 128-level quantization &
+GPT-Neo and contemporary neural competitors &
+60 monthly outputs (five years) evaluated by site and in aggregate \\
+
+Li et al.\ \cite{li2026monthly} &
+Monthly GHI over China, with station-based validation &
+JMA/MRI-CPS3 hindcasts and ERA5 reanalysis with EOF-based predictor selection &
+Decision tree, random forest, gradient-boosted trees, naive Bayes, linear regression, and their ensemble mean &
+Monthly forecasts with independent validation from February 2022 to January 2024 \\
+
+Shi et al.\ \cite{shi2026multiscale} &
+Multi-scale solar irradiance &
+B-splines with adaptive knots and functional LSTM mapping &
+2D-TFM &
+Hourly and minute-level forecasts with output at arbitrary time resolutions \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{minipage}{0.96\linewidth}
+\scriptsize
+\textit{Abbreviations in
+Tables~\ref{tab:literature_review_short}--\ref{tab:literature_review_long}.}
+ANN, artificial neural network. CNN, convolutional neural network. EOF,
+empirical orthogonal function. ERA5, fifth-generation ECMWF atmospheric
+reanalysis. GHI, global horizontal irradiance. ICEEMDAN, improved complete
+ensemble empirical mode decomposition with adaptive noise. LIME, local
+interpretable model-agnostic explanations. LSTM, long short-term memory. MLP,
+multilayer perceptron. NAR, nonlinear autoregressive. NARX, nonlinear
+autoregressive with exogenous inputs. WPD, wavelet packet decomposition.
+\end{minipage}
+\end{table}

@@ -1,0 +1,21 @@
+% Tradução da tabela gerada por ferramentas/gerar_metodo_reuniao_20261119.py.
+\begin{table*}[!t]
+\centering
+\caption{Parâmetros treináveis por tarefa, incluindo vieses e
+representações das localidades. Os vetores posicionais fixos ficam fora da
+contagem. O ajuste da TimesNet por tarefa levou a diferentes larguras. A
+capacidade varia entre redes.}
+\label{tab:model_capacity}
+\footnotesize
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Tarefa & Contexto $\to$ saída & TimesNet & LSTM & Transformer \\
+\midrule
+Horária & 336 h $\to$ 72 h & 34.873 & 7.512 & 8.161 \\
+Diária & 365 d $\to$ 30 d & 13.725 & 5.790 & 8.161 \\
+Mensal principal & 12 meses $\to$ 1 mês & 10.622 & 4.601 & 8.161 \\
+Mensal exploratória & 12 meses $\to$ 6 meses & 2.823 & 4.806 & 8.161 \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,231 @@
+\section{Data and methods for reproducibility}
+\label{app:hyperparameters}
+
+The five-model results come from the audited input quantization study under
+the \texttt{atual} regime, with data from 2019--2024. The partitions below
+describe the 2024 evaluation. The paired comparison of training histories uses
+the separate dates and files listed in the section on data sources.
+
+\subsection{Temporal partitions}
+
+Table~\ref{tab:temporal_contract_complete} lists the first and last forecast
+origins in each partition, inclusive. We checked the target cutoff separately
+and retained only windows with all targets in the specified partition. The run
+records refer to initial training as \emph{adjustment}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Time partitions and expected number of complete forecast origins per
+site. Monthly dates identify the target month. They do not specify the
+forecast issue time.}
+\label{tab:temporal_contract_complete}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{0.15\linewidth}
+  >{\raggedright\arraybackslash}p{0.15\linewidth}
+  >{\raggedright\arraybackslash}p{0.35\linewidth}
+  >{\centering\arraybackslash}p{0.19\linewidth}
+  >{\centering\arraybackslash}p{0.08\linewidth}@{}}
+\toprule
+\textbf{Task} & \textbf{Partition} & \textbf{Origin-label range} &
+\textbf{Target cutoff} & \textbf{$N$} \\
+\midrule
+Hourly 336--72 & Initial training & 2019-01-15--2022-12-29 & 2022-12-31 & 1,445 \\
+ & Validation & 2023-01-01--2023-12-29 & 2023-12-31 & 363 \\
+ & Refit & 2019-01-15--2023-12-29 & 2023-12-31 & 1,810 \\
+ & Test & 2024-01-01--2024-12-28 & 2024-12-31 & 363 \\
+\addlinespace
+Daily 365--30 & Initial training & 2020-01-01--2022-12-02 & 2022-12-31 & 1,067 \\
+ & Validation & 2023-01-01--2023-12-02 & 2023-12-31 & 336 \\
+ & Refit & 2020-01-01--2023-12-02 & 2023-12-31 & 1,432 \\
+ & Test & 2024-01-01--2024-12-02 & 2024-12-31 & 337 \\
+\addlinespace
+Monthly 12--1 & Initial training & 2020-01-31--2022-12-31 & 2022-12-31 & 36 \\
+ & Validation & 2023-01-31--2023-12-31 & 2023-12-31 & 12 \\
+ & Refit & 2020-01-31--2023-12-31 & 2023-12-31 & 48 \\
+ & Test & 2024-01-31--2024-12-31 & 2024-12-31 & 12 \\
+\addlinespace
+Monthly 12--6 & Initial training & 2020-01-31--2022-07-31 & 2022-12-31 & 31 \\
+ & Validation & 2023-01-31--2023-07-31 & 2023-12-31 & 7 \\
+ & Refit & 2020-01-31--2023-07-31 & 2023-12-31 & 43 \\
+ & Test & 2024-01-31--2024-07-31 & 2024-12-31 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For monthly forecasts, the label 31 January identifies the forecast for the
+January mean. The input contains only complete months before January. The
+target cutoff is the calendar limit of the partition. The last observation may
+precede this limit. In the hourly task, the final test origin is midnight on
+28 December 2024. The 72 targets end at 23:00 on 30 December in local time
+with a fixed UTC offset. At western sites, the corresponding UTC timestamp can
+fall on 31 December.
+
+Data from 2019 provide the history for the first daily and monthly forecasts.
+We fitted each site's scale using observations before 1 January 2023 for
+selection and before 1 January 2024 for refitting. We recorded the observation
+count, minimum, maximum and effective range for each scale. During testing,
+the input window advanced at each origin and could incorporate earlier
+observations from that year as they became available. Model parameters and
+scales remained fixed.
+
+
+\subsection{Models, input variants, and fitting}
+
+Table~\ref{tab:hyperparameters} describes the configurations of TimesNet,
+Transformer and LSTM~\cite{wu2023,vaswani2017attention,hochreiter1997}. Each
+network receives a window of historical GHI and a site identifier and predicts
+the entire output vector directly. Inputs exclude future targets, weather
+variables, climate classes, coordinates, calendar embeddings and previous
+forecasts. Model capacity and tuning effort vary across networks.
+\input{tables/hyperparameters}
+
+In the unquantized control, site-specific min--max scaling preserves values
+outside the training range. For quantized inputs, we clipped normalized values
+to $[0,1]$ and rounded to the nearest of 64, 128 or 256 levels. Ties went to
+the even index. Weights and outputs remain in floating point, and the targets
+are continuous observations. Both deterministic baselines apply the same
+quantization rule to the historical values they retrieve.
+
+For the hourly and one-month tasks, TimesNet uses a model width of 16, a
+feed-forward width of 32, MAE loss and a learning rate of 0.0003. For the
+daily and six-month tasks, the respective widths are 8 and 16, the loss is
+Huber with a threshold of 0.1 and the learning rate is 0.001. All
+configurations use one TimesBlock, top-$k=3$, two convolution kernels and
+dropout of 0.1. The site embedding has the same width as the model.
+Transformer and LSTM use fixed configurations, MSE loss and a learning rate of
+0.001.
+
+TimesNet selects the epoch with the lowest site-averaged validation MAE in
+physical units after post-processing. Transformer and LSTM minimize normalized
+validation MSE. For refitting, we reinitialized each network with the same
+seed and trained it for the selected number of epochs using only windows
+before 2024. Table~\ref{tab:configuracao-treinamento} summarizes the epoch
+counts for the control.
+
+For the daily and monthly tasks, we converted forecasts from seeds 11, 23, 42,
+67 and 89 back to physical units before averaging and applying a lower bound
+of zero. For the hourly task, we used seed 42. We selected epochs and refitted
+each input variant separately. The main comparison uses unquantized inputs.
+Each sensitivity analysis uses the same number of levels for all five models.
+
+The configuration search and initial level selection used data from 2023.
+However, earlier inspection of the 2024 results motivated additional
+task-specific tuning of TimesNet. The comparison is retrospective and cannot
+isolate the effect of the architecture.
+
+Persistence repeats the last 24 hourly values cyclically or holds the latest
+daily or monthly mean constant. The annual seasonal na\"ive method retrieves
+the corresponding local hour, day or calendar month of the previous year. It
+maps 29 February to 28 February when needed. Every retrieved value predates
+the forecast origin and may precede the neural input window. Both baselines
+use the same input variant as the networks and are independent of random
+seeds.
+
+All forecasts have a lower bound of zero. In the hourly task, we computed
+solar elevation at minute 30 of the target interval with the recorded
+\texttt{pvlib} geometry~\cite{anderson2023}. We set forecasts to zero when the
+elevation was zero or negative. Daily and monthly forecasts have no upper
+bound.
+
+\subsection{Data sources and metric calculation}
+
+The source root is
+\path{acervo_tcc/resultados/quantizacao_todos_modelos_20260929/atual/}.
+Each task/model directory retains run contracts, frozen selections,
+status, and per-variant metrics. TimesNet reuse contracts point to the
+original completed experiments
+\path{quantizacao_timesnet_resolucoes_20260927/} (hourly/daily) and
+\path{quantizacao_timesnet_mensal_20260923/} (monthly).
+The joint numerical source is
+\path{acervo_tcc/resultados/relatorios/quantizacao_todos_modelos_20260929/auditoria_final_atual/metricas_auditadas.csv}.
+Its SHA-256 is
+\par\noindent\texttt{b75304b021d1bcf0\allowbreak{}7389ffe7e8668122\allowbreak{}029b9de85f0f9a31\allowbreak{}e0a751db22bdbbdc}.
+
+For all five models, we selected \texttt{regime=atual} and the test partition
+\texttt{particao=teste}. We computed cumulative metrics at each evaluated
+horizon and kept histories, partitions and input variants separate. We
+excluded single-lead metrics. We checked each macro metric against the
+arithmetic mean of its ten site values. Because MSE and RMSE are computed at
+each site before aggregation, the square of the site-averaged RMSE generally
+differs from the site-averaged MSE.
+
+Derived CSV files, source hashes and manifests are in
+\path{resultados/revisao_reuniao_20261119/}. The script
+\path{ferramentas/gerar_artefatos_cinco_modelos.py} generates the numerical
+results. The script \path{ferramentas/gerar_metodo_reuniao_20261119.py} uses
+the run contracts and selected epoch counts to generate the methods tables.
+Both preserve the source metrics without training models or reconstructing
+missing forecasts.
+
+The audit distinguishes the hourly and daily CUDA controls from earlier runs.
+For these tasks, LSTM moved from CPU to CUDA, and Transformer followed its
+recorded execution policy. We checked the monthly controls against earlier
+forecasts. A fixed seed does not guarantee identical results across devices or
+execution policies.
+
+The TimesNet source code identified by its hash selects Fourier periods
+separately for each sample. An earlier note describes selection by batch.
+Reproducing the evaluated procedure requires the identified code and the full
+run contract.
+
+The archive contains metrics and run contracts but lacks complete matching
+sets of individual forecasts, model checkpoints, raw inputs and software
+environments. Checking the metrics did not reproduce each forecast or
+independently audit every training operation. Full reproduction requires
+recovering the missing files. Assessing temporal generalization requires
+testing on another year. Absolute paths in the manifests describe the original
+execution environment and do not provide access to the files.
+
+\subsection{Geographic and meteorological provenance}
+
+The geographic CSV records the coordinate source, raster row and column,
+sampled cell center, point-to-cell distance, climate class and confidence. It
+also gives the product citation, file paths and checksums in
+Table~\ref{tab:context_hashes}. MD5 values identify the source files and do
+not guarantee their security.
+
+\begin{table}[!htbp]
+\centering
+\caption{Checksums for the geographic and weather data. The geographic
+sampling table records the raster MD5 values. The SHA-256 values identify the
+two derived CSV files.}
+\label{tab:context_hashes}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{0.31\linewidth}
+  >{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+\toprule
+\textbf{Asset} & \textbf{Role and recorded checksum} \\
+\midrule
+Beck present 1-km class raster & Site assignment (MD5)
+\texttt{fe8f23532bfb5923\allowbreak{}1a072398f0d9a7cb} \\
+Beck present 1-km confidence raster & Assignment confidence (MD5)
+\texttt{a87f331e406e4ef0\allowbreak{}2114e1350eb2dd01} \\
+Beck present 0.5-degree raster & Map background only (MD5)
+\texttt{78d09475fa4b0dbb\allowbreak{}004b6178cba47b4a} \\
+Beck class legend & Codes, descriptions, and colors (MD5)
+\texttt{f0632ca1b3b475d3\allowbreak{}de5a143c4ee1928f} \\
+\path{contexto_geografico.csv} & Sampled geographic table (SHA-256)
+\texttt{80b6e003a326d614\allowbreak{}2df03766c15a5dbe\allowbreak{}%
+28c7c1dc0be3c195\allowbreak{}df07a60b764f7f41} \\
+\path{contexto_meteorologico_2024.csv} & Historical NASA POWER context (SHA-256)
+\texttt{7fbf97076193f246\allowbreak{}7e0092cf6b0d2c9a\allowbreak{}%
+00ea19c84f354b28\allowbreak{}f1736f5bba95f4b5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We used the 1980--2016 Köppen--Geiger map by Beck et al.~\cite{beck2018} at a
+nominal resolution of 1~km. Confidence measures agreement among the 12 maps
+used to assign each class. The NASA POWER file contains 3,660 site-day records
+for 2024 in local solar time. The JSON manifest records query URLs and SHA-256
+hashes of cached responses~\cite{nasapowerdaily}. We added weather variables
+after computing the forecast errors. These variables were excluded from model
+inputs and targets and did not guide model or metric selection. The weather
+event illustrates forecast conditions. It cannot establish the causes of
+forecast errors or reconstruct the neural forecast series.

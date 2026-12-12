@@ -1,0 +1,444 @@
+{
+  "hourly_72_extension": {
+    "contexto": 336,
+    "horizontes": [
+      24,
+      48,
+      72
+    ],
+    "unidade": "hora",
+    "origens_teste_por_localidade": 363,
+    "sementes": [
+      42
+    ],
+    "redes": {
+      "TimesNet": {
+        "parametros_treinaveis": 34873,
+        "epocas_sem_quantizacao": [
+          30
+        ],
+        "candidato_base": {
+          "contexto": 336,
+          "dimensao": 16,
+          "lote": 64,
+          "nome": "mae_dim16_lr0003",
+          "perda": "mae",
+          "taxa": 0.0003
+        },
+        "criterio_epocas": "MAE em W/m² após pós-processamento",
+        "dispositivo": "cuda",
+        "lote": 64,
+        "top_k": 3
+      },
+      "LSTM": {
+        "parametros_treinaveis": 7512,
+        "epocas_sem_quantizacao": [
+          25
+        ],
+        "batch_size": 128,
+        "criterio_epocas": "MSE_normalizado",
+        "dispositivo": "cuda",
+        "max_epocas": 30,
+        "paciencia": 5,
+        "perda": "mse",
+        "sementes": [
+          42
+        ],
+        "dispositivo_original": "cpu",
+        "taxa_aprendizado": 0.001
+      },
+      "Transformer": {
+        "parametros_treinaveis": 8161,
+        "epocas_sem_quantizacao": [
+          30
+        ],
+        "batch_size": 128,
+        "criterio_epocas": "MSE_normalizado",
+        "dispositivo": "cuda",
+        "max_epocas": 30,
+        "paciencia": 5,
+        "perda": "mse",
+        "sementes": [
+          42
+        ],
+        "dispositivo_original": "cuda",
+        "taxa_aprendizado": 0.001
+      }
+    },
+    "ajuste": {
+      "fim_alvo": "2022-12-31",
+      "fim_origem": "2022-12-29",
+      "inicio_origem": "2019-01-15",
+      "origens_esperadas_por_localidade": 1445
+    },
+    "validacao": {
+      "fim_alvo": "2023-12-31",
+      "fim_origem": "2023-12-29",
+      "inicio_origem": "2023-01-01",
+      "origens_esperadas_por_localidade": 363
+    },
+    "refit": {
+      "fim_alvo": "2023-12-31",
+      "fim_origem": "2023-12-29",
+      "inicio_origem": "2019-01-15",
+      "origens_esperadas_por_localidade": 1810
+    },
+    "teste": {
+      "fim_alvo": "2024-12-31",
+      "fim_origem": "2024-12-28",
+      "inicio_origem": "2024-01-01",
+      "origens_esperadas_por_localidade": 363
+    }
+  },
+  "daily_30": {
+    "contexto": 365,
+    "horizontes": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "unidade": "dia",
+    "origens_teste_por_localidade": 337,
+    "sementes": [
+      11,
+      23,
+      42,
+      67,
+      89
+    ],
+    "redes": {
+      "TimesNet": {
+        "parametros_treinaveis": 13725,
+        "epocas_sem_quantizacao": [
+          7,
+          6,
+          7,
+          7,
+          7
+        ],
+        "candidato_base": {
+          "contexto": 365,
+          "dimensao": 8,
+          "lote": 128,
+          "nome": "huber",
+          "perda": "huber",
+          "taxa": 0.001
+        },
+        "criterio_epocas": "MAE em W/m² após pós-processamento",
+        "dispositivo": "cuda",
+        "lote": 128,
+        "top_k": 3
+      },
+      "LSTM": {
+        "parametros_treinaveis": 5790,
+        "epocas_sem_quantizacao": [
+          18,
+          29,
+          30,
+          16,
+          27
+        ],
+        "batch_size": 128,
+        "criterio_epocas": "MSE_normalizado",
+        "dispositivo": "cuda",
+        "max_epocas": 30,
+        "paciencia": 5,
+        "perda": "mse",
+        "sementes": [
+          11,
+          23,
+          42,
+          67,
+          89
+        ],
+        "dispositivo_original": "cpu",
+        "taxa_aprendizado": 0.001
+      },
+      "Transformer": {
+        "parametros_treinaveis": 8161,
+        "epocas_sem_quantizacao": [
+          6,
+          30,
+          16,
+          30,
+          26
+        ],
+        "batch_size": 128,
+        "criterio_epocas": "MSE_normalizado",
+        "dispositivo": "cuda",
+        "max_epocas": 30,
+        "paciencia": 5,
+        "perda": "mse",
+        "sementes": [
+          11,
+          23,
+          42,
+          67,
+          89
+        ],
+        "dispositivo_original": "cuda",
+        "taxa_aprendizado": 0.001
+      }
+    },
+    "ajuste": {
+      "fim_alvo": "2022-12-31",
+      "fim_origem": "2022-12-02",
+      "inicio_origem": "2020-01-01",
+      "origens_esperadas_por_localidade": 1067
+    },
+    "validacao": {
+      "fim_alvo": "2023-12-31",
+      "fim_origem": "2023-12-02",
+      "inicio_origem": "2023-01-01",
+      "origens_esperadas_por_localidade": 336
+    },
+    "refit": {
+      "fim_alvo": "2023-12-31",
+      "fim_origem": "2023-12-02",
+      "inicio_origem": "2020-01-01",
+      "origens_esperadas_por_localidade": 1432
+    },
+    "teste": {
+      "fim_alvo": "2024-12-31",
+      "fim_origem": "2024-12-02",
+      "inicio_origem": "2024-01-01",
+      "origens_esperadas_por_localidade": 337
+    }
+  },
+  "monthly_1": {
+    "contexto": 12,
+    "horizontes": [
+      1
+    ],
+    "unidade": "mês",
+    "origens_teste_por_localidade": 12,
+    "sementes": [
+      11,
+      23,
+      42,
+      67,
+      89
+    ],
+    "redes": {
+      "TimesNet": {
+        "parametros_treinaveis": 10622,
+        "epocas_sem_quantizacao": [
+          64,
+          45,
+          60,
+          65,
+          94
+        ],
+        "candidato_base": {
+          "alvo": "bruto",
+          "blocos": 1,
+          "d_ff": 32,
+          "d_model": 16,
+          "dropout": 0.1,
+          "nome": "mae_dim16_lr_0003",
+          "perda": "mae",
+          "seq_len": 12,
+          "taxa_aprendizado": 0.0003
+        },
+        "criterio_epocas": "MAE em W/m² após pós-processamento",
+        "dispositivo": "cpu",
+        "lote": 32,
+        "top_k": 3
+      },
+      "LSTM": {
+        "parametros_treinaveis": 4601,
+        "epocas_sem_quantizacao": [
+          60,
+          93,
+          100,
+          92,
+          68
+        ],
+        "batch_size": 32,
+        "criterio_epocas": "MSE_normalizado",
+        "dispositivo": "cpu",
+        "max_epocas": 300,
+        "paciencia": 30,
+        "perda": "mse",
+        "sementes": [
+          11,
+          23,
+          42,
+          67,
+          89
+        ],
+        "dispositivo_original": "cpu",
+        "taxa_aprendizado": 0.001
+      },
+      "Transformer": {
+        "parametros_treinaveis": 8161,
+        "epocas_sem_quantizacao": [
+          114,
+          103,
+          56,
+          122,
+          113
+        ],
+        "batch_size": 32,
+        "criterio_epocas": "MSE_normalizado",
+        "dispositivo": "cpu",
+        "max_epocas": 300,
+        "paciencia": 30,
+        "perda": "mse",
+        "sementes": [
+          11,
+          23,
+          42,
+          67,
+          89
+        ],
+        "dispositivo_original": "cpu",
+        "taxa_aprendizado": 0.001
+      }
+    },
+    "ajuste": {
+      "fim_alvo": "2022-12-31",
+      "fim_origem": "2022-12-31",
+      "inicio_origem": "2020-01-31",
+      "origens_esperadas_por_localidade": 36
+    },
+    "validacao": {
+      "fim_alvo": "2023-12-31",
+      "fim_origem": "2023-12-31",
+      "inicio_origem": "2023-01-31",
+      "origens_esperadas_por_localidade": 12
+    },
+    "refit": {
+      "fim_alvo": "2023-12-31",
+      "fim_origem": "2023-12-31",
+      "inicio_origem": "2020-01-31",
+      "origens_esperadas_por_localidade": 48
+    },
+    "teste": {
+      "fim_alvo": "2024-12-31",
+      "fim_origem": "2024-12-31",
+      "inicio_origem": "2024-01-31",
+      "origens_esperadas_por_localidade": 12
+    }
+  },
+  "monthly_6": {
+    "contexto": 12,
+    "horizontes": [
+      1,
+      3,
+      6
+    ],
+    "unidade": "mês",
+    "origens_teste_por_localidade": 7,
+    "sementes": [
+      11,
+      23,
+      42,
+      67,
+      89
+    ],
+    "redes": {
+      "TimesNet": {
+        "parametros_treinaveis": 2823,
+        "epocas_sem_quantizacao": [
+          77,
+          20,
+          30,
+          52,
+          36
+        ],
+        "candidato_base": {
+          "alvo": "bruto",
+          "blocos": 1,
+          "d_ff": 16,
+          "d_model": 8,
+          "dropout": 0.1,
+          "nome": "huber",
+          "perda": "huber",
+          "seq_len": 12,
+          "taxa_aprendizado": 0.001
+        },
+        "criterio_epocas": "MAE em W/m² após pós-processamento",
+        "dispositivo": "cpu",
+        "lote": 32,
+        "top_k": 3
+      },
+      "LSTM": {
+        "parametros_treinaveis": 4806,
+        "epocas_sem_quantizacao": [
+          55,
+          99,
+          86,
+          133,
+          75
+        ],
+        "batch_size": 32,
+        "criterio_epocas": "MSE_normalizado",
+        "dispositivo": "cpu",
+        "max_epocas": 300,
+        "paciencia": 30,
+        "perda": "mse",
+        "sementes": [
+          11,
+          23,
+          42,
+          67,
+          89
+        ],
+        "dispositivo_original": "cpu",
+        "taxa_aprendizado": 0.001
+      },
+      "Transformer": {
+        "parametros_treinaveis": 8161,
+        "epocas_sem_quantizacao": [
+          262,
+          167,
+          115,
+          256,
+          119
+        ],
+        "batch_size": 32,
+        "criterio_epocas": "MSE_normalizado",
+        "dispositivo": "cpu",
+        "max_epocas": 300,
+        "paciencia": 30,
+        "perda": "mse",
+        "sementes": [
+          11,
+          23,
+          42,
+          67,
+          89
+        ],
+        "dispositivo_original": "cpu",
+        "taxa_aprendizado": 0.001
+      }
+    },
+    "ajuste": {
+      "fim_alvo": "2022-12-31",
+      "fim_origem": "2022-07-31",
+      "inicio_origem": "2020-01-31",
+      "origens_esperadas_por_localidade": 31
+    },
+    "validacao": {
+      "fim_alvo": "2023-12-31",
+      "fim_origem": "2023-07-31",
+      "inicio_origem": "2023-01-31",
+      "origens_esperadas_por_localidade": 7
+    },
+    "refit": {
+      "fim_alvo": "2023-12-31",
+      "fim_origem": "2023-07-31",
+      "inicio_origem": "2020-01-31",
+      "origens_esperadas_por_localidade": 43
+    },
+    "teste": {
+      "fim_alvo": "2024-12-31",
+      "fim_origem": "2024-07-31",
+      "inicio_origem": "2024-01-31",
+      "origens_esperadas_por_localidade": 7
+    }
+  }
+}

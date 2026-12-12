@@ -1,0 +1,149 @@
+\begin{table}[!htbp]
+\centering
+\caption{Estudos de previsão para os próximos minutos e horas. As diferenças
+entre alvos e protocolos de teste impedem uma classificação direta dos
+resultados.}
+\label{tab:literature_review}
+\label{tab:literature_review_short}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\toprule
+\textbf{Estudo} & \textbf{Alvo e escopo} & \textbf{Entradas e processamento} &
+\textbf{Preditor} & \textbf{Horizonte e delineamento da avaliação} \\
+\midrule
+Chow et al.\ \cite{chow2011} &
+GHI e condições de nebulosidade na instalação experimental da UC San Diego &
+Imagens de todo o céu a cada 30 s, biblioteca de céu limpo, mapa de nuvens, sombras e vetores de movimento &
+Previsão física de curtíssimo prazo baseada em imagens &
+Previsões de nuvens até 5~min. Seis piranômetros em quatro dias parcialmente nublados. Avaliação qualitativa da GHI \\
+
+Li et al.\ \cite{li2025timesnet} &
+GHI de curtíssimo prazo &
+Fusão de características do histórico de irradiância e das imagens do céu &
+TimesNet e T2T-ViT &
+Previsão multimodal de seis passos de 10~min, até 1~h \\
+
+Guariso et al.\ \cite{guariso2020} &
+GHI horária em uma estação italiana, com transferência para outras localidades &
+Janelas autorregressivas de irradiância sem decomposição &
+Redes feed-forward e LSTM &
+1--12~h. Estratégias recursivas, por horizonte e de múltiplas saídas. Referências de persistência e céu claro \\
+
+Huang et al.\ \cite{huang2021} &
+Irradiância horária em Denver, Clark e Folsom &
+Histórico de irradiância e meteorologia, com previsões de temperatura, umidade e velocidade do vento para a hora seguinte. Decomposição em pacotes wavelet &
+Híbrido WPD--CNN--LSTM--MLP &
+Previsões de 1~h comparadas com redes individuais e climatologia--persistência \\
+
+Chen e Zhou \cite{chen2026informer} &
+GHI em Pequim durante o verão e o inverno &
+Dados meteorológicos a cada 10, 30 e 60~min, janela móvel e análise LIME &
+Improved-Informer &
+Previsões de curto prazo em diferentes intervalos de amostragem e estações do ano \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Estudos de previsão solar para o dia seguinte e de previsão direta de
+múltiplos passos.}
+\label{tab:literature_review_multistep}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\toprule
+\textbf{Estudo} & \textbf{Alvo e escopo} & \textbf{Entradas e processamento} &
+\textbf{Preditor} & \textbf{Horizonte e delineamento da avaliação} \\
+\midrule
+Cheng et al.\ \cite{cheng2021} &
+Irradiância horária durante o dia em Taiwan, sob condições marítimas tropicais e subtropicais &
+Dias anteriores de irradiância e observações ou previsões selecionadas de temperatura, umidade e precipitação &
+CNN unidimensional, LSTM, concatenação por conexão de salto e saída densa &
+Do dia seguinte até 7~dias de antecedência em um teste de implantação com dados limitados \\
+
+Voyant et al.\ \cite{voyant2022} &
+Séries de radiação solar de localidades em múltiplos climas &
+Estrutura estatística do alvo com pouco ou nenhum histórico de treinamento &
+Cinco referências ingênuas (incluindo um modelo autorregressivo de segunda ordem) e a combinação de suas previsões &
+Referência de comparação de previsão direta de múltiplos passos, avaliada com diversas métricas complementares \\
+
+Zhao et al.\ \cite{zhao2024timesnet} &
+Radiação solar horária &
+Sequências de radiação solar decompostas por ICEEMDAN e combinadas com dados meteorológicos &
+ICEEMDAN--TimesNet &
+Previsões de uma semana comparadas com as de outros modelos de múltiplos passos \\
+
+
+
+Umar et al.\ \cite{umar2026daily} &
+Irradiância solar diária em Abu Dhabi, Aswan, Islamabad e Longreach &
+Embeddings de defasagens ponderados por uma gaussiana, com dinâmica atmosférica histórica e potencial futuro de céu limpo &
+Quinze submodelos específicos por horizonte, com atenção cruzada de céu limpo e bagging descorrelacionado &
+1--15~dias. Comparação com modelos de gradient boosting e de aprendizado profundo, incluindo PatchTST \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Estudos de previsão em escala mensal, em climas distintos ou em
+múltiplas resoluções temporais.}
+\label{tab:literature_review_long}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\toprule
+\textbf{Estudo} & \textbf{Alvo e escopo} & \textbf{Entradas e processamento} &
+\textbf{Preditor} & \textbf{Horizonte e delineamento da avaliação} \\
+\midrule
+Ozoegwu \cite{ozoegwu2019} &
+Média mensal da radiação solar global diária em localidades selecionadas &
+Histórico de radiação e informação sobre o número do mês &
+NAR, NARX e ANN híbrida &
+Comparação de três modelos neurais na previsão mensal \\
+
+Zhu et al.\ \cite{zhu2024} &
+Irradiância solar em uma estufa fotovoltaica &
+Combinações de variáveis meteorológicas e duração do histórico de treinamento &
+TimesNet, Informer, Transformer e Pyraformer &
+Nove horizontes de previsão, com análise por estação, combinação de entradas e duração do treinamento \\
+
+Cabral et al.\ \cite{cabral2026} &
+GHI em 40 localidades abrangendo múltiplas classes climáticas &
+Fluxo baseado apenas em GHI, com agregação mensal e quantização em 128 níveis &
+GPT-Neo e modelos neurais contemporâneos de comparação &
+60 saídas mensais (cinco anos), com avaliação por localidade e agregada \\
+
+Li et al.\ \cite{li2026monthly} &
+GHI mensal na China, com validação baseada em estações &
+Previsões retrospectivas do JMA/MRI-CPS3 e reanálise ERA5, com seleção de preditores por EOF &
+Árvore de decisão, floresta aleatória, árvores com gradient boosting, naive Bayes, regressão linear e média do conjunto &
+Previsão mensal com validação independente de fevereiro de 2022 a janeiro de 2024 \\
+
+Shi et al.\ \cite{shi2026multiscale} &
+Irradiância solar em múltiplas escalas &
+Representação por B-splines com nós adaptativos e mapeamento por LSTM funcional &
+2D-TFM &
+Previsões horárias e por minuto, com saídas em resoluções temporais arbitrárias \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{minipage}{0.96\linewidth}
+\scriptsize
+\textit{Abreviações nas
+Tabelas~\ref{tab:literature_review_short}--\ref{tab:literature_review_long}.}
+ANN, rede neural artificial. CNN, rede neural convolucional. EOF, função
+ortogonal empírica. ERA5, reanálise atmosférica de quinta geração do ECMWF.
+GHI, irradiância global horizontal. ICEEMDAN, decomposição empírica de modos
+por conjunto completo aprimorada com ruído adaptativo. LIME, explicações
+locais interpretáveis independentes do modelo. LSTM, memória de curto e longo
+prazo. MLP, perceptron multicamadas. NAR, autorregressivo não linear. NARX,
+autorregressivo não linear com entradas exógenas. WPD, decomposição em pacotes
+wavelet.
+\end{minipage}
+\end{table}

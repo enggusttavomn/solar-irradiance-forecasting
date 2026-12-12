@@ -1,0 +1,90 @@
+\begin{figure*}[tp]
+\centering
+\begin{tikzpicture}[text=black,
+  flow/.style={-{Stealth[length=1.6mm,width=1.25mm]},draw=black!85,line width=.8pt},
+  stage/.style={draw=black,fill=black!90,text=white,align=left,text width=.125\textwidth,
+    minimum height=28mm,inner xsep=1.8mm,inner ysep=1.3mm,
+    font=\fontsize{9.1}{10.8}\selectfont\bfseries},
+  methodbox/.style={draw=black!55,fill=white,align=left,text width=.235\textwidth,
+    minimum height=28mm,inner xsep=2mm,inner ysep=1.3mm,
+    font=\fontsize{9.1}{10.8}\selectfont}
+]
+\node[stage] (a) {{\large A}\\[1mm]Data and\\tasks};
+\node[methodbox,right=2.3mm of a] (a1) {
+  {\color{black}\textbf{GHI records}}\\[1.1mm]
+  NSRDB, 2019--2024\\
+  Ten sites in Brazil, Mexico,\\
+  and the United States.
+};
+\node[methodbox,right=3.8mm of a1] (a2) {
+  {\color{black}\textbf{Input preparation}}\\[1.1mm]
+  Each site has a GHI scale\\
+  fitted before the cutoff.\\
+  Inputs are continuous or\\
+  use 64, 128, or 256 levels.
+};
+\node[methodbox,right=3.8mm of a2] (a3) {
+  {\color{black}\textbf{Neural forecast windows}}\\[1.1mm]
+  336 hours $\rightarrow$ 72 hours\\
+  365 days $\rightarrow$ 30 days\\
+  12 months $\rightarrow$ 1 month\\
+  12 months $\rightarrow$ 6 months
+};
+\draw[flow] (a1.east) -- (a2.west);
+\draw[flow] (a2.east) -- (a3.west);
+\node[stage,below=3.8mm of a] (b) {{\large B}\\[1mm]Neural\\model fitting};
+\node[methodbox,right=2.3mm of b] (b1) {
+  {\color{black}\textbf{Initial training}}\\[1.1mm]
+  TimesNet, Transformer,\\
+  and LSTM use past GHI\\
+  and a site identifier.\\
+  Data span 2019--2022.
+};
+\node[methodbox,draw=black!80,fill=black!11,right=3.8mm of b1] (b2) {
+  {\color{black}\textbf{Validation in 2023}}\\[1.1mm]
+  MAE in W/m$^2$ sets the\\
+  epoch count for TimesNet.\\
+  The other networks use\\
+  normalized MSE.
+};
+\node[methodbox,right=3.8mm of b2] (b3) {
+  {\color{black}\textbf{Refit through 2023}}\\[1.1mm]
+  Each network is initialized\\
+  again with the same seed\\
+  and trained for the selected\\
+  number of epochs.
+};
+\draw[flow] (b1.east) -- (b2.west);
+\draw[flow] (b2.east) -- (b3.west);
+\node[stage,below=3.8mm of b] (c) {{\large C}\\[1mm]Forecasting\\and evaluation};
+\node[methodbox,draw=black!80,fill=black!11,right=2.3mm of c] (c1) {
+  {\color{black}\textbf{Testing in 2024}}\\[1.1mm]
+  The three networks,\\
+  persistence, and the annual\\
+  seasonal naïve method share\\
+  forecast origins and targets.
+};
+\node[methodbox,right=3.8mm of c1] (c2) {
+  {\color{black}\textbf{Physical constraints}}\\[1.1mm]
+  Forecasts are nonnegative.\\
+  Hourly forecasts are zero\\
+  at night.
+};
+\node[methodbox,right=3.8mm of c2] (c3) {
+  {\color{black}\textbf{Error at each site}}\\[1.1mm]
+  MAE through each horizon.\\
+  The ten sites receive equal\\
+  weight in the mean.
+};
+\draw[flow] (c1.east) -- (c2.west);
+\draw[flow] (c2.east) -- (c3.west);
+\draw[flow] (a.south) -- (b.north);
+\draw[flow] (b.south) -- (c.north);
+
+\node[anchor=north west,draw=black!55,fill=black!5,align=left,text width=.94\textwidth,
+  inner xsep=2mm,inner ysep=1.5mm,font=\fontsize{9.1}{10.8}\selectfont]
+  at ([yshift=-3.4mm]c.south west) {\textbf{Context after errors have been calculated.} K\"oppen--Geiger climate classes and NASA POWER data help interpret differences across sites.};
+\end{tikzpicture}
+\caption{Evaluation protocol for TimesNet and the four comparators. Block A gives the neural models' history and forecast windows for hourly GHI, daily means, and monthly means. The six-month task is exploratory. All five methods use the same input condition within each comparison. Hourly neural forecasts use seed 42. Daily and monthly neural forecasts average the predictions from five seeds.}
+\label{fig:pipeline}
+\end{figure*}

@@ -1,0 +1,112 @@
+\section{Algoritmos detalhados de previsão}
+
+Os algoritmos descrevem as etapas do experimento que produziu as previsões
+analisadas. Cada variante de entrada foi avaliada separadamente, com as mesmas
+origens e os mesmos alvos observados para os cinco modelos. A análise utilizou
+os resultados já disponíveis, sem repetir o treinamento.
+
+\setcounter{algorithm}{0}
+\renewcommand{\thealgorithm}{S\arabic{algorithm}}
+
+\begin{algorithm}[H]
+\caption{Preparação causal e variantes comuns de entrada}
+\label{alg:supp-block-a}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Séries por localidade, resolução $r$, contexto $C$, horizonte $H$ e datas de corte
+\Ensure Chaves comuns dos alvos observados e quatro variantes de entrada por modelo
+\For{cada localidade}
+ \State Interpretar, ordenar e verificar uma série completa de GHI não negativa
+ \State Agregar os valores diários em médias por mês civil para as tarefas mensais
+ \State Ajustar a escala de seleção antes de 2023 e a escala de reajuste antes de 2024
+ \State Construir janelas causais com alvos completos dentro de cada partição
+ \State Verificar contagens de origens, limites, hashes das entradas e alvos observados
+ \State Manter o histórico indexado pelo calendário para as consultas sazonais
+ \For{cada $v\in\{0,64,128,256\}$}
+  \State Transformar apenas as entradas históricas usando $Q_v$ e a escala apropriada da localidade
+  \State Preservar os alvos contínuos e registrar os efeitos de saturação e arredondamento
+ \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Seleção de épocas, reajuste e média das previsões neurais}
+\label{alg:supp-block-b}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Configurações específicas por tarefa, variantes de entrada, partições e sementes registradas
+\Ensure Previsões por semente e, nas tarefas diária e mensais, a média das previsões
+\State $\mathcal M\gets\{\mathrm{TimesNet,Transformer,LSTM}\}$
+\State $\mathcal S\gets\{42\}$ na tarefa horária e $\{11,23,42,67,89\}$ nas demais
+\For{cada variante e $(m,s)\in\mathcal M\times\mathcal S$}
+ \State Verificar o contrato e os hashes das fontes da execução concluída
+ \State Treinar com a função de perda registrada e a escala ajustada com dados anteriores a 2023
+ \State Escolher $E^\star$ na validação de 2023 pelo menor MAE macro em unidades físicas para a TimesNet
+ \Statex \hspace{\algorithmicindent}e pelo menor MSE normalizado para o Transformer e a LSTM
+ \State Guardar as previsões de validação e descartar os pesos
+ \State Reinicializar com $s$ e treinar por $E^\star$ épocas nas janelas anteriores a 2024
+ \State Gerar previsões diretas para 2024 com pesos e variante de entrada fixos
+ \State Reverter o escalonamento por localidade antes do pós-processamento físico
+\EndFor
+\For{cada modelo e variante nas tarefas diária e mensais}
+ \State Calcular a média das cinco previsões em unidades físicas antes de impor limites
+\EndFor
+\State Usar as previsões registradas para a avaliação, sem repetir o treinamento
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Previsão direta com as três redes neurais}
+\label{alg:supp-forward}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Modelo ajustado $m$, contexto de GHI $\mathbf x$ na escala da localidade, identificador da localidade e horizonte $H$
+\Ensure Uma previsão contínua de comprimento $H$ na escala da localidade
+\If{$m=\mathrm{TimesNet}$}
+ \State Padronizar a janela atual, preservando sua média e variância
+ \State Somar as representações do valor, da posição relativa e da identidade da localidade
+ \State Selecionar períodos de FFT não nulos separadamente para cada amostra
+ \State Reorganizar cada período em uma grade bidimensional e aplicar os blocos Inception
+ \State Restaurar a sequência, ponderar os ramos por amplitude e normalizar após a conexão residual
+ \State Projetar o tempo de $C$ para $H$ e os canais para GHI escalar
+ \State Reverter a padronização dentro da janela
+\ElsIf{$m=\mathrm{LSTM}$}
+ \State Codificar o contexto com uma camada LSTM de 32 unidades
+ \State Concatenar o estado oculto final e o vetor de dimensão 8 da localidade
+ \State Projetar o vetor concatenado em uma camada linear com $H$ saídas
+\Else
+ \State Incorporar GHI escalar, posições relativas e identidade projetada da localidade
+ \State Codificar o contexto histórico com duas camadas de atenção completa
+ \State Decodificar as últimas $\lfloor C/2\rfloor$ observações seguidas de $H$ zeros
+ \State Utilizar autoatenção completa causal e atenção cruzada completa
+ \State Normalizar e projetar as últimas $H$ posições para GHI escalar
+\EndIf
+\State Retornar o vetor sem realimentação de previsões anteriores
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Previsões de referência e avaliação cumulativa comum}
+\label{alg:supp-baselines}
+\label{alg:supp-block-c}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Histórico de GHI, identificadores dos alvos, variante comum de entrada e previsões neurais
+\Ensure Métricas cumulativas de cada localidade e médias com pesos iguais entre localidades
+\State Para a persistência, recuperar o perfil do último dia ou a média diária ou mensal mais recente
+\State Para o método sazonal ingênuo, consultar o ano anterior com o ajuste para anos bissextos
+\State Verificar que todas as marcas temporais recuperadas precedem a origem
+\State Aplicar a transformação de entrada ao histórico consultado e voltar às unidades físicas
+\State Repetir os valores de referência conforme sua regra de defasagem registrada
+\State Impor o limite inferior de zero e aplicar a máscara de elevação solar na tarefa horária
+\State Verificar a igualdade das chaves dos alvos observados e das previsões entre os modelos
+\For{cada localidade, tarefa, variante e ponto de avaliação declarado $h$}
+ \State Avaliar todos os pares de origem e passo de previsão no intervalo $1{:}h$
+ \State Registrar MAE, MSE, RMSE, nRMSE e $R^2$
+\EndFor
+\State Calcular a média das métricas por localidade com pesos iguais
+\State Classificar os modelos por tarefa, horizonte, métrica e variante de entrada
+\State Acrescentar o contexto geográfico após fixar as métricas
+\end{algorithmic}
+\end{algorithm}

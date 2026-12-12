@@ -1,0 +1,30 @@
+\begin{algorithm}[!htbp]
+\caption{Matched input variants, model-specific selection, and refitting}
+\label{alg:matched-training}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Task $(r,C,H)$, site records, fixed cutoffs, and recorded settings
+\Ensure Five aligned forecast sets per input variant and metrics for each site
+\State Audit the data and build initial training, validation, refit, and test windows with all targets in their assigned partition and inputs preceding the forecast origin
+\State Fit site scales $S_A$ on data before 2023 and $S_R$ on data before 2024
+\State $\mathcal M\gets\{\mathrm{TimesNet,Transformer,LSTM}\}$
+\State $\mathcal S\gets\{42\}$ for the hourly task and $\{11,23,42,67,89\}$ otherwise
+\For{each $v\in\{0,64,128,256\}$}
+  \For{each $(m,s)\in\mathcal M\times\mathcal S$}
+    \State Verify run specifications and recorded source hashes
+    \State For selection, use historical inputs transformed by $Q_v\circ S_A$ and continuous targets
+    \State Identify epoch $E^\star$ with the lowest 2023 validation error (post-processed macro-MAE in W/m$^2$ for TimesNet and normalized MSE for Transformer and LSTM)
+    \State Use validation forecasts from epoch $E^\star$
+    \State For testing, use forecasts from the network reinitialized with seed $s$ and trained for $E^\star$ epochs on pre-2024 data
+    \State Verify the use of $Q_v\circ S_R$ on test inputs with fixed weights and scaling
+    \State Reverse the corresponding scaling at each stage
+  \EndFor
+  \State For the daily and monthly tasks, average each network's forecasts across seeds
+  \State Evaluate each baseline once for the same origins and variant $v$, verifying that each retrieved value precedes the origin
+  \State Apply the lower bound of zero and, for hourly forecasts, the nighttime mask
+  \State Check that sites, origins, leads, target times, and observed values match across all five methods
+  \State Compute cumulative metrics at each site, then average them with equal weights
+  \State Rank models by task and horizon for variant $v$
+\EndFor
+\end{algorithmic}
+\end{algorithm}

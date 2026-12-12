@@ -1,0 +1,120 @@
+\subsection{Métricas de avaliação}
+\label{sec:metrics}
+
+Cada índice $i$ identifica um dos $n$ pares de origem e passo de previsão.
+Para esse par, $y_i$ é a GHI de referência, $\widehat{y}_i$ a previsão
+pós-processada e $e_i=y_i-\widehat{y}_i$ o erro. A média das referências é
+$\bar{y}$. Um mesmo instante-alvo pode aparecer em várias origens.
+Calculamos cada métrica por localidade, estimativa do modelo, partição e
+horizonte cumulativo antes de agregar as localidades.
+
+\subsubsection{Métricas de previsão pontual}
+
+As métricas de erro absoluto e quadrático são dadas por
+\begin{align}
+ \mathrm{MAE}
+ &=\frac{1}{n}\sum_{i=1}^{n}\left|e_i\right|,
+ \label{eq:mae}\\
+ \mathrm{MSE}
+ &=\frac{1}{n}\sum_{i=1}^{n}e_i^2,
+ \label{eq:mse}\\
+ \mathrm{RMSE}
+ &=\sqrt{\frac{1}{n}\sum_{i=1}^{n}e_i^2}.
+ \label{eq:rmse}
+\end{align}
+O MAE, nossa métrica principal, descreve a magnitude média dos erros em
+W/m$^2$. Sua penalização linear dá menos peso a desvios grandes do que as
+métricas de erro quadrático~\cite{hyndman2006}. O RMSE também é expresso em
+W/m$^2$. Comparar as classificações por MAE e RMSE mostra se os erros
+grandes alteram a ordem dos modelos~\cite{yang2020verification}. Calculamos
+o MSE em (W/m$^2$)$^2$ após o pós-processamento. Em cada localidade, o MSE
+é o quadrado do RMSE. Em geral, o MSE macro difere do quadrado do RMSE
+macro porque calculamos cada métrica antes de obter a média entre
+localidades. Valores menores indicam erros menores.
+
+O RMSE normalizado é definido por
+\begin{equation}
+ \mathrm{nRMSE}
+ =
+ \frac{\mathrm{RMSE}}{\bar{y}},
+ \qquad
+ \mathrm{nRMSE}_{\%}=100\,\mathrm{nRMSE}.
+ \label{eq:nrmse}
+\end{equation}
+O nRMSE é a razão entre o RMSE e a GHI média de referência da localidade.
+Os arquivos guardam essa razão adimensional e as tabelas a expressam em
+porcentagem. A normalização facilita comparar
+localidades~\cite{voyant2022}, mas a razão é instável para médias pequenas
+e indefinida quando a média é numericamente zero.
+
+O coeficiente de determinação é dado por
+\begin{equation}
+ R^2
+ =
+ 1-
+ \frac{\sum_{i=1}^{n}e_i^2}
+      {\sum_{i=1}^{n}(y_i-\bar{y})^2}.
+ \label{eq:r2}
+\end{equation}
+Na Eq.~\eqref{eq:r2}, o $R^2$ compara o erro quadrático total da previsão
+ao de uma constante igual à média do conjunto avaliado. Um valor negativo
+indica erro maior que o dessa referência. Valores maiores indicam melhor
+ajuste. A métrica é indefinida com menos de dois alvos ou quando a soma de
+quadrados em torno da média é numericamente zero.
+
+\subsubsection{Avaliação cumulativa e agregação espacial}
+
+Para o horizonte $H$, reunimos os primeiros $H$ passos de todas as origens
+válidas (índices $h=0,\ldots,H-1$ na notação da previsão). Assim, o MAE de
+72 horas inclui os erros das 72 horas de cada trajetória. Aplicamos essa
+regra em 24, 48 e 72 horas, em 1, 3, 7, 14 e 30 dias, em um mês e, na
+tarefa exploratória, em 1, 3 e 6 meses. Os resultados cumulativos deste
+estudo de quantização excluem as métricas por passo isolado de execuções
+anteriores.
+
+Em cada localidade, cada par de origem e passo recebe o mesmo peso. Quando
+várias origens preveem o mesmo instante, incluímos cada previsão. Com a
+sobreposição de janelas, instantes no interior do teste podem contribuir
+mais vezes do que os próximos às extremidades.
+
+Seja $\mathcal{L}_{M}$ o conjunto de localidades com valor finito para
+a métrica local $M$, e seja $L_M=|\mathcal{L}_{M}|$. O resultado macro
+é dado por
+\begin{equation}
+ M_{\mathrm{macro}}
+ =
+ \frac{1}{L_M}\sum_{\ell\in\mathcal{L}_{M}}M_{\ell},
+ \qquad L_M>0.
+ \label{eq:macro_metric}
+\end{equation}
+Excluímos os valores locais indefinidos da média correspondente. Se nenhuma
+localidade apresentar valor finito, a média macro fica indefinida. As dez
+localidades contribuem para os resultados cumulativos principais. Cada
+localidade tem o mesmo peso na média macro, independentemente da quantidade
+de pares válidos. A comparação principal usa o MAE macro em todas as
+tarefas.
+
+Para cada tarefa, horizonte e variante de entrada, seja $E_{\mathrm{ref}}$
+o menor MAE macro entre a persistência e o método sazonal ingênuo anual.
+Para uma rede com MAE macro $E$, a redução percentual em relação a essa
+referência é $100(1-E/E_{\mathrm{ref}})$.
+
+Na tarefa diária e nas duas mensais, comparamos as previsões obtidas ao
+aplicar o pós-processamento à média das previsões de cinco sementes. Na horária, usamos a
+previsão da semente 42. A dispersão de configurações anteriores não estima
+a incerteza das configurações ajustadas ou quantizadas aqui.
+
+Para cada localidade $\ell$, comparamos os modelos $A$ e $B$ sob a mesma
+condição de entrada, nas mesmas origens, passos e instantes-alvo. A
+diferença pareada na métrica $M$ é
+\begin{equation}
+ \Delta_{\ell,M}^{A,B}
+ =
+ M_{\ell,A}-M_{\ell,B}.
+ \label{eq:paired_difference}
+\end{equation}
+Uma diferença negativa favorece $A$ nas métricas de erro. Para $R^2$, uma
+diferença positiva favorece $A$. As contagens de vitórias por localidade,
+as posições e as diferenças médias ou medianas descrevem apenas as cinco
+configurações avaliadas. Como as janelas se sobrepõem, os pares de origem e
+passo não podem ser tratados como independentes em testes de significância.

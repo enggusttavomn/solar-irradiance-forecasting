@@ -1,0 +1,141 @@
+\documentclass[final,5p,times,twocolumn]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[brazil]{babel}
+\else
+  \makeatletter
+  \AtBeginDocument{\@ifundefined{l@portuguese}{}{\language=\l@portuguese}}
+  \makeatother
+\fi
+\usepackage{etoolbox}
+\usepackage{amsmath,amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{placeins}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{multirow}
+\usepackage{xurl}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\makeatletter
+\let\ps@pprintTitle\ps@plain
+\patchcmd{\printFirstPageNotes}{Email address:}{E-mail:}{}{}
+\patchcmd{\printFirstPageNotes}{Email addresses:}{E-mails:}{}{}
+\makeatother
+
+\graphicspath{{figures/}}
+\emergencystretch=2em
+\floatname{algorithm}{Algoritmo}
+\abstracttitle{Resumo}
+\keywordtitle{Palavras-chave}
+\keywordtitlesep{:\space}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\refname}{Referências}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada}}
+\algrenewcommand\algorithmicensure{\textbf{Saída}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicend{\textbf{fim}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+\hypersetup{pdflang={pt-BR}, pdftitle={Previsão da irradiância solar em localidades de fábricas de veículos elétricos: uma avaliação em múltiplas resoluções e horizontes}, pdfauthor={Gustavo de Melo Nascimento; Thales Wulfert Cabral; Gustavo Fraidenraich}}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setcounter{dbltopnumber}{2}
+
+\begin{document}
+\raggedbottom
+
+\begin{frontmatter}
+
+\title{Previsão da irradiância solar em localidades de fábricas de veículos elétricos:\\
+Uma avaliação em múltiplas resoluções e horizontes}
+\author[unicamp]{Gustavo de Melo Nascimento\corref{cor1}}
+\ead{g239679@dac.unicamp.br}
+\author[unicamp]{Thales Wulfert Cabral}
+\ead{t264377@dac.unicamp.br}
+\author[unicamp]{Gustavo Fraidenraich}
+\ead{gfraiden@unicamp.br}
+\address[unicamp]{Faculdade de Engenharia Elétrica e de Computação, Universidade Estadual de Campinas, Campinas, SP, Brasil}
+\cortext[cor1]{Autor correspondente}
+
+\begin{abstract}
+Em quais tarefas a TimesNet obtém o menor erro absoluto médio (MAE) na
+previsão da irradiância global horizontal (GHI)? Comparamos a TimesNet com
+o Transformer, uma rede de memória de curto e longo prazo (LSTM), a
+persistência e o método sazonal ingênuo anual. Usamos estimativas da
+National Solar Radiation Database para dez localidades associadas a
+fábricas de veículos elétricos no Brasil, no México e nos Estados Unidos.
+As quatro tarefas consistiram em prever 72 médias horárias, 30 médias
+diárias, a média do mês seguinte ou, em caráter exploratório, seis médias
+mensais consecutivas. Após o treinamento inicial com dados de 2019 a 2022,
+usamos a validação de 2023 para definir o número de épocas do treinamento
+final com dados até dezembro de 2023. No teste de 2024 sem quantização das
+entradas, a TimesNet obteve o menor MAE cumulativo nas trajetórias de 72
+horas, 30 dias e seis meses, com peso igual para cada localidade. Em 72
+horas, seu MAE foi 9,95\% menor que o do Transformer, segundo colocado. A
+maior redução frente à melhor referência determinística ocorreu em 30 dias,
+com MAE 28,25\% menor que o do método sazonal. Na previsão do mês seguinte,
+o Transformer obteve MAE 0,74~W/m$^2$ menor que o da TimesNet. A posição da
+TimesNet por MAE se manteve com 64, 128 e 256 níveis de quantização comuns
+aos cinco modelos. A TimesNet obteve a menor raiz do erro quadrático médio
+em 72 horas e o Transformer, nas demais tarefas. A comparação é
+retrospectiva, pois resultados preliminares de 2024 motivaram ajustes
+adicionais da TimesNet por tarefa.
+\end{abstract}
+
+\begin{keyword}
+TimesNet \sep irradiância global horizontal \sep previsão em múltiplas
+resoluções \sep quantização de entrada \sep persistência \sep método
+sazonal ingênuo anual
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/02_theoretical_background}
+
+\section{Estrutura experimental}
+\label{sec:proposed_approach}
+\input{sections/03_data_and_feature_engineering}
+\input{sections/04_methodology}
+\input{sections/05_experimental_setup}
+\input{sections/06_metrics}
+
+\input{sections/07_results_and_discussion}
+\input{sections/08_limitations}
+\FloatBarrier
+\input{sections/09_conclusion}
+
+\section*{Declaração de conflitos de interesse}
+Os autores declaram desconhecer interesses financeiros concorrentes ou
+relações pessoais que possam ser interpretados como influência sobre o
+trabalho aqui apresentado.
+
+\section*{Disponibilidade dos dados}
+Os dados de irradiância global horizontal provêm do produto GOES Aggregated
+Physical Solar Model v4, disponível na National Solar Radiation Database. A
+Seção~\ref{sec:data} descreve as duas extrações e a agregação temporal.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

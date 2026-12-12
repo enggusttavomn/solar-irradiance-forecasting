@@ -1,0 +1,30 @@
+\begin{algorithm}[!htbp]
+\caption{Variantes de entrada comuns, seleção por modelo e reajuste}
+\label{alg:matched-training}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Tarefa $(r,C,H)$, arquivos das localidades, cortes fixos e configurações registradas
+\Ensure Cinco conjuntos de previsões alinhadas por variante de entrada e métricas por localidade
+\State Audite os dados e construa janelas de treino inicial, validação, ajuste final e teste com todos os alvos na partição correspondente e entradas anteriores à origem
+\State Ajuste as escalas por localidade $S_A$ com dados anteriores a 2023 e $S_R$ com dados anteriores a 2024
+\State $\mathcal M\gets\{\mathrm{TimesNet,Transformer,LSTM}\}$
+\State $\mathcal S\gets\{42\}$ na tarefa horária e $\{11,23,42,67,89\}$ nas demais
+\For{cada $v\in\{0,64,128,256\}$}
+  \For{cada $(m,s)\in\mathcal M\times\mathcal S$}
+    \State Verifique as especificações da execução e os hashes registrados das fontes
+    \State Na seleção, use entradas históricas transformadas por $Q_v\circ S_A$ e alvos contínuos
+    \State Identifique a época $E^\star$ de menor erro na validação de 2023 (MAE macro em W/m$^2$ após o pós-processamento para a TimesNet e MSE normalizado para o Transformer e a LSTM)
+    \State Use as previsões de validação da época $E^\star$
+    \State Para o teste, use as previsões da rede reinicializada com a semente $s$ e treinada por $E^\star$ épocas com dados anteriores a 2024
+    \State Verifique o uso de $Q_v\circ S_R$ nas entradas de teste, com pesos e escala fixos
+    \State Inverta a escala correspondente em cada etapa
+  \EndFor
+  \State Nas tarefas diária e mensais, calcule para cada rede a média das previsões entre sementes
+  \State Avalie cada referência uma vez nas mesmas origens com a variante $v$ e confirme que cada valor consultado antecede a origem
+  \State Aplique o limite inferior de zero e, na tarefa horária, a máscara noturna
+  \State Confira localidade, origem, passo, instante-alvo e valor observado entre os cinco métodos
+  \State Calcule as métricas cumulativas por localidade e depois a média com pesos iguais
+  \State Classifique os modelos por tarefa e horizonte para $v$
+\EndFor
+\end{algorithmic}
+\end{algorithm}

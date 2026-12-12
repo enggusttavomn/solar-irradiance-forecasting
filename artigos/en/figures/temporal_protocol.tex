@@ -1,0 +1,29 @@
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[text=black,x=2.10cm,y=1cm,font=\small,
+  stage/.style={draw=black!75,line width=.5pt},
+  rowname/.style={anchor=east,align=right,font=\small\bfseries},
+  inside/.style={align=center,inner sep=.5pt}]
+  \foreach \yeartext [count=\i from 0] in {2019,2020,2021,2022,2023,2024}{
+    \node[font=\small\bfseries] at (\i+.5,.4) {\yeartext};
+  }
+  \foreach \i in {0,...,6}{
+    \draw[black!33,line width=.35pt] (\i,.16) -- (\i,-1.77);
+  }
+  \node[rowname] at (-.12,-.31) {Epoch selection};
+  \node[rowname] at (-.12,-1.28) {Final evaluation};
+  \draw[stage,fill=black!6] (0,.05) rectangle (4,-.67);
+  \draw[stage,fill=black!27,draw=black!80] (4,.05) rectangle (5,-.67);
+  \draw[stage,fill=black!6] (0,-.92) rectangle (5,-1.64);
+  \draw[stage,fill=black!90,draw=black] (5,-.92) rectangle (6,-1.64);
+  \node[inside] at (2,-.31) {\textbf{Initial training}};
+  \node[inside] at (4.5,-.31) {\textbf{Validation}};
+  \node[inside] at (2.5,-1.28) {\textbf{Final training}};
+  \node[inside,text=white] at (5.5,-1.28) {\textbf{Test}};
+\end{tikzpicture}
+\caption{Use of the 2019--2024 data. The 2023 data appear in both rows
+because they first determined the number of training epochs for each
+network and then formed part of its final training set. Network weights and
+site-specific scales remained fixed throughout the 2024 test.}
+\label{fig:temporal_protocol}
+\end{figure*}

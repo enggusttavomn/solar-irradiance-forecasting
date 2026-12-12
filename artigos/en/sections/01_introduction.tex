@@ -1,0 +1,103 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Solar irradiance forecasts inform short-term power system scheduling
+and long-term solar resource assessment \cite{diagne2013,inman2013}.
+Each application calls for a particular temporal resolution and forecast
+horizon \cite{antonanzas2016,yang2018,yang2020verification}. Hourly
+forecasts describe how irradiance changes throughout the day. Daily
+and monthly means summarize that variation. We assess how well TimesNet
+forecasts each target.
+
+Our \emph{multi-resolution} evaluation of global horizontal irradiance
+(GHI) forecasts spans three temporal scales. Resolution describes the
+interval each value represents. Horizon describes how far ahead the
+forecast extends. Two monthly tasks allow us to evaluate different
+horizons at the same resolution.
+
+Solar geometry sets the daily pattern of GHI, which also varies with
+cloud cover and other atmospheric conditions. Past GHI reflects these
+patterns and recent weather but provides no direct forecast of cloud
+movement. Using past GHI as the only time-varying predictor lets us
+assess what can be forecast without sky images, satellite image sequences
+or numerical weather forecasts \cite{voyant2017,chu2021}.
+
+TimesNet selects candidate periods from each input window and aligns
+successive cycles in a two-dimensional array. Its convolutions can model
+both the shape of a cycle and changes in that shape across cycles
+\cite{wu2023}. We compare TimesNet with two other networks. The
+Transformer uses attention to relate time points in the series. The
+long short-term memory (LSTM) network uses gates to control the flow
+of information through recurrent memory
+\cite{vaswani2017attention,hochreiter1997}. Two deterministic baselines
+measure the accuracy obtained by repeating recent observations
+(persistence) or the corresponding values from the previous year
+(the annual seasonal na\"ive forecast) \cite{voyant2022}.
+
+We use GHI estimates from the National Solar Radiation Database (NSRDB)
+\cite{sengupta2018} for ten grid cells selected using the coordinates
+of electric vehicle factories in different regions. Factory names
+identify the sites. The analysis covers estimated GHI at those grid
+cells and excludes on-site sensor readings, electricity demand,
+industrial production and photovoltaic generation.
+
+Previous studies evaluated LSTM networks for autoregressive multi-step
+forecasting \cite{guariso2020}, combined TimesNet with signal
+decomposition and weather data \cite{zhao2024timesnet} and investigated
+attention models across forecast horizons
+\cite{chen2026informer,zhu2024}. Cabral et al.\ \cite{cabral2026} used
+a language model and past GHI alone to forecast 60 monthly means at
+40 sites. Differences in inputs, processing, sites and forecasting
+strategies limit direct comparisons of published errors.
+
+In which tasks does TimesNet achieve the lowest cumulative mean absolute
+error (MAE) averaged across the ten sites? In each task, how much does
+TimesNet reduce this error relative to the stronger deterministic
+baseline? The networks share a context window within each task. The
+baselines follow their own rules for retrieving past values. We also
+examine how MAE differences vary across forecast horizons and sites.
+
+TimesNet received additional tuning for each task. The Transformer and
+LSTM architectures remained fixed. Because earlier results from 2024
+informed the tuning process, the evaluation is retrospective. The
+observed differences may reflect both architecture and tuning.
+
+This study makes four contributions.
+\begin{itemize}
+  \item[$\bullet$] \textbf{Joint evaluation of temporal resolution and forecast
+  horizon.} We retain the same neural model families, sites and baselines
+  across four tasks. We fit the networks separately to forecast
+  72 hourly means, 30 daily means, the next month's mean or, in an
+  exploratory task, six consecutive monthly means.
+
+  \item[$\bullet$] \textbf{Evaluation at electric vehicle factory locations in
+  three countries.} We use NSRDB GHI for ten sites in Brazil, Mexico
+  and the United States. Within each task, all five methods share
+  forecast origins, targets, horizon definitions and physical
+  post-processing rules.
+
+  \item[$\bullet$] \textbf{Evidence that the leading model depends on the task
+  and the error metric.} In the 2024 test with unquantized inputs,
+  TimesNet had the lowest site-averaged cumulative MAE over 72 hours,
+  30 days and six months. Its MAE reductions relative to the stronger
+  deterministic baseline for each task were 17.54\%, 28.25\% and
+  21.13\%, respectively. Its largest relative lead over the runner-up
+  occurred in the 72-hour task, where its MAE was 9.95\% lower than
+  the Transformer's. The Transformer had the lowest MAE for the next
+  month's mean and the lowest root mean square error (RMSE) in the
+  daily and both monthly tasks. TimesNet had the lowest RMSE over
+  72 hours.
+
+  \item[$\bullet$] \textbf{Stability of the MAE leaders across the tested input
+  quantization levels.} We clipped scaled historical GHI to $[0,1]$
+  and applied the same 64-, 128- or 256-level quantizer to all five
+  methods in each comparison. Targets and network weights remained
+  continuous. At the full horizon of each task, the model with the
+  lowest site-averaged cumulative MAE was the same in all three
+  variants and in the unquantized control.
+\end{itemize}
+
+Section~\ref{sec:related_work} places this comparison in the context of
+previous studies, and Section~\ref{sec:background} defines the targets
+and methods. The supplementary material provides the full results tables
+and details of the experimental protocol.

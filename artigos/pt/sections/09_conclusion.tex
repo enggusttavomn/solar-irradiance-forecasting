@@ -1,0 +1,28 @@
+\section{Conclusão}
+\label{sec:conclusion}
+
+A vantagem da TimesNet foi mais consistente nas previsões horárias e
+diárias. No teste retrospectivo de 2024, a rede obteve o menor MAE
+cumulativo nas dez localidades em 72 horas e em nove delas em 30 dias.
+Esse resultado se manteve sem quantização das entradas e com 64, 128 e
+256 níveis.
+
+Sem quantização, o MAE médio da TimesNet em 72 horas foi 9,95\% menor que
+o do Transformer, segundo colocado, e 17,54\% menor que o da persistência.
+Em 30 dias, foi 28,25\% menor que o do método sazonal ingênuo anual.
+Na previsão do mês seguinte, o Transformer superou a TimesNet por
+0,74~W/m$^2$. Em seis meses, a TimesNet liderou em três localidades e
+superou o método sazonal em nove. Seu MAE médio foi o menor dos cinco,
+apenas 0,23~W/m$^2$ abaixo do valor do Transformer.
+
+Em todas as condições de entrada, a TimesNet superou as duas referências
+determinísticas em MAE médio nas quatro tarefas e liderou entre os cinco
+modelos em três. Pelo RMSE, a TimesNet liderou em 72 horas e o
+Transformer, nas demais tarefas.
+
+Resultados preliminares de 2024 orientaram ajustes da TimesNet. Isso limita as
+conclusões às configurações avaliadas. Um teste em outro ano com critérios
+de validação e orçamentos de ajuste equivalentes ajudaria a isolar o efeito
+da arquitetura. Propomos ainda variar a semente do treino horário, medir o
+MAE diurno e avaliar a tarefa exploratória de seis meses com mais de sete
+origens de teste por localidade.

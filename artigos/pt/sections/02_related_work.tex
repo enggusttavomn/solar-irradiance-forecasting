@@ -1,0 +1,112 @@
+\section{Trabalhos relacionados}
+\label{sec:related_work}
+
+Os estudos de previsão solar diferem quanto aos alvos, às entradas,
+aos horizontes e aos protocolos de avaliação. Essas diferenças limitam
+a comparação direta dos erros publicados.
+
+\subsection{Alvos de previsão e métodos de referência}
+
+As revisões da literatura distinguem a previsão de irradiância da
+previsão de potência fotovoltaica, que depende também do sistema de
+conversão. O horizonte e as informações disponíveis orientam a escolha
+entre previsão imediata de irradiância (\emph{nowcasting}), modelagem de
+séries temporais e previsão numérica do tempo
+\cite{diagne2013,inman2013,antonanzas2016,voyant2017}. Antecipar a
+chegada de uma nuvem, prever a GHI horária e estimar uma média mensal
+exigem dados em escalas temporais diferentes.
+
+Pesquisas sobre verificação de previsões enfatizam a definição explícita
+das condições de comparação e o uso de medidas complementares de
+qualidade \cite{yang2020verification,hyndman2006}. A escolha da
+referência afeta a interpretação do ganho obtido por um modelo treinado.
+Voyant et al.\ \cite{voyant2022} avaliaram previsões estatísticas de
+referência em diferentes localidades e climas. Sua adequação depende
+da estrutura da série e do horizonte de previsão. Neste estudo, a
+persistência repete os valores mais recentes e o método sazonal ingênuo
+anual recupera os valores correspondentes do ano anterior.
+
+\subsection{Recorrência e previsão direta de múltiplos passos}
+
+A LSTM usa portas para controlar a memória e aprender dependências de
+longo alcance \cite{hochreiter1997}. Guariso et al.\ \cite{guariso2020}
+compararam redes de propagação direta e redes LSTM na previsão de
+irradiância com base apenas em seu histórico. Avaliaram estratégias
+recursivas, específicas por horizonte e de múltiplas saídas, com a
+persistência e o modelo de céu claro como referências.
+
+Huang et al.\ \cite{huang2021} combinaram decomposição de sinais,
+convoluções, uma rede LSTM e perceptrons multicamadas para produzir
+previsões horárias a partir de dados de irradiância e meteorologia.
+Cheng et al.\ \cite{cheng2021} combinaram convoluções e uma rede LSTM
+para prever a irradiância com um a sete dias de antecedência.
+Esses estudos diferem nas entradas, no processamento e na estratégia
+de saída, o que dificulta isolar a contribuição da LSTM. Aqui, comparamos
+uma LSTM compacta de saída direta com as demais redes nas mesmas tarefas.
+
+\subsection{Atenção e representações organizadas por período}
+
+O Transformer usa atenção no codificador e no decodificador para
+relacionar posições distantes de uma sequência
+\cite{vaswani2017attention}. Seu desempenho em previsão também depende
+da representação das entradas e de suas posições, da estrutura do
+decodificador e do protocolo de treinamento. Para sequências longas,
+o Informer combina autoatenção ProbSparse, destilação no codificador e
+um decodificador que produz a previsão completa em uma única passagem
+\cite{zhou2021informer}. No presente estudo, o Transformer é o modelo
+de atenção avaliado.
+
+Com dados meteorológicos, Chen e Zhou \cite{chen2026informer}
+produziram previsões em janelas móveis com o Improved-Informer e
+analisaram a importância local das entradas. Zhu et al.\ \cite{zhu2024}
+compararam TimesNet, Transformer, Informer e Pyraformer na previsão de
+irradiância solar em uma estufa fotovoltaica, variando os horizontes e
+as combinações de entradas. Retomamos a comparação entre TimesNet e
+Transformer com a GHI passada como única variável dinâmica.
+
+A TimesNet identifica períodos dominantes e aplica convoluções
+bidimensionais para captar variações dentro de cada ciclo e entre
+ciclos \cite{wu2023}. Zhao et al.\ \cite{zhao2024timesnet} combinaram
+a TimesNet com a decomposição de sinais por ICEEMDAN e dados
+meteorológicos para prever a radiação solar hora a hora ao longo da
+semana seguinte.
+
+\subsection{Previsões diárias e mensais em múltiplas localidades}
+
+A agregação temporal altera a variabilidade do alvo e o número de
+amostras para treinamento e avaliação. Ozoegwu \cite{ozoegwu2019}
+estudou redes autorregressivas com e sem entradas exógenas para
+previsão mensal. Na previsão diária, Umar et al.\ \cite{umar2026daily}
+combinaram modelos específicos por horizonte, histórico atmosférico
+e estimativas de irradiância futura sob céu claro.
+
+Cabral et al.\ \cite{cabral2026} usaram o GPT-Neo com 60 valores
+mensais de GHI para prever os 60 meses seguintes em 40 localidades.
+A irradiância de entrada foi quantizada em 128 níveis. Aqui, as duas
+tarefas mensais usam 12 meses de contexto e o horizonte de previsão
+é de um ou seis meses. Para comparar estudos de longo prazo, é preciso
+indicar a resolução temporal, a duração do histórico de entrada e o
+horizonte de previsão.
+
+Um modelo local ajusta parâmetros próprios para cada série. Um modelo
+global compartilha parâmetros entre as séries de várias localidades
+\cite{montero2021}. Como o desempenho pode variar entre elas, avaliamos
+também os erros por localidade. Nos modelos recorrentes, a arquitetura
+interage com a construção das janelas, a otimização e a validação
+\cite{hewamalage2021}. Ao interpretar diferenças geográficas ou
+climáticas nos erros, também consideramos a seleção das localidades
+e o protocolo de avaliação.
+
+O material suplementar compara os estudos por alvo, entradas,
+processamento, horizonte e contexto geográfico.
+
+\subsection{Comparação com histórico de GHI em dez localidades}
+
+Ajustamos uma TimesNet compacta com dados de dez localidades e usamos o
+histórico de GHI como única variável dinâmica. Para medir o ganho sobre
+a persistência e o método sazonal ingênuo anual, comparamos as previsões
+nas mesmas origens e para os mesmos alvos
+\cite{yang2020verification,voyant2022}. Comparamos também a TimesNet com
+o Transformer e a LSTM. Em cada tarefa, verificamos como as diferenças
+de MAE variam quando todos os métodos usam o mesmo número de níveis de
+quantização da entrada.

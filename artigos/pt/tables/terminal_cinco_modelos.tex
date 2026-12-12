@@ -1,0 +1,44 @@
+% Source: acervo_tcc/resultados/relatorios/quantizacao_todos_modelos_20260929/
+% auditoria_final_atual/metricas_auditadas.csv. Filters: regime=atual, particao=teste,
+% task-specific terminal cumulative horizons (72, 30, 1, 6), five article models.
+% Each table uses one common input treatment. Bold follows the unrounded MAE.
+
+\begin{table}[!htbp]
+\centering
+\caption{Teste de 2024 com entradas sem quantização. Cada métrica inclui
+todos os passos da tarefa e corresponde à média das dez localidades com
+pesos iguais. MAE e RMSE em W/m$^2$. O negrito e o sublinhado indicam o
+menor e o segundo menor MAE, respectivamente. A redução compara a TimesNet
+à referência determinística de menor MAE médio na tarefa.}
+\label{tab:terminal_five}
+\scriptsize
+\setlength{\tabcolsep}{1.4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}l*{6}{r}@{}}
+\toprule
+ & \multicolumn{3}{c}{72 h} & \multicolumn{3}{c}{30 dias} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Modelo & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$ \\
+\midrule
+TimesNet & \textbf{47,9145} & 102,9769 & 0,8612 & \textbf{42,1708} & 56,0172 & 0,5165 \\
+Transformer & \underline{53,2061} & 103,7178 & 0,8607 & \underline{43,8807} & 55,1165 & 0,5330 \\
+LSTM & 54,0947 & 105,2809 & 0,8565 & 44,1842 & 55,7233 & 0,5281 \\
+Persistência & 58,1088 & 131,3192 & 0,7712 & 60,2759 & 79,4686 & 0,0547 \\
+Sazonal ingênuo & 65,8965 & 142,7598 & 0,7344 & 58,7765 & 78,0494 & 0,0809 \\
+\addlinespace[2pt]
+Redução do MAE & \multicolumn{3}{c}{17,54\%} & \multicolumn{3}{c}{28,25\%} \\
+\addlinespace[3pt]
+\midrule
+ & \multicolumn{3}{c}{1 mês} & \multicolumn{3}{c}{6 meses} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Modelo & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$ \\
+\midrule
+TimesNet & \underline{13,8561} & 17,7096 & 0,8803 & \textbf{14,1975} & 18,1120 & 0,8502 \\
+Transformer & \textbf{13,1196} & 16,5004 & 0,8971 & \underline{14,4302} & 17,6862 & 0,8552 \\
+LSTM & 14,2711 & 17,4411 & 0,8856 & 14,7565 & 18,1092 & 0,8382 \\
+Persistência & 35,0877 & 42,1672 & 0,5763 & 91,8868 & 109,5854 & $-$2,4893 \\
+Sazonal ingênuo & 16,9428 & 21,3729 & 0,8291 & 18,0012 & 22,3772 & 0,7726 \\
+\addlinespace[2pt]
+Redução do MAE & \multicolumn{3}{c}{18,22\%} & \multicolumn{3}{c}{21,13\%} \\
+\bottomrule
+\end{tabular*}
+\end{table}

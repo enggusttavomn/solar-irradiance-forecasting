@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Previsão da irradiância solar · Resultados de 2024</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#152538;background:white;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1140px;margin:auto;padding:0 clamp(16px,4vw,44px) 40px}
+header{border-top:5px solid #114ba4;padding:30px 0 26px;border-bottom:1px solid #cfd8e3}
+h1,h2{font-family:Georgia,serif;font-weight:normal;letter-spacing:-.025em;line-height:1.15}
+h1{font-size:clamp(32px,5vw,53px);margin:.28em 0 .36em}
+h2{font-size:30px;margin:30px 0 8px}
+p{max-width:82ch;margin:8px 0 16px}
+a{color:#114ba4;text-underline-offset:3px}
+a:hover,summary:hover{color:#963601}
+.kicker{color:#114ba4;font-size:13px;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
+nav{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;font-weight:600;margin-top:20px}
+nav .artigo{display:inline-block;background:#114ba4;color:#fff;padding:9px 16px;border-radius:5px;text-decoration:none}
+nav .artigo:hover{background:#143766}
+.nota,footer{color:#485b71;font-size:14px}
+.nota{max-width:none}
+form{margin:18px 0 0}
+input,caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+label{display:inline-block;font-size:15px;font-weight:600;border:1px solid #c9d3e0;border-radius:5px;padding:7px 14px;margin:2px 3px 3px 0;cursor:pointer}
+label:hover{border-color:#114ba4}
+input:checked + label{background:#eaf2ff;color:#114ba4;box-shadow:inset 0 0 0 1px #114ba4;border-color:#114ba4}
+input:focus-visible + label{outline:3px solid #b74406;outline-offset:2px}
+.painel{display:none;margin-top:14px}
+$regras
+.rolagem{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:12px 10px;border-bottom:1px solid #dde4ec}
+th:first-child{text-align:left}
+thead{background:#f1f5fa;color:#344b65;font-size:14px}
+th{font-weight:600}
+tbody tr:hover,tfoot{background:#f7f9fc}
+.TimesNet,strong{color:#114ba4;font-weight:700}
+.Transformer{color:#a33c07;font-weight:700}
+details{border-top:1px solid #d4dde7}
+details:last-child{border-bottom:1px solid #d4dde7}
+summary{cursor:pointer;color:#114ba4;font-size:15px;font-weight:600;padding:11px 4px}
+details table{margin-bottom:16px;font-size:14px}
+details th,details td{padding:7px 10px}
+aside{margin:26px 0;padding:1px 18px 1px;background:#fff7f1;border-left:3px solid #b74406}
+aside p{margin:12px 0;max-width:95ch}
+figure{margin:26px auto 20px;max-width:950px}
+img{width:100%;height:auto}
+footer{margin-top:36px;border-top:1px solid #cfd8e3;padding-top:18px}
+.dica{display:none}
+@media(max-width:960px){.dica{display:block;font-size:14px;color:#485b71;margin:6px 0}.rolagem{scrollbar-width:thin}.painel>.rolagem th:first-child{position:sticky;left:0;background:#f1f5fa}.painel>.rolagem tbody th:first-child{background:white;border-right:1px solid #dde4ec}}
+@media(max-width:640px){nav{gap:10px}label{font-size:14px;padding:6px 10px}th,td{padding:10px 8px}details th:first-child{white-space:normal;min-width:136px}}
+@media print{nav,label,footer{display:none}main{padding:0}table,thead{font-size:10px}th,td{padding:5px}.rolagem{overflow:visible}figure,details{break-inside:avoid}caption{position:static;width:auto;height:auto;clip-path:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">Unicamp · GHI de 2019 a 2024</div>
+<h1>Previsão da irradiância solar</h1>
+<p>Em quais tarefas a TimesNet teve o menor erro? Comparamos cinco modelos em dez
+localidades de fábricas de veículos elétricos no Brasil, no México e nos Estados Unidos.</p>
+<div class="nota">Gustavo de Melo Nascimento · Thales Wulfert Cabral · Gustavo Fraidenraich</div>
+<nav aria-label="Documentos em PDF">
+<a class="artigo" href="artigos/pdf/artigo_pt.pdf">Artigo em português</a>
+<a class="artigo" lang="en" href="artigos/pdf/artigo_en.pdf">Article in English</a>
+<a href="artigos/pdf/suplemento_pt.pdf">Suplemento</a>
+<a lang="en" href="artigos/pdf/suplemento_en.pdf">Supplement</a>
+<a href="artigos/pdf/artigo_ieee.pdf">Formato IEEE</a>
+</nav>
+</header>
+<h2>Teste de 2024</h2>
+<p>Selecione a mesma precisão de entrada para os cinco modelos. O MAE e o RMSE
+acumulam os passos até o horizonte indicado. Cada localidade recebe o mesmo peso.
+Quanto menor o erro em W/m², melhor o resultado dentro da tarefa.</p>
+<form aria-label="Precisão de entrada" autocomplete="off">
+$opcoes
+<p class="dica">Deslize as tabelas para ver todas as colunas.</p>
+$blocos
+</form>
+<aside><p><b>Limites da comparação.</b> A tarefa de seis meses tem sete origens por localidade e é exploratória.
+Resultados preliminares de 2024 orientaram ajustes da TimesNet. A análise é retrospectiva.</p></aside>
+<h2>Como o erro varia com o horizonte</h2>
+<p>A Figura 4 mostra o controle sem quantização. A previsão do próximo mês e a previsão de seis meses
+usam redes treinadas separadamente.</p>
+<figure>
+<a href="artigos/pt/figures/horizontes_cinco_modelos.pdf">
+<img src="docs/horizontes.png" alt="Sem quantização, TimesNet tem menor MAE acumulado em 72 horas, 30 dias e seis meses. Transformer lidera em um mês."></a>
+<figcaption class="nota">Figura 4 · MAE por horizonte cumulativo. Abra a figura para consultar o PDF em alta resolução.</figcaption>
+</figure>
+<h2>Dados e reprodução</h2>
+<p>Os CSVs incluem as métricas dos cinco modelos. As duas referências determinísticas podem ser recalculadas a partir
+das séries da NSRDB. A verificação das redes usa as métricas arquivadas. O conjunto de pesos e previsões individuais está incompleto.</p>
+<nav aria-label="Arquivos para análise">
+<a href="resultados/metricas_macro.csv">Métricas médias</a>
+<a href="resultados/metricas_locais.csv">Métricas por localidade</a>
+<a href="protocolo/tarefas.json">Configurações</a>
+<a href="README.md">Guia do repositório</a>
+<a href="docs/experimentos.md">Experimentos</a>
+</nav>
+<footer>Dados de GHI da NSRDB · GOES Aggregated PSM v4 · Revisão de 12 de dezembro de 2026</footer>
+</main>
+</body>
+</html>

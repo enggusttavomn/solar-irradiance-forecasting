@@ -1,0 +1,32 @@
+\begin{algorithm}[!htbp]
+\caption{Passagem direta da TimesNet compacta}
+\label{alg:timesnet-direct}
+\footnotesize
+\begin{algorithmic}[1]
+\Require TimesNet de largura $D$ com $k=3$, sequência $\mathbf x\in\mathbb R^{C\times1}$ na escala da localidade e identificador $\ell$
+\Ensure $H$ previsões na escala mínimo--máximo da localidade
+  \State $\mu\gets\operatorname{mean}(\mathbf x)$,
+  $\sigma\gets\sqrt{\operatorname{var}_{\mathrm{pop}}(\mathbf x)+10^{-5}}$
+  \State $\mathbf u\gets(\mathbf x-\mu)/\sigma$
+  \State $\mathbf Z\gets\mathrm{ValueEmbed}(\mathbf u)+\mathrm{PositionEmbed}$
+  \State $\mathbf Z\gets\mathbf Z+\mathrm{SiteEmbed}(\ell)$
+  \State Aplique dropout à representação vetorial apenas no treinamento
+  \For{cada TimesBlock}
+    \State $a_f\gets D^{-1}\sum_{q=1}^{D}|\operatorname{rFFT}_t(\mathbf Z)_{f,q}|$
+    \State Selecione os $k$ índices $f_i\in\{1,\ldots,\lfloor C/2\rfloor\}$ com maior $a_f$
+    \For{cada $f_i$ selecionado}
+      \State $p_i\gets\lfloor C/f_i\rfloor$, $L_i\gets\lceil C/p_i\rceil p_i$
+      \State Complete a sequência com zeros até $L_i$ passos e reorganize-a em $L_i/p_i$ ciclos
+      \State Aplique dois blocos Inception com GELU entre eles
+      \Statex \hspace{\algorithmicindent}(em cada bloco, use a média das saídas das
+      \Statex \hspace{\algorithmicindent}convoluções $1\times1$ e $3\times3$)
+      \State Reconstrua a sequência e retenha os primeiros $C$ passos em $\mathbf U_i$
+    \EndFor
+    \State $\alpha_i\gets\exp(a_{f_i})/\sum_{j=1}^{k}\exp(a_{f_j})$
+    \State $\mathbf Z\gets\mathrm{LayerNorm}(\mathbf Z+\sum_i\alpha_i\mathbf U_i)$
+  \EndFor
+  \State $\mathbf F\gets\mathrm{TemporalProject}_{C\to H}(\mathbf Z)\in\mathbb R^{H\times D}$
+  \State $\widehat{\mathbf u}\gets\mathrm{ChannelProject}(\mathbf F)$
+  \State \Return $\sigma\widehat{\mathbf u}+\mu$
+\end{algorithmic}
+\end{algorithm}

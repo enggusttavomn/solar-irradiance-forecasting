@@ -1,0 +1,109 @@
+% Source: acervo_tcc/resultados/relatorios/quantizacao_todos_modelos_20260929/
+% auditoria_final_atual/metricas_auditadas.csv. Filters: regime=atual, particao=teste,
+% task-specific terminal cumulative horizons (72, 30, 1, 6), five article models.
+% Each table uses one common input treatment. Bold follows the unrounded MAE.
+
+\begin{table}[!htbp]
+\centering
+\caption{Teste de 2024 com entradas quantizadas em 64 níveis para os cinco
+modelos. Cada métrica inclui todos os passos da tarefa e corresponde à
+média das dez localidades com pesos iguais. MAE e RMSE em W/m$^2$. O menor
+MAE por tarefa aparece em negrito.}
+\label{tab:precision_q64}
+\scriptsize
+\setlength{\tabcolsep}{1.4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}l*{6}{r}@{}}
+\toprule
+ & \multicolumn{3}{c}{72 h} & \multicolumn{3}{c}{30 dias} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Modelo & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$ \\
+\midrule
+TimesNet & \textbf{47,9256} & 102,9132 & 0,8614 & \textbf{42,1655} & 55,9363 & 0,5181 \\
+Transformer & 53,2072 & 103,7195 & 0,8607 & 43,8784 & 55,1169 & 0,5330 \\
+LSTM & 53,5241 & 104,7207 & 0,8571 & 44,2079 & 55,6035 & 0,5288 \\
+Persistência & 58,2898 & 131,3727 & 0,7710 & 60,2768 & 79,4755 & 0,0543 \\
+Sazonal ingênuo & 66,0362 & 142,7840 & 0,7342 & 58,8458 & 78,1231 & 0,0792 \\
+\addlinespace[3pt]
+\midrule
+ & \multicolumn{3}{c}{1 mês} & \multicolumn{3}{c}{6 meses} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Modelo & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$ \\
+\midrule
+TimesNet & 13,7922 & 17,6574 & 0,8819 & \textbf{14,0762} & 18,0205 & 0,8513 \\
+Transformer & \textbf{13,0420} & 16,3229 & 0,8994 & 14,3965 & 17,6170 & 0,8562 \\
+LSTM & 14,2693 & 17,4076 & 0,8859 & 14,7505 & 18,0973 & 0,8373 \\
+Persistência & 35,2129 & 42,3476 & 0,5735 & 91,9732 & 109,6695 & $-$2,4916 \\
+Sazonal ingênuo & 16,8479 & 21,3980 & 0,8294 & 17,8786 & 22,4033 & 0,7720 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Teste de 2024 com entradas quantizadas em 128 níveis para os
+cinco modelos. Cada métrica inclui todos os passos da tarefa e corresponde
+à média das dez localidades com pesos iguais. MAE e RMSE em W/m$^2$. O
+menor MAE por tarefa aparece em negrito.}
+\label{tab:precision_q128}
+\scriptsize
+\setlength{\tabcolsep}{1.4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}l*{6}{r}@{}}
+\toprule
+ & \multicolumn{3}{c}{72 h} & \multicolumn{3}{c}{30 dias} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Modelo & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$ \\
+\midrule
+TimesNet & \textbf{47,9044} & 103,0081 & 0,8612 & \textbf{42,1675} & 55,9345 & 0,5181 \\
+Transformer & 53,2168 & 103,7129 & 0,8607 & 43,8786 & 55,1196 & 0,5330 \\
+LSTM & 54,2942 & 105,4408 & 0,8560 & 44,6199 & 55,7287 & 0,5284 \\
+Persistência & 58,1512 & 131,3275 & 0,7711 & 60,2787 & 79,4667 & 0,0547 \\
+Sazonal ingênuo & 65,9343 & 142,7724 & 0,7343 & 58,7807 & 78,0432 & 0,0812 \\
+\addlinespace[3pt]
+\midrule
+ & \multicolumn{3}{c}{1 mês} & \multicolumn{3}{c}{6 meses} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Modelo & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$ \\
+\midrule
+TimesNet & 13,9436 & 17,7763 & 0,8807 & \textbf{14,2176} & 18,1245 & 0,8501 \\
+Transformer & \textbf{13,1467} & 16,5317 & 0,8969 & 14,4868 & 17,7323 & 0,8547 \\
+LSTM & 14,2883 & 17,4590 & 0,8855 & 14,7623 & 18,1186 & 0,8380 \\
+Persistência & 35,1082 & 42,1937 & 0,5761 & 91,9411 & 109,6362 & $-$2,4914 \\
+Sazonal ingênuo & 17,0002 & 21,4396 & 0,8275 & 18,0558 & 22,4551 & 0,7701 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Teste de 2024 com entradas quantizadas em 256 níveis para os
+cinco modelos. Cada métrica inclui todos os passos da tarefa e corresponde
+à média das dez localidades com pesos iguais. MAE e RMSE em W/m$^2$. O
+menor MAE por tarefa aparece em negrito.}
+\label{tab:precision_q256}
+\scriptsize
+\setlength{\tabcolsep}{1.4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}l*{6}{r}@{}}
+\toprule
+ & \multicolumn{3}{c}{72 h} & \multicolumn{3}{c}{30 dias} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Modelo & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$ \\
+\midrule
+TimesNet & \textbf{47,9179} & 102,9121 & 0,8614 & \textbf{42,1743} & 56,0195 & 0,5164 \\
+Transformer & 53,2171 & 103,7164 & 0,8607 & 43,8869 & 55,1197 & 0,5330 \\
+LSTM & 53,1808 & 103,6702 & 0,8593 & 44,4134 & 55,5851 & 0,5279 \\
+Persistência & 58,1182 & 131,3204 & 0,7712 & 60,2650 & 79,4601 & 0,0548 \\
+Sazonal ingênuo & 65,9069 & 142,7600 & 0,7344 & 58,7888 & 78,0502 & 0,0807 \\
+\addlinespace[3pt]
+\midrule
+ & \multicolumn{3}{c}{1 mês} & \multicolumn{3}{c}{6 meses} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Modelo & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$ \\
+\midrule
+TimesNet & 13,9215 & 17,7656 & 0,8798 & \textbf{14,2058} & 18,1104 & 0,8501 \\
+Transformer & \textbf{13,1037} & 16,4532 & 0,8976 & 14,4332 & 17,6717 & 0,8554 \\
+LSTM & 14,2729 & 17,4474 & 0,8855 & 14,7763 & 18,1225 & 0,8381 \\
+Persistência & 35,0555 & 42,1358 & 0,5769 & 91,8208 & 109,5145 & $-$2,4855 \\
+Sazonal ingênuo & 16,9710 & 21,3919 & 0,8292 & 18,0286 & 22,3953 & 0,7727 \\
+\bottomrule
+\end{tabular*}
+\end{table}

@@ -1,0 +1,116 @@
+\subsection{Evaluation Metrics}
+\label{sec:metrics}
+
+Each index $i$ denotes one of $n$ forecast origin and lead time pairs. For
+that pair, $y_i$ is the reference GHI, $\widehat{y}_i$ is the
+post-processed forecast, and $e_i=y_i-\widehat{y}_i$ is the error. The mean
+reference value is $\bar{y}$. Multiple origins may share the same target
+time. We compute each metric by site, model estimate, partition, and
+cumulative horizon before averaging across sites.
+
+\subsubsection{Point-forecast scores}
+
+The absolute and squared-error scores are
+\begin{align}
+ \mathrm{MAE}
+ &=\frac{1}{n}\sum_{i=1}^{n}\left|e_i\right|,
+ \label{eq:mae}\\
+ \mathrm{MSE}
+ &=\frac{1}{n}\sum_{i=1}^{n}e_i^2,
+ \label{eq:mse}\\
+ \mathrm{RMSE}
+ &=\sqrt{\frac{1}{n}\sum_{i=1}^{n}e_i^2}.
+ \label{eq:rmse}
+\end{align}
+MAE, our primary metric, measures average error magnitude in W/m$^2$. Its
+linear penalty gives large deviations less influence than squared-error
+metrics~\cite{hyndman2006}. RMSE also has units of W/m$^2$. Comparing the
+rankings by MAE and RMSE shows whether large errors change the order of the
+models~\cite{yang2020verification}. We calculate MSE in (W/m$^2$)$^2$ after
+post-processing. At each site, MSE equals the square of RMSE. Macro-MSE
+generally differs from squared macro-RMSE because we calculate each metric
+before averaging across sites. Lower values indicate smaller errors.
+
+Normalized RMSE is defined by
+\begin{equation}
+ \mathrm{nRMSE}
+ =
+ \frac{\mathrm{RMSE}}{\bar{y}},
+ \qquad
+ \mathrm{nRMSE}_{\%}=100\,\mathrm{nRMSE}.
+ \label{eq:nrmse}
+\end{equation}
+The nRMSE is the ratio of RMSE to mean reference GHI at each site. We store
+this dimensionless ratio and report it as a percentage in tables.
+Normalization facilitates comparisons across sites~\cite{voyant2022}, but
+the ratio becomes unstable for small means and is undefined when the mean
+is numerically zero.
+
+The coefficient of determination is
+\begin{equation}
+ R^2
+ =
+ 1-
+ \frac{\sum_{i=1}^{n}e_i^2}
+      {\sum_{i=1}^{n}(y_i-\bar{y})^2}.
+ \label{eq:r2}
+\end{equation}
+In Eq.~\eqref{eq:r2}, $R^2$ compares the total squared forecast error with
+that of a constant equal to the mean of the evaluation set. Negative values
+indicate larger squared errors than this benchmark. Higher values indicate
+better fit. $R^2$ is undefined for fewer than two targets or when the sum
+of squared deviations from the mean is numerically zero.
+
+\subsubsection{Cumulative evaluation and spatial aggregation}
+
+For horizon $H$, we pool the first $H$ steps from every valid origin
+(indices $h=0,\ldots,H-1$ in the forecast notation). The 72-hour MAE thus
+includes errors for all 72 hours of each trajectory. We apply this rule at
+24, 48, and 72 hours, at 1, 3, 7, 14, and 30 days, at one month, and at 1,
+3, and 6 months in the exploratory task. The cumulative results of this
+quantization study exclude individual lead scores from earlier runs.
+
+Within each site, every origin--lead pair receives equal weight. When
+several origins share a target time, we include each forecast. Overlapping
+windows can therefore give target times in the middle of the test period
+more contributions than those near the boundaries.
+
+Let $\mathcal{L}_{M}$ be the set of locations with a finite site-level value
+of metric $M$, and let $L_M=|\mathcal{L}_{M}|$. The macro result is
+\begin{equation}
+ M_{\mathrm{macro}}
+ =
+ \frac{1}{L_M}\sum_{\ell\in\mathcal{L}_{M}}M_{\ell},
+ \qquad L_M>0.
+ \label{eq:macro_metric}
+\end{equation}
+We exclude undefined site values from the corresponding mean. If no site
+has a finite value, the macro average is undefined. All ten sites
+contribute to the main cumulative results. Each site receives equal weight
+in the macro average regardless of its number of valid pairs. Macro-MAE is
+the primary metric for every task.
+
+For each task, horizon, and input variant, let $E_{\mathrm{ref}}$ denote
+the lower macro-MAE of persistence and the annual seasonal naïve method.
+For a network with macro-MAE $E$, the percentage reduction relative to this
+baseline is $100(1-E/E_{\mathrm{ref}})$.
+
+For the daily and monthly tasks, we compare the post-processed mean
+forecast across five seeds. For the hourly task, we use the forecast from
+seed 42. Variation across seeds in earlier configurations does not estimate
+uncertainty for the tuned or quantized configurations evaluated here.
+
+At each site $\ell$, we compare models $A$ and $B$ under the same input
+condition and for matching origins, leads, and target times. Their paired
+difference in metric $M$ is
+\begin{equation}
+ \Delta_{\ell,M}^{A,B}
+ =
+ M_{\ell,A}-M_{\ell,B}.
+ \label{eq:paired_difference}
+\end{equation}
+A negative difference favors $A$ for error metrics. For $R^2$, a positive
+difference favors $A$. Site wins, ranks, and mean or median differences
+describe only the five configurations evaluated. Because forecast windows
+overlap, significance tests cannot treat origin--lead pairs as independent
+observations.

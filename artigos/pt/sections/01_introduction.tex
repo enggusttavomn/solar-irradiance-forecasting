@@ -1,0 +1,107 @@
+\section{Introdução}
+\label{sec:introduction}
+
+As previsões de irradiância solar orientam a programação de curto prazo da
+operação do sistema elétrico e a avaliação do recurso solar a longo prazo
+\cite{diagne2013,inman2013}. Cada aplicação exige uma resolução temporal
+e um horizonte de previsão próprios
+\cite{antonanzas2016,yang2018,yang2020verification}. Previsões
+horárias descrevem como a irradiância varia ao longo do dia. Médias
+diárias e mensais resumem essa variação. Avaliamos o desempenho da
+TimesNet na previsão de cada um desses alvos.
+
+Neste estudo, o termo \emph{multirresolução} indica que avaliamos
+previsões de irradiância global horizontal (GHI) em três escalas
+temporais. A resolução indica o intervalo que cada valor representa.
+O horizonte indica até quando se estende a previsão. Duas tarefas
+mensais permitem avaliar horizontes distintos na mesma resolução.
+
+A geometria solar determina o ciclo diário da GHI, que varia também
+com a nebulosidade e outras condições atmosféricas. O histórico de GHI
+registra esses padrões e reflete as condições recentes, mas não informa
+diretamente como as nuvens se deslocarão. Ao usar a GHI passada como única
+variável dinâmica, avaliamos o que se pode prever sem imagens do céu,
+sequências de imagens de satélite ou previsões numéricas do tempo
+\cite{voyant2017,chu2021}.
+
+A TimesNet seleciona períodos candidatos em cada janela de entrada e alinha
+ciclos sucessivos em uma matriz. Suas convoluções podem modelar tanto a
+forma de um ciclo quanto as mudanças dessa forma entre ciclos
+\cite{wu2023}. Comparamos a TimesNet com duas outras redes. O Transformer
+usa atenção para relacionar instantes da série. A rede de memória de curto
+e longo prazo (LSTM) usa portas para controlar o fluxo de informação na
+memória recorrente \cite{vaswani2017attention,hochreiter1997}. Duas
+referências determinísticas permitem medir o desempenho obtido ao repetir
+observações recentes (persistência) ou os valores correspondentes do ano
+anterior (método sazonal ingênuo anual) \cite{voyant2022}.
+
+Usamos estimativas de GHI da National Solar Radiation Database (NSRDB)
+\cite{sengupta2018} em dez células da grade, selecionadas pelas
+coordenadas de fábricas de veículos elétricos em diferentes regiões.
+Os nomes das fábricas identificam as localidades. A análise se limita
+à GHI estimada nessas células e exclui dados de sensores locais,
+demanda de eletricidade, produção industrial e geração fotovoltaica.
+
+Estudos anteriores avaliaram a LSTM em previsões autorregressivas de
+vários passos \cite{guariso2020}, combinaram a TimesNet com decomposição
+de sinais e dados meteorológicos \cite{zhao2024timesnet} e investigaram
+modelos de atenção em diferentes horizontes
+\cite{chen2026informer,zhu2024}. Cabral et al.\ \cite{cabral2026} usaram
+apenas o histórico de GHI para prever 60 médias mensais em 40 localidades
+com um modelo de linguagem. Diferenças nas entradas, no processamento,
+nas localidades e nas estratégias de previsão limitam a comparação
+direta dos erros publicados.
+
+Em quais tarefas a TimesNet obtém o menor erro absoluto médio (MAE)
+cumulativo na média das dez localidades? Em cada tarefa, quanto a
+TimesNet reduz esse erro em relação à melhor referência determinística?
+As redes usam a mesma janela de contexto em cada tarefa. As referências
+seguem suas próprias regras de consulta ao histórico. Examinamos também
+como as diferenças de MAE variam ao longo do horizonte e entre
+localidades.
+
+A TimesNet recebeu ajustes adicionais por tarefa. As arquiteturas do
+Transformer e da LSTM permaneceram fixas. Como resultados de 2024 já
+haviam motivado esses ajustes, a avaliação é retrospectiva. As diferenças
+observadas podem refletir tanto as arquiteturas quanto os procedimentos
+de ajuste.
+
+O estudo apresenta quatro contribuições.
+\begin{itemize}
+  \item[$\bullet$] \textbf{Avaliação conjunta da resolução temporal e do horizonte
+  de previsão.} Mantemos as mesmas famílias de redes, localidades e
+  referências em quatro tarefas. Ajustamos as redes separadamente para
+  prever 72 médias horárias, 30 médias diárias, a média do mês seguinte
+  ou, em caráter exploratório, seis médias mensais consecutivas.
+
+  \item[$\bullet$] \textbf{Avaliação em três países nas proximidades de fábricas
+  de veículos elétricos.} Usamos a GHI da NSRDB para dez localidades
+  no Brasil, no México e nos Estados Unidos. Em cada tarefa, os cinco
+  métodos compartilham as origens de previsão, os alvos, as definições
+  de horizonte e as regras de pós-processamento físico.
+
+  \item[$\bullet$] \textbf{Identificação do modelo de menor erro por tarefa e
+  métrica.} No teste de 2024 sem quantização das entradas, a TimesNet
+  obteve o menor MAE cumulativo médio entre localidades em 72 horas,
+  30 dias e seis meses. Em relação à melhor referência determinística
+  de cada tarefa, as reduções foram de 17,54\%, 28,25\% e 21,13\%,
+  respectivamente. A maior vantagem relativa sobre o segundo colocado
+  ocorreu em 72 horas, com MAE 9,95\% menor que o do Transformer.
+  O Transformer teve o menor MAE na previsão do mês seguinte e a menor
+  raiz do erro quadrático médio (RMSE) nas tarefas diária e mensais.
+  A TimesNet teve o menor RMSE em 72 horas.
+
+  \item[$\bullet$] \textbf{Estabilidade da liderança por MAE nos níveis de
+  quantização avaliados.} Limitamos os valores normalizados de GHI
+  histórica ao intervalo $[0,1]$ e aplicamos aos cinco métodos o
+  mesmo quantizador de 64, 128 ou 256 níveis em cada comparação.
+  Os alvos e os pesos das redes permaneceram contínuos. Em cada
+  tarefa, o modelo com o menor MAE cumulativo médio entre localidades
+  até o horizonte final foi o mesmo nas três variantes e no controle
+  sem quantização.
+\end{itemize}
+
+A Seção~\ref{sec:related_work} situa a comparação na literatura e a
+Seção~\ref{sec:background} define os alvos e os métodos. O material
+suplementar apresenta as tabelas completas de resultados e os detalhes
+do protocolo experimental.

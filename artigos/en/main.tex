@@ -1,0 +1,119 @@
+\documentclass[final,5p,times,twocolumn]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{placeins}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{multirow}
+\usepackage{xurl}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\makeatletter
+\let\ps@pprintTitle\ps@plain
+\makeatother
+
+\hypersetup{pdflang={en},pdftitle={Solar Irradiance Forecasting at Electric Vehicle Factory Locations: A Multi-Resolution and Multi-Horizon Evaluation},pdfauthor={Gustavo de Melo Nascimento, Thales Wulfert Cabral, Gustavo Fraidenraich}}
+\graphicspath{{figures/}}
+\emergencystretch=2em
+
+% Float placement: let floats share pages with running text instead of
+% forming dedicated float pages that leave the rest of the page blank.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setcounter{dbltopnumber}{2}
+
+\begin{document}
+\raggedbottom
+
+\begin{frontmatter}
+
+\title{Solar Irradiance Forecasting at Electric Vehicle Factory Locations:\\
+A Multi-Resolution and Multi-Horizon Evaluation}
+\author[unicamp]{Gustavo de Melo Nascimento\corref{cor1}}
+\ead{g239679@dac.unicamp.br}
+\author[unicamp]{Thales Wulfert Cabral}
+\ead{t264377@dac.unicamp.br}
+\author[unicamp]{Gustavo Fraidenraich}
+\ead{gfraiden@unicamp.br}
+\address[unicamp]{School of Electrical and Computer Engineering, University of Campinas, Campinas, SP, Brazil}
+\cortext[cor1]{Corresponding author}
+
+\begin{abstract}
+For which tasks does TimesNet achieve the lowest mean absolute error (MAE)
+when forecasting global horizontal irradiance (GHI)? We compared TimesNet
+with a Transformer, a long short-term memory (LSTM) network, persistence
+and an annual seasonal na\"ive forecast. We used National Solar Radiation
+Database estimates for ten electric vehicle factory locations in Brazil,
+Mexico and the United States. The four tasks were to forecast 72 hourly
+means, 30 daily means, the next monthly mean or, in an exploratory task,
+six consecutive monthly means. After initial training on 2019--2022 data,
+we used the 2023 validation results to select the number of epochs for
+refitting through December 2023. In the 2024 test with unquantized inputs,
+TimesNet had the lowest cumulative MAE over 72 hours, 30 days and six
+months, with equal weight given to each site. Over 72 hours, its MAE was
+9.95\% lower than that of the runner-up, Transformer. The largest reduction
+relative to the stronger deterministic baseline occurred over 30 days, when
+TimesNet's MAE was 28.25\% lower than the seasonal forecast's. For the next
+monthly mean, Transformer's MAE was 0.74~W/m$^2$ lower than TimesNet's.
+TimesNet's MAE rank remained unchanged when all five models used inputs
+quantized to 64, 128 or 256 levels. TimesNet had the lowest root mean
+square error over 72 hours, and Transformer led in the other three tasks.
+The comparison was retrospective because preliminary results for 2024
+prompted further task-specific tuning of TimesNet.
+\end{abstract}
+
+\begin{keyword}
+TimesNet \sep global horizontal irradiance \sep multi-resolution
+forecasting \sep input quantization \sep persistence \sep annual seasonal
+na\"ive forecast
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/02_theoretical_background}
+
+\section{Experimental Framework}
+\label{sec:proposed_approach}
+\input{sections/03_data_and_feature_engineering}
+\input{sections/04_methodology}
+\input{sections/05_experimental_setup}
+\input{sections/06_metrics}
+
+\input{sections/07_results_and_discussion}
+\input{sections/08_limitations}
+\FloatBarrier
+\input{sections/09_conclusion}
+
+\section*{Declaration of Competing Interest}
+The authors declare that they have no known competing financial interests or
+personal relationships that could have appeared to influence the work
+reported in this article.
+
+\section*{Data availability}
+The global horizontal irradiance data come from the GOES Aggregated
+Physical Solar Model v4 product, available from the National Solar
+Radiation Database. Section~\ref{sec:data} describes the two data
+extractions and the temporal aggregation.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+
+\end{document}

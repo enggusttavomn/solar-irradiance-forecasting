@@ -1,0 +1,117 @@
+\subsection{Methodology}
+\label{sec:methodology}
+
+Figure~\ref{fig:pipeline} summarizes data preparation, model fitting, and
+evaluation. Within each task and input condition, the five methods share
+sites, forecast origins, targets, and physical post-processing rules. The
+neural models use Eq.~\eqref{eq:matched_input}. The baselines follow the
+lag rules described below. Model capacity and tuning effort vary. All five
+methods use unquantized inputs in the main comparison. In each sensitivity
+analysis, all five use the same number of quantization levels (64, 128, or
+256).
+
+\input{figures/pipeline}
+
+\subsubsection{Block A -- Data, tasks, and input preparation}
+
+From the series checked in Section~\ref{sec:data}, we built windows with
+all targets in the same partition and only past observations as inputs. For
+selection and refitting, we used site scales fitted on data before 2023 and
+2024, respectively. Each neural model shares parameters across sites and
+learns a separate embedding for each site~\cite{montero2021}.
+
+For a scaled input $x$, the unquantized control uses $Q_0(x)=x$. In each
+variant with $N$ levels, we clip $x$ to $[0,1]$, multiply the result by
+$N-1$, and round to the nearest integer, breaking ties toward the even
+integer. We divide the result by $N-1$ to obtain
+\begin{equation}
+ \begin{gathered}
+ Q_N(x)=\frac{\operatorname{rint}((N-1)\operatorname{clip}(x,0,1))}{N-1},
+ \\ N\in\{64,128,256\}.
+ \end{gathered}
+ \label{eq:input_quantization}
+\end{equation}
+
+Only historical GHI is quantized. Weights, forecasts, and targets remain
+continuous. The deterministic baselines apply the same quantization rule to
+the historical values they retrieve and convert them back to W/m$^2$. In
+the control, they use the original values directly. Differences from the
+control reflect both rounding and saturation at the limits of the fitted
+range.
+
+\subsubsection{Compact TimesNet implementation}
+
+TimesNet selects periods adaptively and applies two-dimensional
+convolutions~\cite{wu2023}. The network standardizes each window after
+site-specific scaling (Algorithm~\ref{alg:timesnet-direct}). It then
+combines the values with relative position and site embeddings and
+processes the sequence in a single TimesBlock. For each sample, the network
+selects the dominant periods in the Fourier spectrum. For each period, it
+arranges the window by cycle and position within the cycle, applies two
+Inception blocks, and restores the sequence. It combines the outputs using
+amplitude-based weights, adds the residual connection, and applies layer
+normalization.
+
+The temporal projection maps $C$ steps to $H$ steps. The channel projection
+produces one value per step. The network then reverses window
+standardization and returns forecasts on the site-specific normalized
+scale. We fit this architecture separately for each task. Periods inferred
+from each window are expressed in sampling intervals for that task.
+
+\input{sections/04_algorithm_timesnet}
+\input{sections/05_additional_baselines}
+
+\subsubsection{Block B -- Epoch selection and refitting}
+
+For each neural model, input variant, and seed, we selected the epoch with
+the lowest validation error in 2023. For TimesNet, we used macro-MAE in
+W/m$^2$ after post-processing. For Transformer and LSTM, we used normalized
+MSE. After generating validation forecasts, we discarded the selected
+weights. We reinitialized each network with the same seed and trained it on
+pre-2024 windows for the selected number of epochs. Only the refitted
+networks generated test forecasts, as shown in
+Algorithm~\ref{alg:matched-training}.
+
+The analysis uses completed runs without further training. Before comparing
+metrics, we checked the audit records for matching sites, origins, target
+times, and lead times.
+
+\input{sections/04_algorithm_protocol}
+
+Earlier searches for TimesNet selected a model width of 16 and MAE loss for
+72 hours and one month, and a width of 8 and Huber loss with a threshold of
+0.1 for 30 days and six months. Transformer and LSTM used fixed
+architectures and MSE loss. Capacity, loss, selection criteria, and search
+effort varied across networks. Previously observed 2024 results motivated
+additional tuning of TimesNet. The 2024 evaluation is therefore
+retrospective, even though epoch selection followed chronological order.
+
+At each rolling origin, the context advances and may contain earlier 2024
+observations once available. Parameters and scales remain fixed throughout
+testing. Every seasonal lookup precedes its origin. No future target enters
+an input, and test errors do not update weights, scales, or epoch counts.
+
+\subsubsection{Block C -- Physical consistency and evaluation}
+
+For the daily and monthly tasks, we averaged each network's five forecasts
+in W/m$^2$ after reversing the scaling. We then applied the lower bound of
+zero. If $\widetilde{y}^{(s)}$ is the unconstrained forecast from run $s$,
+where $s$ ranges from 1 to 5, the ensemble forecast is
+\begin{equation}
+ \widehat{y}^{\mathrm{ens}}
+ =\max\!\left(0,\frac{1}{5}\sum_{s=1}^{5}\widetilde{y}^{(s)}\right).
+ \label{eq:ensemble_forecast}
+\end{equation}
+
+The error of the mean forecast generally differs from the mean of the
+individual errors. Each hourly neural model uses only seed 42. All five
+methods have a lower bound of zero. Daily and monthly forecasts have no
+upper bound. After fitting, we set hourly forecasts to zero whenever solar
+elevation at the midpoint of the interval, calculated with
+\texttt{pvlib}~\cite{anderson2023}, is at or below 0$^\circ$.
+
+We calculate each metric by site and then average it with equal weights.
+Section~\ref{sec:metrics} describes cumulative evaluation across
+overlapping windows. We use geographic information and NASA POWER data only
+after calculating the errors. They provide context for the results and
+cannot establish the causes of forecast errors.

@@ -1,0 +1,99 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\subsection{Forecast target, model inputs, and spatial sampling}
+
+The NSRDB estimates GHI using a physical model informed by satellite
+data~\cite{sengupta2018}. Factory coordinates identify the grid cells. The
+study includes no on-site pyranometer readings or data on electricity
+demand, photovoltaic output, roof geometry, or plant operations. The
+results therefore cannot quantify energy savings at these plants.
+
+The three neural models use historical GHI and site identity. The protocol
+excludes weather forecasts and cloud motion information available at
+issuance~\cite{yang2020verification}. The embeddings learned for these ten
+sites do not establish how well the models would generalize to new sites.
+The annual seasonal na\"ive method retrieves GHI for the corresponding
+period of the previous year. In the hourly task, this value falls outside
+the neural networks' 336-hour input window. The models share forecast
+origins and targets but draw on observations from different periods.
+
+Hourly and daily records came from separate data extractions. Monthly
+means were calculated from the daily series. Errors should be interpreted
+separately for each task. Fixed UTC offsets keep the hourly index regular
+without accounting for daylight saving time. The protocol does not
+simulate delays in the availability of NSRDB products or historical
+aggregates.
+
+\subsection{Retrospective optimization and temporal dependence}
+
+The 2024 test covers the ten sites used for training. Earlier inspection
+of the 2024 results prompted additional tuning of TimesNet. Its
+configuration was then selected using the 2023 validation data and
+refitted with data through the end of that year. This sequence makes the
+comparison retrospective. Testing on data from a later year would assess
+whether the advantages persist under different weather conditions at the
+same sites. Testing at new sites would assess geographic transfer.
+
+The one-month task used 48 forecast origins per site for refitting and 12
+for testing. In the exploratory six-month task with unquantized inputs,
+TimesNet's 0.23~W/m$^2$ advantage over Transformer rests on only seven
+test origins per site. Consecutive multi-step forecasts share targets, and
+nearby sites can share weather conditions. These dependencies preclude
+treating pairs of forecast origins and lead times as independent
+replicates in a significance test. The comparisons are descriptive.
+
+A single seed in the hourly task precludes estimating variability across
+initializations. For the daily and monthly tasks, all five initializations
+of each network were evaluated on data from the same test year.
+
+\subsection{Differences in model tuning and input quantization}
+
+The comparison applies to the configurations evaluated. TimesNet received
+additional tuning for each task. Epoch counts were selected using
+validation MAE for TimesNet and normalized validation MSE for the fixed
+Transformer and LSTM architectures. MSE gives more weight to large errors
+than MAE does. Model capacity, training losses, tuning effort and hardware
+also varied. Isolating the contribution of period-based convolution would
+require controlling these differences.
+
+All five models received the same input treatment within each comparison.
+The quantized variants clipped normalized values to $[0,1]$ before
+rounding. The control applied neither operation, and the absence of a
+clipping-only condition prevents separating their effects. Earlier
+analyses used the same validation year to select quantization levels and
+epoch counts. Comparing models separately at each shared level keeps the
+input representation consistent, but the analysis remains retrospective.
+
+Weights and outputs remained in floating point. These results do not
+establish inference speed with integer arithmetic, memory savings, or the
+optimal number of quantization levels. The audit examined the CUDA
+numerical controls for the hourly and daily tasks and checked the monthly
+controls against earlier forecasts. Fixed seeds do not guarantee identical
+results across devices. Differences in execution conditions and timing
+methods prevent ranking the models by efficiency.
+
+The audit checked source file hashes and agreement between site-level
+metrics and the reported averages without rerunning training. The
+available archive lacks a complete set of corresponding neural outputs,
+model checkpoints, and software environments needed to reproduce every
+forecast.
+
+\subsection{Physical constraints, weather, and climate context}
+
+All forecasts have a lower bound of zero and no imposed physical upper
+bound. In the hourly task, the solar elevation mask also sets nighttime
+forecasts to zero. Including those hours reduces the relative weight of
+daytime errors. Daylight-only metrics would measure these errors directly.
+This study evaluates all forecast steps through each horizon together. An
+earlier experiment evaluated each step separately and thus addressed a
+different question.
+
+The Köppen--Geiger classification describes climate at the grid-cell
+scale~\cite{beck2018}. It does not characterize individual rooftop
+microclimates. At BMW San Luis Potosí, only six of the 12 maps assigned
+the cell to class BSh (50\% agreement). NASA POWER likewise provides
+gridded estimates without on-site weather
+measurements~\cite{nasapowerdaily}. These data provide context only. They
+were excluded from model fitting and cannot establish the causes of
+differences in forecast errors.

@@ -1,0 +1,43 @@
+% Paired, unquantized TimesNet test: final cumulative horizon per task; equal weight across ten sites.
+% Archive: quantizacao_todos_modelos_20260929; matching checked in auditoria_pareamento_historico/pareamento.json.
+% auditoria_historico_curto_pareado/metricas_auditadas.csv SHA-256 cbe5576eafe03a1396b22d96ea8b74e6a22640a4ba3d37b6f1f8b3db04eae441
+% auditoria_historico_1998_2022/metricas_auditadas.csv SHA-256 82d188c94b168c6414a37eb73b7edd8ef56f51181201add5cfa4c29167e0affb
+\subsection{Como o MAE da TimesNet variou com a duração do histórico de treinamento?}
+\label{sec:historical_comparison}
+
+Em um experimento anterior, dois ajustes da TimesNet usaram históricos de
+duração diferente extraídos do mesmo arquivo de 25 anos (janeiro de 1998 a
+dezembro de 2022). Ambos previram os mesmos alvos nas dez localidades de
+abril de 2019 a dezembro de 2022. Nos dois casos, o treinamento inicial
+terminou em março de 2018 e a validação cobriu abril de 2018 a março de
+2019. O reajuste usou cinco anos de dados no histórico curto (desde abril
+de 2014) e 21 anos e três meses no longo (desde janeiro de 1998). O
+histórico longo forneceu mais exemplos de treinamento. A janela de entrada
+de cada previsão permaneceu a mesma dentro de cada tarefa.
+
+No teste pareado de 2019 a 2022, a TimesNet teve menor MAE nas quatro
+tarefas com o histórico longo. A maior redução foi de 6,57\% na tarefa de
+seis meses (Tabela~\ref{tab:history_pair}). As datas desse teste já
+integram o treinamento inicial do estudo principal, cujo teste abrange os
+alvos de 2024.
+
+\begin{table}[!htbp]
+\centering
+\caption{MAE cumulativo da TimesNet (W/m$^2$), médio entre as dez
+localidades, no teste pareado de abril de 2019 a dezembro de 2022 sem
+quantização. As colunas identificam a duração do histórico de reajuste. A
+redução toma como referência o histórico de cinco anos.}
+\label{tab:history_pair}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Tarefa & 5 anos & 21 anos e 3 meses & Redução (\%) \\
+\midrule
+72 h & 48,41 & 47,87 & 1,10 \\
+30 dias & 42,71 & 42,33 & 0,89 \\
+1 mês & 14,94 & 14,11 & 5,56 \\
+6 meses & 15,91 & 14,87 & 6,57 \\
+\bottomrule
+\end{tabular*}
+\end{table}

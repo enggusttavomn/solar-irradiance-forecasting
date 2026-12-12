@@ -1,0 +1,138 @@
+\subsection{Configuração experimental}
+\label{sec:experiments}
+
+O material suplementar apresenta as datas e o número de origens das quatro
+tarefas do bloco A da Figura~\ref{fig:pipeline}. Em todas elas, expressamos
+MAE e RMSE em W/m$^2$ e MSE em (W/m$^2$)$^2$. Como os alvos têm agregações
+temporais diferentes, interpretamos os erros separadamente por tarefa.
+
+\subsubsection{Períodos de treinamento, validação e teste}
+
+A comparação principal usa GHI de janeiro de 2019 a dezembro de 2024
+(Figura~\ref{fig:temporal_protocol}). Cada janela deve ter todos os alvos
+dentro do período da etapa correspondente. O \textbf{treinamento inicial}
+inclui alvos até dezembro de 2022. Os primeiros alvos horários são de 2019.
+Na tarefa diária e nas duas mensais, os dados de 2019 fornecem o histórico
+para as primeiras previsões de janeiro de 2020.
+
+Na \textbf{validação} de 2023, selecionamos o número de épocas de cada
+execução pelo menor MAE macro em W/m$^2$ para a TimesNet e pelo menor MSE
+normalizado para o Transformer e a LSTM. Para o \textbf{ajuste final},
+reinicializamos cada rede com a mesma semente e a treinamos pelo número de
+épocas escolhido, usando janelas com alvos até dezembro de 2023
+(Algoritmo~\ref{alg:matched-training}).
+
+No \textbf{teste} de 2024, pesos e escalas permaneceram fixos. O ajuste
+final usou cinco anos de dados. A cada origem, as redes receberam
+apenas as 336 horas, as 365 médias diárias ou as 12 médias mensais
+anteriores, incluindo dados de 2024 já disponíveis. Na tarefa horária, há
+uma origem por dia à meia-noite local. As origens avançam um dia na tarefa
+diária e um mês civil nas mensais. A comparação histórica usa outro período
+de teste, descrito na Seção~\ref{sec:historical_comparison}.
+
+\input{figures/temporal_protocol}
+
+\subsubsection{Protocolo comum de comparação}
+
+Em cada tarefa e condição de entrada, avaliamos os cinco métodos nas mesmas
+localidades, origens e alvos, com as mesmas regras de pós-processamento. As
+redes compartilham janelas e datas de corte. O método sazonal ingênuo anual
+pode consultar observações anteriores ao início dessas janelas
+(Seção~\ref{sec:additional_baselines}).
+
+Na tarefa diária e nas duas mensais, avaliamos para cada rede as previsões
+das sementes 11, 23, 42, 67 e 89 e a média dessas previsões, com o
+pós-processamento descrito na Seção~\ref{sec:methodology}. Avaliamos cada
+referência determinística uma vez por tarefa e condição de entrada.
+
+A métrica principal é o MAE macro, a média dos MAEs das localidades com
+pesos iguais. MSE, RMSE, nRMSE e $R^2$ complementam a comparação em cada
+horizonte cumulativo. Todos os métodos usam entradas sem quantização no
+controle. Repetimos a comparação com 64, 128 e 256 níveis na análise de
+sensibilidade.
+
+\subsubsection{Protocolo horário}
+
+Cada rede usa as 336 horas anteriores (14 dias) para prever de uma só vez
+as 72 horas seguintes. Em cada origem, avaliamos as primeiras 24, 48 e 72
+horas da mesma trajetória de cada método.
+
+Por localidade, houve 1.445 origens de treino inicial (15 de janeiro de
+2019 a 29 de dezembro de 2022), 363 de validação (1\textsuperscript{o}~de janeiro a 29 de
+dezembro de 2023) e 1.810 de ajuste final (15 de janeiro de 2019 a 29 de
+dezembro de 2023). O teste inclui 363 origens de 1\textsuperscript{o}~de janeiro a 28 de
+dezembro de 2024. A última janela termina às 23h de 30 de dezembro no
+horário local fixo, já em 31 de dezembro em UTC em algumas localidades a
+oeste.
+
+Usamos a semente 42 nas três redes da tarefa horária. Uma única execução
+por configuração impede estimar a variabilidade entre inicializações. As
+previsões da TimesNet vêm das execuções já ajustadas e auditadas no estudo
+de quantização com dados de 2019 a 2024.
+
+\subsubsection{Protocolo diário}
+
+A partir das 365 médias diárias anteriores, cada rede prevê as 30 médias
+seguintes. Calculamos as métricas cumulativas até 1, 3, 7, 14 e 30 dias.
+Por localidade, houve 1.067 origens de treino inicial (1\textsuperscript{o}~de janeiro de
+2020 a 2 de dezembro de 2022), 336 de validação (1\textsuperscript{o}~de janeiro a 2 de
+dezembro de 2023) e 1.432 de ajuste final (1\textsuperscript{o}~de janeiro de 2020 a 2 de
+dezembro de 2023). O teste teve 337 origens de 1\textsuperscript{o}~de janeiro a 2 de
+dezembro de 2024, uma a mais que a validação devido ao ano bissexto.
+
+\subsubsection{Protocolos mensais principal e exploratório}
+
+As médias por mês civil são calculadas a partir da série diária auditada.
+A tarefa mensal principal usa 12 meses para prever o mês seguinte. Em
+cada localidade, há 36 origens de treinamento inicial em 2020--2022,
+12 de validação em 2023, 48 de reajuste em 2020--2023 e 12 de teste em 2024.
+
+A tarefa exploratória usa 12 meses de histórico para prever as seis médias
+mensais seguintes. Calculamos o erro cumulativo até o primeiro, o terceiro
+e o sexto mês. No último ano de cada partição, julho é a última origem
+possível para que o sexto alvo ocorra até dezembro. Os anos anteriores
+completos mantêm as 12 origens. Por localidade, houve 31 origens de treino
+inicial (janeiro de 2020 a julho de 2022), 7 de validação (janeiro a julho
+de 2023) e 43 de ajuste final (janeiro de 2020 a julho de 2023). A tarefa é
+exploratória porque o teste teve apenas sete origens por localidade, de
+janeiro a julho de 2024.
+
+No teste de 2024 da tarefa de seis meses, o primeiro passo prevê médias de
+janeiro a julho e o sexto, de junho a dezembro. Como os meses avaliados
+mudam com o passo, a variação do erro cumulativo combina efeitos de
+antecedência e sazonalidade.
+
+\subsubsection{Configurações de treinamento}
+
+A Tabela~\ref{tab:hyperparameters} apresenta os hiperparâmetros
+selecionados para a TimesNet em buscas específicas por tarefa e as
+configurações fixas do Transformer e da LSTM. O material suplementar
+detalha as partições, os modelos, as regras de referência e as
+especificações dos arquivos, incluindo a origem e os hashes dos dados
+contextuais.
+
+\input{tables/hyperparameters}
+
+\subsubsection{Capacidade dos modelos e ambiente computacional}
+
+Calculamos as contagens de parâmetros treináveis da
+Tabela~\ref{tab:model_capacity} a partir das dimensões de cada módulo,
+incluindo vieses e representações das dez localidades. Na TimesNet, para
+uma largura fixa, a projeção temporal cresce com o contexto e o horizonte.
+A largura menor na tarefa de seis meses explica os 2.823 parâmetros, ante
+10.622 na de um mês. Na LSTM, a camada de saída cresce com o horizonte. O
+Transformer usa vetores posicionais fixos e a mesma projeção escalar por
+passo. Assim, mantém 8.161 parâmetros nas quatro tarefas.
+
+\input{tables/model_capacity}
+
+As três redes usaram CUDA nas tarefas horária e diária e CPU nas mensais.
+Os registros indicam PyTorch 2.12.0 e, quando aplicável, CUDA 12.6. A
+auditoria verificou novos controles horários e diários do Transformer e da
+LSTM e comparou os controles mensais com as previsões anteriores. Sementes
+fixas não garantem resultados idênticos entre dispositivos ou configurações
+numéricas.
+
+Os tempos de treinamento e inferência foram medidos de formas diferentes
+entre execuções, o que impede comparar a eficiência computacional. As
+contagens de parâmetros indicam apenas o tamanho dos modelos.

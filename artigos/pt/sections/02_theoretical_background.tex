@@ -1,0 +1,297 @@
+\section{Fundamentação teórica}
+\label{sec:background}
+
+Para comparar os cinco métodos, distinguimos o intervalo que cada valor
+representa do horizonte coberto pela previsão.
+
+\subsection{Irradiância global horizontal e intervalo temporal}
+
+A irradiância global horizontal (GHI) é o fluxo instantâneo de radiação
+solar recebido por unidade de área de uma superfície horizontal. Quando
+o Sol está acima do horizonte, vale a relação
+\begin{equation}
+  \mathrm{GHI}
+  =
+  \mathrm{DHI}
+  +
+  \mathrm{DNI}\cos(\theta_z),
+  \label{eq:ghi}
+\end{equation}
+em que DHI é a irradiância horizontal difusa, DNI é a irradiância direta
+normal e $\theta_z$ é o ângulo zenital solar \cite{duffie2013}.
+A irradiância é a potência radiante recebida por unidade de área,
+expressa em W/m$^2$. Sua integral no tempo fornece a irradiação, ou
+energia recebida por unidade de área.
+
+A NSRDB estima os componentes radiativos com base em observações de
+satélite e modelos físicos \cite{sengupta2018}. O alvo deste estudo é
+a estimativa de GHI na célula da grade mais próxima das coordenadas de
+cada fábrica. Converter essa estimativa em potência fotovoltaica
+exigiria informações adicionais sobre área, orientação, eficiência e
+temperatura dos módulos, além de perdas e operação da usina.
+
+Para ilustrar a agregação de uma série horária, seja
+$y_{\ell,t}^{(1\mathrm{h})}$ a GHI média na hora $t$ e na localidade
+$\ell$. Para um intervalo $\tau$ de resolução mais ampla $\Delta$,
+a média das observações horárias válidas é dada por
+\begin{equation}
+  y_{\ell,\tau}^{(\Delta)}
+  =
+  \frac{1}{N_{\ell,\tau}}
+  \sum_{t\in\mathcal{I}_{\ell,\tau}^{(\Delta)}}
+  y_{\ell,t}^{(1\mathrm{h})},
+  \label{eq:temporal_aggregation}
+\end{equation}
+em que $\mathcal{I}_{\ell,\tau}^{(\Delta)}$ contém os índices das
+$N_{\ell,\tau}$ horas válidas do intervalo. A
+Equação~\eqref{eq:temporal_aggregation} preserva a unidade W/m$^2$.
+Com o mesmo número de horas válidas por dia, a média mensal das médias
+diárias equivale à média de todas as horas do mês nessa série.
+
+No experimento, calculamos as médias horárias com registros de
+30 minutos. As médias diárias provêm de uma extração separada, com
+intervalos de 60 minutos. Após verificar a cobertura temporal, calculamos
+a média de cada mês civil a partir das respectivas médias diárias.
+
+\subsection{Resolução, contexto e horizonte de previsão}
+
+Para a resolução temporal $\Delta$, seja
+$\mathbf{X}_{\ell,t}\in\mathbb{R}^{C\times P}$ a matriz de $C$
+observações de $P$ variáveis admissíveis, todas obtidas antes do
+intervalo-alvo $t$. O índice de origem $t$ identifica o primeiro
+intervalo previsto. A GHI desse intervalo ainda está indisponível
+quando se emite a previsão. Um previsor determinístico com múltiplas
+saídas é definido pelo mapeamento
+\begin{equation}
+  \widehat{\mathbf{y}}_{\ell,t:t+H-1}
+  =
+  f_{\theta}\!\left(\mathbf{X}_{\ell,t},\mathbf{z}_{\ell}\right)
+  \in\mathbb{R}^{H},
+  \label{eq:forecast_map}
+\end{equation}
+em que $\mathbf{z}_{\ell}$ denota as informações estáticas da
+localidade, quando utilizadas, $C$ é o comprimento do contexto e
+$H$ é o número de intervalos previstos. Para os intervalos horários
+e diários de duração fixa, as extensões correspondentes são $C\Delta$
+e $H\Delta$. Os meses do calendário têm durações desiguais.
+Assim, 72 saídas horárias e três saídas diárias cobrem a mesma duração
+nominal e representam alvos distintos. Na tarefa de um mês, o modelo
+produz uma única média mensal. Na de seis meses, produz uma média para
+cada um dos seis meses seguintes \cite{diagne2013,yang2018}.
+
+Na estratégia direta de múltiplas saídas, o modelo produz em conjunto
+os $H$ valores de \eqref{eq:forecast_map}. A estratégia recursiva
+reutiliza previsões de um passo como entradas e pode acumular erros
+à medida que o horizonte cresce \cite{guariso2020}. A estratégia de
+previsão faz parte do protocolo de comparação.
+
+Um modelo local ajusta parâmetros para cada localidade. Um modelo global
+compartilha $\theta$ entre localidades e pode incorporar os atributos
+estáticos $\mathbf{z}_{\ell}$ de cada uma \cite{montero2021}. O ajuste
+conjunto usa dados de várias séries, e o desempenho pode variar de uma
+localidade para outra.
+
+A GHI passada é a única variável dinâmica dos cinco métodos. As redes
+recebem uma janela de tamanho fixo para cada tarefa e o identificador
+da localidade. As referências consultam valores anteriores segundo
+suas próprias regras. Todos os métodos compartilham os alvos e o
+limite temporal das informações disponíveis.
+
+\subsection{Persistência e método sazonal ingênuo anual}
+\label{sec:baseline_theory}
+
+A persistência representa a continuidade da série. Sua implementação
+deve respeitar a estrutura temporal do alvo \cite{voyant2022}. Para
+médias diárias e mensais, o método repete o último valor observado
+em cada passo da previsão, de acordo com
+\begin{equation}
+ \widehat{y}_{\ell,t+h}^{\mathrm{pers}}=y_{\ell,t-1},
+ \qquad h=0,\ldots,H-1.
+ \label{eq:persistence}
+\end{equation}
+Para preservar o ciclo diário da GHI, a persistência horária repete,
+na mesma ordem, os últimos 24 valores observados em cada bloco de
+24 horas da previsão, de acordo com
+\begin{equation}
+ \widehat{y}_{\ell,t+h}^{\mathrm{pers}}
+ =y_{\ell,t-24+(h\bmod 24)}.
+ \label{eq:hourly_persistence}
+\end{equation}
+
+O método sazonal ingênuo anual copia o valor da posição correspondente
+no calendário do ano anterior. Se $s_{\Delta}(u)$ associa um
+intervalo-alvo $u$ a esse intervalo anterior, a previsão é
+\begin{equation}
+ \widehat{y}_{\ell,t+h}^{\mathrm{sn}}
+ =y_{\ell,s_{\Delta}(t+h)}.
+ \label{eq:seasonal_naive}
+\end{equation}
+No ano anterior, buscamos a mesma data e hora local para a série
+horária, a mesma data para a diária e o mesmo mês para a mensal.
+Para 29 de fevereiro, usamos 28 de fevereiro do ano anterior.
+As duas referências dispensam ajuste de parâmetros e usam apenas
+valores anteriores à origem. A regra anual pode consultar valores
+anteriores ao início da janela das redes.
+
+\subsection{TimesNet}
+
+A TimesNet reorganiza sequências temporais em matrizes de acordo com
+os períodos detectados \cite{wu2023}. Na configuração avaliada, a rede
+usa um TimesBlock e uma projeção específica para cada tarefa.
+
+Após o escalonamento mínimo--máximo por localidade descrito na
+Seção~\ref{sec:data}, padronizamos cada janela pela expressão
+$(x-\mu)/\sqrt{v+10^{-5}}$, em que $\mu$ e $v$ são a
+média temporal e a variância populacional da janela. A padronização
+antecede a representação vetorial da entrada e é revertida na saída.
+
+O TimesBlock recebe um lote $\mathbf{X}\in\mathbb{R}^{B\times T\times C_x}$
+com $B$ amostras, $T$ passos e $C_x$ canais. Seja $F_{b,f,c}$ o
+coeficiente de Fourier da amostra $b$, na frequência de índice $f$ e no
+canal $c$, calculado pela transformada rápida de Fourier (FFT) ao longo
+do tempo. Para cada amostra, calculamos a amplitude média entre seus
+canais pela expressão
+\begin{equation}
+  A_{b,f}
+  =
+  \frac{1}{C_x}
+  \sum_{c=1}^{C_x}\left|F_{b,f,c}\right|.
+  \label{eq:timesnet_frequency}
+\end{equation}
+Após excluir a frequência zero, selecionamos para cada amostra os $k$
+índices de maior amplitude média. Para cada índice $f_{b,i}$,
+obtemos o período em passos tomando a parte inteira de $T/f_{b,i}$
+conforme as expressões
+\begin{equation}
+  \{f_{b,1},\ldots,f_{b,k}\}
+  =
+  \operatorname*{arg\,top\text{-}k}_{1\leq f\leq\lfloor T/2\rfloor}
+  A_{b,f},
+  \qquad
+  p_{b,i}=\left\lfloor\frac{T}{f_{b,i}}\right\rfloor .
+  \label{eq:timesnet_periods}
+\end{equation}
+As amplitudes selecionadas, $a_{b,i}=A_{b,f_{b,i}}$, determinam os
+pesos de agregação. Os períodos e os pesos de uma janela dependem
+apenas dos dados dessa janela.
+
+Para cada período $p_{b,i}$, completamos a sequência com zeros, se
+necessário, até atingir $L_{b,i}=p_{b,i}\lceil T/p_{b,i}\rceil$
+passos. Cada linha da matriz representa um ciclo e cada coluna, uma
+posição no ciclo. Se o TimesBlock seleciona um período de 24 amostras
+em uma janela horária, cada linha abrange um dia. Colunas vizinhas
+correspondem a horas consecutivas, e uma mesma coluna alinha a mesma
+hora de dias sucessivos. Assim, as convoluções podem aproveitar a
+forma do perfil diário e as mudanças nesse perfil de um dia para outro.
+
+Dois blocos Inception, separados por uma ativação GELU, processam as
+variações dentro de cada ciclo e entre ciclos. Seja $\mathcal{G}_{b,i}$
+o tensor processado e $\mathcal{R}_{b,i}^{-1}$ a operação que restaura
+a ordem cronológica. Combinamos as saídas dos diferentes períodos com
+pesos derivados das amplitudes da amostra, de acordo com
+\begin{equation}
+\begin{aligned}
+  \alpha_{b,i}
+  &=
+  \frac{\exp(a_{b,i})}
+       {\sum_{j=1}^{k}\exp(a_{b,j})},
+  \\
+  \widetilde{\mathbf{X}}_b
+  &=
+  \mathbf{X}_b
+  +
+  \sum_{i=1}^{k}
+  \alpha_{b,i}
+  \left[
+    \mathcal{R}_{b,i}^{-1}(\mathcal{G}_{b,i})
+  \right]_{1:T}.
+\end{aligned}
+  \label{eq:timesnet_aggregation}
+\end{equation}
+A conexão residual soma a entrada à combinação ponderada dos ramos.
+Em seguida, aplicamos a normalização de camada.
+
+\subsection{Memória de curto e longo prazo}
+\label{sec:lstm_theory}
+
+A LSTM mantém um estado oculto $\mathbf{h}_j$ e um estado de célula
+$\mathbf{c}_j$. As portas controlam quais informações a célula retém e
+quais transmite ao estado oculto \cite{hochreiter1997}. Dado o valor
+reescalado de GHI $x_j$ na posição $j$ do contexto, a atualização é
+dada por
+\begin{equation}
+ (\mathbf{h}_j,\mathbf{c}_j)
+ =\operatorname{LSTM}_{\theta}
+ (x_j,\mathbf{h}_{j-1},\mathbf{c}_{j-1}).
+ \label{eq:lstm_memory}
+\end{equation}
+O estado oculto final resume o histórico observado. Concatenamos esse
+estado com o vetor aprendido para a localidade, $\mathbf{e}_{\ell}$,
+e fornecemos o resultado à camada linear de saída, que calcula
+\begin{equation}
+ \widehat{\mathbf{y}}_{\ell,t:t+H-1}^{\mathrm{LSTM}}
+ =\mathbf{W}_{o}[\mathbf{h}_{C};\mathbf{e}_{\ell}]
+ +\mathbf{b}_{o}.
+ \label{eq:lstm_readout}
+\end{equation}
+A camada gera os $H$ valores de uma só vez, sem realimentar as previsões
+no codificador. A LSTM processa a sequência passo a passo e mantém um
+estado de tamanho fixo. O mecanismo de atenção pode relacionar todas
+as posições da janela. O desempenho relativo depende do tamanho da
+janela e da capacidade de cada modelo.
+
+\subsection{Transformer}
+\label{sec:transformer_theory}
+
+O Transformer usa atenção para relacionar as posições da sequência
+\cite{vaswani2017attention}. Para as matrizes de consultas, chaves e
+valores $\mathbf{Q}$, $\mathbf{K}$ e $\mathbf{V}$, uma cabeça de atenção
+por produto escalar reescalado calcula
+\begin{equation}
+ \operatorname{Attn}(\mathbf{Q},\mathbf{K},\mathbf{V})
+ =\operatorname{softmax}\!\left(
+ \frac{\mathbf{Q}\mathbf{K}^{\mathsf T}}{\sqrt{d_k}}
+ +\mathbf{M}\right)\mathbf{V},
+ \label{eq:attention}
+\end{equation}
+em que $d_k$ é a dimensão das chaves e $\mathbf{M}$ é uma máscara
+opcional. Múltiplas cabeças aprendem projeções distintas. Conexões
+residuais, normalização e camadas de propagação direta aplicadas
+por posição transformam suas saídas. A codificação posicional fornece
+a ordem das observações, pois a atenção, por si só, não a codifica.
+
+O codificador combina projeções da GHI passada, codificação posicional
+senoidal e o vetor da localidade. O decodificador recebe as últimas
+$\lfloor C/2\rfloor$ observações seguidas de $H$ zeros. Uma janela de
+365 dias fornece, portanto, 182 valores ao decodificador antes dos zeros.
+A autoatenção causal e a atenção cruzada com a saída do codificador
+permitem prever os $H$ valores de GHI sem usar alvos ou variáveis
+meteorológicas futuras. Na autoatenção completa de uma sequência de
+$T$ posições, a matriz de escores contém $T^2$ elementos. Essa contagem,
+por si só, não determina o tempo de execução nem a acurácia dos modelos
+avaliados.
+
+\subsection{Variabilidade atmosférica e contexto climático}
+
+A geometria solar determina o ciclo diário de irradiância. Nuvens e
+outros constituintes atmosféricos modulam a radiação que chega à
+superfície. O deslocamento das nuvens pode provocar mudanças rápidas
+na GHI e na potência fotovoltaica \cite{chow2011,chen2020cloudramps}.
+A agregação temporal suaviza parte dessas oscilações, mas a nebulosidade
+persistente, as variações sinóticas e a sazonalidade ainda podem
+afetar as médias.
+
+Um valor baixo de GHI, por si só, é insuficiente para identificar
+precipitação. Ele também pode refletir a elevação solar, as propriedades
+ópticas das nuvens, a presença de aerossóis ou a janela de agregação.
+Caracterizar condições de chuva ou nebulosidade exige dados
+meteorológicos independentes alinhados no tempo e no espaço. Produtos
+de reanálise podem fornecer esse contexto, sujeitos à resolução espacial
+e à incerteza de seus modelos \cite{hersbach2020,copernicus2026era5}.
+
+As classes de K{\"o}ppen--Geiger resumem os regimes de temperatura e
+precipitação de longo prazo \cite{beck2018}. Neste estudo, são
+características estáticas usadas apenas para descrever as localidades.
+Com dez localidades, as diferenças de erro entre classes permitem
+apenas uma análise exploratória, sem inferência causal sobre o efeito
+do clima.

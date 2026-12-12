@@ -1,0 +1,288 @@
+\section{Theoretical Background}
+\label{sec:background}
+
+To compare the five methods, we distinguish the interval represented by
+each value from the horizon covered by the forecast.
+
+\subsection{Global horizontal irradiance and temporal support}
+
+Global horizontal irradiance (GHI) is the instantaneous solar radiant flux
+received per unit area by a horizontal surface. When the Sun is above the
+horizon,
+\begin{equation}
+  \mathrm{GHI}
+  =
+  \mathrm{DHI}
+  +
+  \mathrm{DNI}\cos(\theta_z),
+  \label{eq:ghi}
+\end{equation}
+where DHI is diffuse horizontal irradiance, DNI is direct normal
+irradiance and $\theta_z$ is the solar zenith angle \cite{duffie2013}.
+Irradiance is radiant power received per unit area, expressed in W/m$^2$.
+Integrating irradiance over time gives irradiation, the energy received
+per unit area.
+
+The NSRDB estimates the radiative components from satellite observations
+and physical models \cite{sengupta2018}. Here, the target is the GHI
+estimate at the grid cell nearest each factory's coordinates. Converting
+it into photovoltaic power would require additional information about
+module area, orientation, efficiency, temperature, system losses and
+plant operation.
+
+To illustrate how hourly data are aggregated, let
+$y_{\ell,t}^{(1\mathrm{h})}$ denote mean GHI in hour $t$ at site $\ell$.
+For an interval $\tau$ at a coarser resolution $\Delta$, the mean of
+the valid hourly observations is
+\begin{equation}
+  y_{\ell,\tau}^{(\Delta)}
+  =
+  \frac{1}{N_{\ell,\tau}}
+  \sum_{t\in\mathcal{I}_{\ell,\tau}^{(\Delta)}}
+  y_{\ell,t}^{(1\mathrm{h})},
+  \label{eq:temporal_aggregation}
+\end{equation}
+where $\mathcal{I}_{\ell,\tau}^{(\Delta)}$ contains the indices of the
+$N_{\ell,\tau}$ valid hours in the interval.
+Equation~\eqref{eq:temporal_aggregation} preserves the units of W/m$^2$.
+When each day has the same number of valid hours, averaging daily means
+over a month gives the same result as averaging all hourly values in
+that month from the same series.
+
+In this experiment, we calculated hourly means from 30-minute records.
+Daily means came from a separate extraction at 60-minute intervals.
+After checking temporal coverage, we obtained each monthly mean by
+averaging the daily means for that calendar month.
+
+\subsection{Forecast resolution, context and horizon}
+
+For a temporal resolution $\Delta$, let
+$\mathbf{X}_{\ell,t}\in\mathbb{R}^{C\times P}$ contain $C$ observations
+of $P$ admissible variables, all observed strictly before target interval
+$t$. The origin label $t$ identifies the first predicted interval. The
+GHI value for that interval is unavailable when the forecast is issued.
+A deterministic multi-output forecaster is a mapping
+\begin{equation}
+  \widehat{\mathbf{y}}_{\ell,t:t+H-1}
+  =
+  f_{\theta}\!\left(\mathbf{X}_{\ell,t},\mathbf{z}_{\ell}\right)
+  \in\mathbb{R}^{H},
+  \label{eq:forecast_map}
+\end{equation}
+where $\mathbf{z}_{\ell}$ denotes static site information when used,
+$C$ is the context length and $H$ is the number of predicted intervals.
+For fixed-duration hourly and daily intervals, the corresponding spans
+are $C\Delta$ and $H\Delta$. Calendar months have unequal lengths.
+Thus, 72 hourly outputs and three daily outputs cover the same nominal
+duration and represent different targets. The one-month task produces a
+single monthly mean. The six-month task produces one mean for each of
+the next six months \cite{diagne2013,yang2018}.
+
+In a direct multi-output strategy, the model produces all $H$ values in
+\eqref{eq:forecast_map} jointly. A recursive strategy feeds one-step
+predictions back as inputs and may accumulate errors as the horizon
+increases \cite{guariso2020}. The forecasting strategy is therefore
+part of the comparison protocol.
+
+A local model fits separate parameters for each site. A global model
+shares $\theta$ across sites and may use the static attributes
+$\mathbf{z}_{\ell}$ of each site \cite{montero2021}. Joint training
+draws on multiple series, and performance can vary across sites.
+
+Past GHI is the only time-varying input to all five methods. The
+networks receive a fixed-length window for each task and a site
+identifier. The baselines retrieve past values according to their own
+lag rules. All methods share the same targets and information cutoff.
+
+\subsection{Persistence and the annual seasonal na\"ive method}
+\label{sec:baseline_theory}
+
+Persistence represents continuity in the series. Its implementation
+must respect the temporal structure of the target \cite{voyant2022}.
+For daily and monthly means, it repeats the last observed value at
+every forecast step according to
+\begin{equation}
+ \widehat{y}_{\ell,t+h}^{\mathrm{pers}}=y_{\ell,t-1},
+ \qquad h=0,\ldots,H-1.
+ \label{eq:persistence}
+\end{equation}
+To preserve the daily GHI cycle, hourly persistence repeats the last
+24 observed values in order for each 24-hour block of the forecast
+according to
+\begin{equation}
+ \widehat{y}_{\ell,t+h}^{\mathrm{pers}}
+ =y_{\ell,t-24+(h\bmod 24)}.
+ \label{eq:hourly_persistence}
+\end{equation}
+
+The annual seasonal na\"ive method copies the value for the corresponding
+calendar interval in the previous year. If $s_{\Delta}(u)$ maps a
+target interval $u$ to that earlier interval, its forecast is
+\begin{equation}
+ \widehat{y}_{\ell,t+h}^{\mathrm{sn}}
+ =y_{\ell,s_{\Delta}(t+h)}.
+ \label{eq:seasonal_naive}
+\end{equation}
+In the previous year, we match the local date and hour for hourly data,
+the date for daily data and the month for monthly data. We map
+29~February to 28~February of the previous year. Both baselines require
+no fitted parameters and use only values preceding the forecast origin.
+The annual rule can reach further back than the neural input window.
+
+\subsection{TimesNet}
+
+TimesNet reshapes time series into matrices according to the detected
+periods \cite{wu2023}. The configuration evaluated here uses one
+TimesBlock and a task-specific projection.
+
+After the site-specific min--max scaling described in
+Section~\ref{sec:data}, we standardize each window as
+$(x-\mu)/\sqrt{v+10^{-5}}$, where $\mu$ and $v$ are the window's
+temporal mean and population variance. We standardize the window before
+embedding its values and reverse this step at the output.
+
+A TimesBlock receives a batch
+$\mathbf{X}\in\mathbb{R}^{B\times T\times C_x}$ with $B$ samples,
+$T$ time steps and $C_x$ channels. Let $F_{b,f,c}$ denote the Fourier
+coefficient for sample $b$, frequency bin $f$ and channel $c$, computed
+with a fast Fourier transform (FFT) along the time axis. For each
+sample, the mean amplitude across its channels is
+\begin{equation}
+  A_{b,f}
+  =
+  \frac{1}{C_x}
+  \sum_{c=1}^{C_x}\left|F_{b,f,c}\right|.
+  \label{eq:timesnet_frequency}
+\end{equation}
+After excluding the zero frequency, we select the $k$ frequency bins
+with the largest mean amplitudes for each sample. For each selected bin
+$f_{b,i}$, the period in time steps is the integer part of $T/f_{b,i}$,
+giving
+\begin{equation}
+  \{f_{b,1},\ldots,f_{b,k}\}
+  =
+  \operatorname*{arg\,top\text{-}k}_{1\leq f\leq\lfloor T/2\rfloor}
+  A_{b,f},
+  \qquad
+  p_{b,i}=\left\lfloor\frac{T}{f_{b,i}}\right\rfloor .
+  \label{eq:timesnet_periods}
+\end{equation}
+The selected amplitudes, $a_{b,i}=A_{b,f_{b,i}}$, determine the
+aggregation weights. Each window's periods and aggregation weights
+depend only on that window's data.
+
+For each period $p_{b,i}$, we pad the sequence with zeros as needed
+to reach $L_{b,i}=p_{b,i}\lceil T/p_{b,i}\rceil$ steps. Each row
+of the matrix represents one cycle and each column a position within a
+cycle. If a TimesBlock selects a period of 24 samples in an hourly
+window, each row spans one day. Neighboring columns represent adjacent
+hours, and a single column aligns the same hour on successive days.
+Convolutions can thus use both the shape of the daily profile and
+changes in that profile from day to day.
+
+Two Inception blocks with a GELU activation between them process
+variation within and across cycles. Let $\mathcal{G}_{b,i}$ denote
+the processed tensor and $\mathcal{R}_{b,i}^{-1}$ the operation that
+restores chronological order. We combine the period-specific outputs
+using weights derived from each sample's amplitudes according to
+\begin{equation}
+\begin{aligned}
+  \alpha_{b,i}
+  &=
+  \frac{\exp(a_{b,i})}
+       {\sum_{j=1}^{k}\exp(a_{b,j})},
+  \\
+  \widetilde{\mathbf{X}}_b
+  &=
+  \mathbf{X}_b
+  +
+  \sum_{i=1}^{k}
+  \alpha_{b,i}
+  \left[
+    \mathcal{R}_{b,i}^{-1}(\mathcal{G}_{b,i})
+  \right]_{1:T}.
+\end{aligned}
+  \label{eq:timesnet_aggregation}
+\end{equation}
+The residual connection adds the input to the weighted sum of branch
+outputs. We then apply layer normalization.
+
+\subsection{Long short-term memory}
+\label{sec:lstm_theory}
+
+An LSTM maintains a hidden state $\mathbf{h}_j$ and a cell state
+$\mathbf{c}_j$. Gates control which information the cell retains and
+which it passes to the hidden state \cite{hochreiter1997}. Given the
+scaled GHI value $x_j$ at context position $j$, the update is
+\begin{equation}
+ (\mathbf{h}_j,\mathbf{c}_j)
+ =\operatorname{LSTM}_{\theta}
+ (x_j,\mathbf{h}_{j-1},\mathbf{c}_{j-1}).
+ \label{eq:lstm_memory}
+\end{equation}
+The final hidden state summarizes the observed history. We concatenate
+this state with the learned site embedding $\mathbf{e}_{\ell}$ and
+pass the resulting vector to the linear output layer, which computes
+\begin{equation}
+ \widehat{\mathbf{y}}_{\ell,t:t+H-1}^{\mathrm{LSTM}}
+ =\mathbf{W}_{o}[\mathbf{h}_{C};\mathbf{e}_{\ell}]
+ +\mathbf{b}_{o}.
+ \label{eq:lstm_readout}
+\end{equation}
+The layer produces all $H$ values at once without feeding predictions
+back into the encoder. The LSTM processes the sequence one step at a
+time and maintains a fixed-size state. Attention can relate all
+positions in the window. Relative performance depends on window length
+and model capacity.
+
+\subsection{Transformer}
+\label{sec:transformer_theory}
+
+The Transformer relates sequence positions through attention
+\cite{vaswani2017attention}. For query, key and value matrices
+$\mathbf{Q}$, $\mathbf{K}$ and $\mathbf{V}$, one scaled dot-product
+attention head computes
+\begin{equation}
+ \operatorname{Attn}(\mathbf{Q},\mathbf{K},\mathbf{V})
+ =\operatorname{softmax}\!\left(
+ \frac{\mathbf{Q}\mathbf{K}^{\mathsf T}}{\sqrt{d_k}}
+ +\mathbf{M}\right)\mathbf{V},
+ \label{eq:attention}
+\end{equation}
+where $d_k$ is the key dimension and $\mathbf{M}$ is an optional mask.
+Multiple heads learn separate projections. Residual connections,
+normalization and position-wise feedforward layers transform their
+outputs. Positional information is required because attention alone
+does not encode the order of the observations.
+
+The encoder combines projections of past GHI, sinusoidal positional
+encodings and the site embedding. The decoder receives the last
+$\lfloor C/2\rfloor$ observations followed by $H$ zeros. A 365-day
+window thus supplies 182 values to the decoder before the zeros.
+Causal self-attention and cross-attention to the encoder output allow
+the decoder to predict all $H$ GHI values without access to future
+targets or weather covariates. For a sequence of $T$ positions, full
+self-attention produces a score matrix with $T^2$ entries. This count
+alone does not determine runtime or accuracy for the models evaluated here.
+
+\subsection{Atmospheric variability and climate context}
+
+Solar geometry sets the daily irradiance cycle. Clouds and other
+atmospheric constituents modulate the radiation reaching the surface.
+Cloud movement can cause rapid changes in GHI and photovoltaic power
+\cite{chow2011,chen2020cloudramps}. Temporal averaging smooths some of
+these fluctuations, but persistent cloud cover, synoptic variability
+and seasonality can still affect the averages.
+
+Low GHI alone does not establish precipitation because it can also
+reflect solar elevation, cloud optical properties, aerosols or the
+aggregation window. Describing conditions as rainy or cloudy requires
+independent meteorological data aligned in time and location. Reanalysis
+products can provide this context, subject to their spatial resolution
+and model uncertainty \cite{hersbach2020,copernicus2026era5}.
+
+K{\"o}ppen--Geiger classes summarize long-term temperature and
+precipitation regimes \cite{beck2018}. We use these static attributes
+solely to describe the sites. With ten sites, differences in forecast
+error across classes support only an exploratory analysis and do not
+establish a causal effect of climate.

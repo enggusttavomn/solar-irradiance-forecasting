@@ -1,0 +1,238 @@
+\section{Dados e procedimentos para reprodução}
+\label{app:hyperparameters}
+
+Os resultados dos cinco modelos provêm do estudo auditado de quantização das
+entradas, no regime \texttt{atual}, com dados de 2019--2024. As partições a
+seguir descrevem o teste de 2024. A comparação pareada entre históricos de
+treinamento usa os períodos e arquivos próprios indicados na seção sobre a
+origem dos resultados.
+
+\subsection{Partições temporais}
+
+A Tabela~\ref{tab:temporal_contract_complete} indica a primeira e a última
+origem de cada partição, inclusive. Verificamos separadamente se todos os
+alvos de cada janela pertenciam à partição. Mantivemos apenas as janelas
+completas. Os registros de execução identificam o treinamento inicial como
+\emph{ajuste}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Partições temporais e número esperado de origens completas por
+localidade. Nas tarefas mensais, as datas identificam o mês previsto. A hora
+de emissão não é determinada por esse rótulo.}
+\label{tab:temporal_contract_complete}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{0.15\linewidth}
+  >{\raggedright\arraybackslash}p{0.15\linewidth}
+  >{\raggedright\arraybackslash}p{0.35\linewidth}
+  >{\centering\arraybackslash}p{0.19\linewidth}
+  >{\centering\arraybackslash}p{0.08\linewidth}@{}}
+\toprule
+\textbf{Tarefa} & \textbf{Partição} & \textbf{Intervalo dos rótulos de origem} &
+\textbf{Corte dos alvos} & \textbf{$N$} \\
+\midrule
+Horária 336--72 & Treinamento inicial & 2019-01-15--2022-12-29 & 2022-12-31 & 1.445 \\
+ & Validação & 2023-01-01--2023-12-29 & 2023-12-31 & 363 \\
+ & Reajuste & 2019-01-15--2023-12-29 & 2023-12-31 & 1.810 \\
+ & Teste & 2024-01-01--2024-12-28 & 2024-12-31 & 363 \\
+\addlinespace
+Diária 365--30 & Treinamento inicial & 2020-01-01--2022-12-02 & 2022-12-31 & 1.067 \\
+ & Validação & 2023-01-01--2023-12-02 & 2023-12-31 & 336 \\
+ & Reajuste & 2020-01-01--2023-12-02 & 2023-12-31 & 1.432 \\
+ & Teste & 2024-01-01--2024-12-02 & 2024-12-31 & 337 \\
+\addlinespace
+Mensal 12--1 & Treinamento inicial & 2020-01-31--2022-12-31 & 2022-12-31 & 36 \\
+ & Validação & 2023-01-31--2023-12-31 & 2023-12-31 & 12 \\
+ & Reajuste & 2020-01-31--2023-12-31 & 2023-12-31 & 48 \\
+ & Teste & 2024-01-31--2024-12-31 & 2024-12-31 & 12 \\
+\addlinespace
+Mensal 12--6 & Treinamento inicial & 2020-01-31--2022-07-31 & 2022-12-31 & 31 \\
+ & Validação & 2023-01-31--2023-07-31 & 2023-12-31 & 7 \\
+ & Reajuste & 2020-01-31--2023-07-31 & 2023-12-31 & 43 \\
+ & Teste & 2024-01-31--2024-07-31 & 2024-12-31 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nas tarefas mensais, o rótulo de 31 de janeiro identifica a previsão da média
+de janeiro. A entrada da rede contém apenas meses completos anteriores a
+janeiro. O corte dos alvos é o limite de calendário da partição. A última
+observação pode preceder esse limite. Na tarefa horária, a última origem do
+teste é a meia-noite de 28 de dezembro de 2024. Os 72 alvos terminam às 23:00
+de 30 de dezembro no horário local com deslocamento fixo em relação ao UTC.
+Nas localidades mais a oeste, o instante correspondente em UTC pode cair em 31
+de dezembro.
+
+Os dados de 2019 fornecem o histórico das primeiras previsões diárias e
+mensais. Para ajustar a escala de cada localidade, usamos observações
+anteriores a 1 de janeiro de 2023 na seleção e a 1 de janeiro de 2024 no
+reajuste. Registramos o número de observações, o mínimo, o máximo e a
+amplitude efetiva de cada escala. Durante o teste, a janela de entrada avançou
+a cada origem e pôde incorporar observações do mesmo ano já disponíveis. Os
+parâmetros e as escalas permaneceram fixos.
+
+
+\subsection{Modelos, variantes de entrada e ajuste}
+
+A Tabela~\ref{tab:hyperparameters} apresenta as configurações da TimesNet, do
+Transformer e da LSTM~\cite{wu2023,vaswani2017attention,hochreiter1997}. Cada
+rede recebe uma janela de GHI e o identificador da localidade e prevê
+diretamente o vetor completo de saídas. As entradas excluem alvos futuros,
+variáveis meteorológicas, classes climáticas, coordenadas, representações de
+calendário e previsões anteriores. A capacidade das redes e o esforço de
+otimização variam entre modelos.
+\input{tables/hyperparameters}
+
+No controle sem quantização, a escala mínimo--máximo de cada localidade
+preserva os valores fora da faixa de treinamento. Nas variantes quantizadas,
+limitamos as entradas normalizadas a $[0,1]$ e arredondamos para o nível mais
+próximo entre 64, 128 ou 256 níveis. Em caso de empate, usamos o índice par.
+Os pesos e as saídas permanecem em ponto flutuante, e os alvos são observações
+contínuas. As referências determinísticas aplicam a mesma regra de quantização
+aos valores históricos consultados.
+
+Nas tarefas horária e de um mês, a TimesNet usa largura 16 no modelo e 32 na
+camada feed-forward, perda MAE e taxa de aprendizado de 0,0003. Nas tarefas
+diária e de seis meses, as larguras são 8 e 16, a perda é a de Huber com
+limiar 0,1 e a taxa é 0,001. Todas as configurações usam um TimesBlock,
+top-$k=3$, dois núcleos de convolução e dropout de 0,1. O vetor que representa
+a localidade tem a mesma dimensão que a largura do modelo. O Transformer e a
+LSTM mantêm configurações fixas, com perda MSE e taxa de 0,001.
+
+Na validação, a TimesNet seleciona a época de menor MAE médio entre as
+localidades, em unidades físicas após o pós-processamento. O Transformer e a
+LSTM minimizam o MSE normalizado de validação. Para o reajuste,
+reinicializamos cada rede com a mesma semente e a treinamos pelo número de
+épocas selecionado, usando apenas janelas anteriores a 2024. A
+Tabela~\ref{tab:configuracao-treinamento} resume os números de épocas do
+controle.
+
+Nas tarefas diária e mensais, reconvertemos as previsões das sementes 11, 23,
+42, 67 e 89 para as unidades físicas antes de calcular a média e aplicar o
+limite inferior de zero. Na tarefa horária, usamos a semente 42. Cada variante
+de entrada teve seleção de épocas e reajuste próprios. A comparação principal
+usa entradas sem quantização. Em cada análise de sensibilidade, o número de
+níveis é comum aos cinco modelos.
+
+A busca de configurações e a seleção inicial dos níveis usaram dados de 2023.
+Contudo, a inspeção prévia dos resultados de 2024 motivou o ajuste adicional
+da TimesNet por tarefa. A avaliação é retrospectiva e não isola o efeito da
+arquitetura.
+
+A persistência repete em ciclos os últimos 24 valores horários ou mantém a
+última média diária ou mensal. O método sazonal ingênuo anual recupera a mesma
+hora local, dia ou mês civil do ano anterior. Quando necessário, associa 29 de
+fevereiro a 28 de fevereiro. Cada consulta precede a origem e pode remontar a
+datas anteriores ao início da janela das redes. As duas referências usam a
+mesma variante de entrada das redes e independem de sementes.
+
+Todas as previsões têm limite inferior de zero. Na tarefa horária, calculamos
+a elevação solar no minuto 30 do intervalo-alvo com a geometria registrada na
+\texttt{pvlib}~\cite{anderson2023}. Quando a elevação é nula ou negativa,
+fixamos a previsão em zero. As previsões diárias e mensais não têm limite
+superior.
+
+\subsection{Fontes dos dados e cálculo das métricas}
+
+O diretório-raiz da fonte é
+\path{acervo_tcc/resultados/quantizacao_todos_modelos_20260929/atual/}.
+Cada diretório de tarefa/modelo preserva contratos de execução, seleções congeladas,
+status e métricas por variante. Os contratos de reutilização da TimesNet apontam para os
+experimentos originais concluídos em
+\path{quantizacao_timesnet_resolucoes_20260927/} (horário/diário) e
+\path{quantizacao_timesnet_mensal_20260923/} (mensal).
+A fonte numérica conjunta é
+\path{acervo_tcc/resultados/relatorios/quantizacao_todos_modelos_20260929/auditoria_final_atual/metricas_auditadas.csv}.
+Seu SHA-256 é
+\par\noindent\texttt{b75304b021d1bcf0\allowbreak{}7389ffe7e8668122\allowbreak{}029b9de85f0f9a31\allowbreak{}e0a751db22bdbbdc}.
+
+Para os cinco modelos, selecionamos o regime \texttt{regime=atual} e a
+partição de teste \texttt{particao=teste}. Calculamos as métricas cumulativas
+em cada horizonte avaliado e mantivemos separados os históricos, as partições
+e as variantes de entrada. Excluímos as métricas de passos isolados.
+Conferimos cada métrica macro com a média aritmética dos dez valores locais.
+Como o MSE e o RMSE são calculados por localidade antes da agregação, o
+quadrado do RMSE macro em geral difere do MSE macro.
+
+Os arquivos CSV derivados, os hashes das fontes e os manifestos estão em
+\path{resultados/revisao_reuniao_20261119/}. O programa
+\path{ferramentas/gerar_artefatos_cinco_modelos.py} gera os resultados
+numéricos. O programa \path{ferramentas/gerar_metodo_reuniao_20261119.py} usa
+os contratos e as épocas selecionadas para gerar as tabelas de métodos. Ambos
+preservam as métricas de origem, sem treinar modelos ou reconstruir previsões
+ausentes.
+
+A auditoria distingue os controles em CUDA das tarefas horária e diária das
+execuções anteriores. Nessas tarefas, a LSTM passou de CPU para CUDA, e o
+Transformer seguiu a política de execução registrada. Conferimos os controles
+mensais com as previsões anteriores. Uma semente fixa não garante resultados
+idênticos entre dispositivos ou políticas de execução.
+
+O código da TimesNet identificado pelo hash seleciona os períodos de Fourier
+por amostra. Uma nota anterior descreve a seleção por lote. Para reproduzir o
+procedimento avaliado, é necessário consultar o código identificado e o
+contrato completo da execução.
+
+O acervo contém métricas e contratos, mas faltam conjuntos completos e
+correspondentes de previsões individuais, estados salvos dos modelos, entradas
+brutas e ambientes de execução. A conferência das métricas não reproduziu cada
+previsão nem auditou novamente todas as operações de treinamento. A reprodução
+integral requer recuperar os arquivos ausentes. Avaliar a generalização
+temporal requer um teste em outro ano. Os caminhos absolutos nos manifestos
+identificam o ambiente original de execução e não fornecem acesso aos
+arquivos.
+
+\subsection{Proveniência geográfica e meteorológica}
+
+O arquivo CSV geográfico registra a origem das coordenadas, a linha e a coluna
+do raster, o centro da célula amostrada, a distância do ponto à célula, a
+classe climática e sua confiança. Inclui ainda a referência do produto, os
+caminhos dos arquivos e as somas de verificação da
+Tabela~\ref{tab:context_hashes}. Os valores MD5 servem para identificar os
+arquivos de origem e não garantem sua segurança.
+
+\begin{table}[!htbp]
+\centering
+\caption{Somas de verificação dos dados geográficos e meteorológicos. A tabela
+de amostragem geográfica registra os valores MD5 dos rasters. Os valores
+SHA-256 identificam os dois arquivos CSV derivados.}
+\label{tab:context_hashes}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{0.31\linewidth}
+  >{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+\toprule
+\textbf{Arquivo} & \textbf{Papel e soma de verificação registrada} \\
+\midrule
+Raster atual de classes de Beck, 1 km & Atribuição da classe à localidade (MD5)
+\texttt{fe8f23532bfb5923\allowbreak{}1a072398f0d9a7cb} \\
+Raster atual de confiança de Beck, 1 km & Confiança na atribuição (MD5)
+\texttt{a87f331e406e4ef0\allowbreak{}2114e1350eb2dd01} \\
+Raster atual de Beck, 0,5 grau & Somente fundo do mapa (MD5)
+\texttt{78d09475fa4b0dbb\allowbreak{}004b6178cba47b4a} \\
+Legenda de classes de Beck & Códigos, descrições e cores (MD5)
+\texttt{f0632ca1b3b475d3\allowbreak{}de5a143c4ee1928f} \\
+\path{contexto_geografico.csv} & Tabela geográfica amostrada (SHA-256)
+\texttt{80b6e003a326d614\allowbreak{}2df03766c15a5dbe\allowbreak{}%
+28c7c1dc0be3c195\allowbreak{}df07a60b764f7f41} \\
+\path{contexto_meteorologico_2024.csv} & Contexto histórico da NASA POWER (SHA-256)
+\texttt{7fbf97076193f246\allowbreak{}7e0092cf6b0d2c9a\allowbreak{}%
+00ea19c84f354b28\allowbreak{}f1736f5bba95f4b5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Usamos o mapa Köppen--Geiger de Beck et al.~\cite{beck2018} para 1980--2016,
+com resolução nominal de 1~km. A confiança mede a concordância entre os 12
+mapas usados para atribuir a classe. O arquivo do NASA POWER contém 3.660 registros de 2024, um por dia e por localidade, em horário
+solar local. O manifesto JSON registra os endereços das consultas e os hashes
+SHA-256 das respostas armazenadas~\cite{nasapowerdaily}. Acrescentamos as
+variáveis meteorológicas após calcular os erros. Elas não integram as entradas
+nem os alvos dos modelos e não orientaram a seleção de modelos ou métricas. O
+episódio meteorológico ilustra o contexto da previsão. Ele não permite
+atribuir causas aos erros nem reconstruir as séries de previsões neurais.

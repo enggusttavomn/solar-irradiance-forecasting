@@ -1,0 +1,123 @@
+\subsection{Metodologia}
+\label{sec:methodology}
+
+A Figura~\ref{fig:pipeline} resume a preparação dos dados, o ajuste dos
+modelos e a avaliação. Em cada tarefa e condição de entrada, os cinco
+métodos compartilham localidades, origens de previsão, alvos e regras de
+pós-processamento físico. As redes usam a Eq.~\eqref{eq:matched_input} e as
+referências seguem as regras de defasagem descritas a seguir. A capacidade
+e o esforço de otimização variam entre modelos. Na comparação principal, os
+cinco métodos usam entradas sem quantização. Em cada análise de
+sensibilidade, todos usam o mesmo número de níveis de quantização (64, 128
+ou 256).
+
+\input{figures/pipeline}
+
+\subsubsection{Bloco A -- Dados, tarefas e preparação das entradas}
+
+A partir das séries verificadas na Seção~\ref{sec:data}, construímos
+janelas com todos os alvos na mesma partição e apenas observações
+anteriores à origem como entradas. Para a seleção e o ajuste final, usamos
+as escalas por localidade obtidas com dados anteriores a 2023 e a 2024,
+respectivamente. Cada rede compartilha parâmetros entre localidades e
+aprende uma representação vetorial para cada uma~\cite{montero2021}.
+
+Para a entrada normalizada $x$, o controle sem quantização mantém
+$Q_0(x)=x$. Nas variantes com $N$ níveis, limitamos $x$ ao intervalo
+$[0,1]$, multiplicamos o valor resultante por $N-1$ e o arredondamos para o
+inteiro mais próximo. Em caso de empate, escolhemos o inteiro par.
+Dividimos o resultado por $N-1$ para obter
+\begin{equation}
+ \begin{gathered}
+ Q_N(x)=\frac{\operatorname{rint}((N-1)\operatorname{clip}(x,0,1))}{N-1},
+ \\ N\in\{64,128,256\}.
+ \end{gathered}
+ \label{eq:input_quantization}
+\end{equation}
+
+Apenas a GHI histórica é quantizada. Pesos, previsões e alvos permanecem
+contínuos. As referências determinísticas aplicam a mesma regra de
+quantização aos valores históricos consultados e os reconvertem em W/m$^2$.
+No controle, usam diretamente os valores originais. As diferenças em
+relação ao controle combinam os efeitos do arredondamento e da saturação
+nos limites da faixa.
+
+\subsubsection{Implementação compacta da TimesNet}
+
+A TimesNet seleciona períodos de forma adaptativa e aplica convoluções
+bidimensionais~\cite{wu2023}. Após a normalização por localidade, a rede
+padroniza cada janela (Algoritmo~\ref{alg:timesnet-direct}). Em seguida,
+combina os valores com as representações da posição relativa e da
+localidade e processa a sequência em um único TimesBlock. Para cada
+amostra, a rede seleciona os períodos dominantes no espectro de Fourier.
+Para cada período, organiza a janela por ciclo e posição no ciclo, aplica
+dois blocos Inception e reconstrói a sequência. A rede soma os resultados
+ponderados pelas amplitudes, acrescenta a conexão residual e aplica a
+normalização de camada.
+
+A projeção temporal transforma $C$ passos em $H$ passos. A projeção de
+canais produz um valor por passo. A rede então desfaz a padronização da
+janela e devolve as previsões na escala normalizada da localidade.
+Ajustamos essa estrutura separadamente para cada tarefa. Os períodos de
+cada janela são expressos em intervalos de amostragem da tarefa.
+
+\input{sections/04_algorithm_timesnet}
+\input{sections/05_additional_baselines}
+
+\subsubsection{Bloco B -- Seleção do número de épocas e ajuste final}
+
+Para cada rede, variante de entrada e semente, selecionamos a época de
+menor erro na validação de 2023. Na TimesNet, usamos o MAE macro em W/m$^2$
+após o pós-processamento. No Transformer e na LSTM, usamos o MSE
+normalizado. Após gerar as previsões de validação, descartamos os pesos
+selecionados. Reinicializamos cada rede com a mesma semente e a treinamos
+nas janelas anteriores a 2024 pelo número de épocas escolhido. Apenas as
+redes reajustadas geraram as previsões de teste, conforme o
+Algoritmo~\ref{alg:matched-training}.
+
+Esta análise reúne execuções já concluídas, sem novo treinamento. Antes de
+comparar as métricas, verificamos nos registros de auditoria a
+correspondência entre localidades, origens, instantes-alvo e passos de
+previsão.
+
+\input{sections/04_algorithm_protocol}
+
+As buscas anteriores para a TimesNet selecionaram largura 16 e perda MAE
+para 72 horas e um mês, e largura 8 e perda de Huber com limiar de 0,1 para
+30 dias e seis meses. O Transformer e a LSTM usaram arquiteturas fixas e
+perda MSE. Capacidade, perda, seleção e esforço de busca variaram entre as
+redes. Resultados de 2024 já conhecidos motivaram o ajuste adicional da
+TimesNet. Por isso, a avaliação de 2024 é retrospectiva, mesmo com a
+seleção de épocas em ordem cronológica.
+
+A cada origem móvel de previsão, o contexto avança e pode incorporar
+observações anteriores de 2024 assim que se tornem disponíveis. Os
+parâmetros e as escalas permanecem fixos durante o teste. Cada consulta
+sazonal recupera um valor anterior à sua origem. As entradas contêm
+somente observações passadas, e os erros de teste ficam fora de qualquer
+atualização de pesos, escalas ou números de épocas.
+
+\subsubsection{Bloco C -- Coerência física e avaliação}
+
+Na tarefa diária e nas duas mensais, calculamos para cada rede a média de
+cinco previsões em W/m$^2$ após a inversão da escala. Em seguida, aplicamos
+o limite inferior de zero. Se $\widetilde{y}^{(s)}$ é a previsão sem
+restrições da execução $s$, com $s$ de 1 a 5, a previsão do ensemble é
+\begin{equation}
+ \widehat{y}^{\mathrm{ens}}
+ =\max\!\left(0,\frac{1}{5}\sum_{s=1}^{5}\widetilde{y}^{(s)}\right).
+ \label{eq:ensemble_forecast}
+\end{equation}
+
+Em geral, o erro da previsão média difere da média dos erros individuais.
+Na tarefa horária, cada rede usa apenas a semente 42. Os cinco métodos têm
+limite inferior de zero e as previsões diárias e mensais não têm limite
+superior. Após o ajuste, zeramos as previsões horárias quando a elevação
+solar calculada com \texttt{pvlib}~\cite{anderson2023} no ponto médio do
+intervalo é menor ou igual a 0$^\circ$.
+
+Calculamos cada métrica por localidade e depois tomamos a média com pesos
+iguais. A Seção~\ref{sec:metrics} detalha a avaliação cumulativa de janelas
+sobrepostas. Após calcular os erros, usamos as informações geográficas e os
+dados do NASA POWER apenas para interpretar os resultados, sem inferir as
+causas dos erros.

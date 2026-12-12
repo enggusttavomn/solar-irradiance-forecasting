@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.py diff=python
+index.html linguist-generated=true
+# Preservar os bytes e as terminações de linha dos arquivos auditados.
+dados/** -text
+resultados/*.csv -text
+protocolo/escalas/** -text
+artigos/** -text
+codigo_fonte/**/*.py -text
+**/*.md text eol=lf
+*.pdf binary
+*.png binary
+*.gz binary
+*.tif binary

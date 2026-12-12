@@ -1,0 +1,90 @@
+\begin{figure*}[tp]
+\centering
+\begin{tikzpicture}[text=black,
+  flow/.style={-{Stealth[length=1.6mm,width=1.25mm]},draw=black!85,line width=.8pt},
+  stage/.style={draw=black,fill=black!90,text=white,align=left,text width=.125\textwidth,
+    minimum height=28mm,inner xsep=1.8mm,inner ysep=1.3mm,
+    font=\fontsize{9.1}{10.8}\selectfont\bfseries},
+  methodbox/.style={draw=black!55,fill=white,align=left,text width=.235\textwidth,
+    minimum height=28mm,inner xsep=2mm,inner ysep=1.3mm,
+    font=\fontsize{9.1}{10.8}\selectfont}
+]
+\node[stage] (a) {{\large A}\\[1mm]Dados e\\tarefas};
+\node[methodbox,right=2.3mm of a] (a1) {
+  {\color{black}\textbf{Histórico de GHI}}\\[1.1mm]
+  NSRDB, 2019--2024\\
+  Dez localidades no Brasil,\\
+  México e Estados Unidos.
+};
+\node[methodbox,right=3.8mm of a1] (a2) {
+  {\color{black}\textbf{Preparação da entrada}}\\[1.1mm]
+  Escala por localidade,\\
+  ajustada antes do corte.\\
+  Entrada contínua ou com\\
+  64, 128 ou 256 níveis.
+};
+\node[methodbox,right=3.8mm of a2] (a3) {
+  {\color{black}\textbf{Janelas das redes}}\\[1.1mm]
+  336 horas $\rightarrow$ 72 horas\\
+  365 dias $\rightarrow$ 30 dias\\
+  12 meses $\rightarrow$ 1 mês\\
+  12 meses $\rightarrow$ 6 meses
+};
+\draw[flow] (a1.east) -- (a2.west);
+\draw[flow] (a2.east) -- (a3.west);
+\node[stage,below=3.8mm of a] (b) {{\large B}\\[1mm]Ajuste\\das redes};
+\node[methodbox,right=2.3mm of b] (b1) {
+  {\color{black}\textbf{Treino inicial}}\\[1.1mm]
+  TimesNet, Transformer\\
+  e LSTM usam GHI passada\\
+  e o ID da localidade.\\
+  Dados de 2019 a 2022.
+};
+\node[methodbox,draw=black!80,fill=black!11,right=3.8mm of b1] (b2) {
+  {\color{black}\textbf{Validação em 2023}}\\[1.1mm]
+  O MAE em W/m$^2$ define\\
+  o número de épocas da\\
+  TimesNet. As outras redes\\
+  usam o MSE normalizado.
+};
+\node[methodbox,right=3.8mm of b2] (b3) {
+  {\color{black}\textbf{Reajuste até 2023}}\\[1.1mm]
+  Nova inicialização com\\
+  a mesma semente. Treino\\
+  pelo número de épocas\\
+  escolhido na validação.
+};
+\draw[flow] (b1.east) -- (b2.west);
+\draw[flow] (b2.east) -- (b3.west);
+\node[stage,below=3.8mm of b] (c) {{\large C}\\[1mm]Previsão e\\avaliação};
+\node[methodbox,draw=black!80,fill=black!11,right=2.3mm of c] (c1) {
+  {\color{black}\textbf{Teste em 2024}}\\[1.1mm]
+  As três redes, a persistência\\
+  e o sazonal ingênuo anual\\
+  usam as mesmas origens\\
+  e os mesmos alvos.
+};
+\node[methodbox,right=3.8mm of c1] (c2) {
+  {\color{black}\textbf{Regras físicas}}\\[1.1mm]
+  Limite inferior de zero.\\
+  À noite, as previsões\\
+  horárias valem zero.
+};
+\node[methodbox,right=3.8mm of c2] (c3) {
+  {\color{black}\textbf{Erro por localidade}}\\[1.1mm]
+  MAE até cada horizonte.\\
+  Média das dez localidades\\
+  com pesos iguais.
+};
+\draw[flow] (c1.east) -- (c2.west);
+\draw[flow] (c2.east) -- (c3.west);
+\draw[flow] (a.south) -- (b.north);
+\draw[flow] (b.south) -- (c.north);
+
+\node[anchor=north west,draw=black!55,fill=black!5,align=left,text width=.94\textwidth,
+  inner xsep=2mm,inner ysep=1.5mm,font=\fontsize{9.1}{10.8}\selectfont]
+  at ([yshift=-3.4mm]c.south west) {\textbf{Contexto após o cálculo dos erros.} As classes climáticas de K\"oppen--Geiger e os dados do NASA POWER auxiliam a interpretação das diferenças entre localidades.};
+\end{tikzpicture}
+\caption{Protocolo de avaliação da TimesNet e dos quatro comparadores. O bloco A mostra as janelas de histórico e de previsão das redes para GHI horária, médias diárias e médias mensais. A previsão de seis meses é exploratória. Em cada comparação, os cinco métodos usam a mesma condição de entrada. Na tarefa horária, as previsões neurais usam a semente 42. Nas tarefas diárias e mensais, usa-se a média das previsões de cinco sementes.}
+\label{fig:pipeline}
+\end{figure*}

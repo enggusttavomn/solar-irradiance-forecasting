@@ -1,0 +1,104 @@
+\section{Related Work}
+\label{sec:related_work}
+
+Solar forecasting studies differ in targets, inputs, horizons and
+evaluation protocols. These differences limit direct comparisons of
+published errors.
+
+\subsection{Forecast targets and baselines}
+
+Reviews distinguish irradiance forecasting from photovoltaic power
+forecasting, which also depends on the conversion system. The forecast
+horizon and available data guide the choice of irradiance nowcasting,
+time series methods or numerical weather prediction
+\cite{diagne2013,inman2013,antonanzas2016,voyant2017}. Anticipating an
+approaching cloud, forecasting hourly GHI and estimating a monthly mean
+require data at different temporal scales.
+
+Forecast verification studies emphasize explicit comparison conditions
+and complementary measures of forecast quality
+\cite{yang2020verification,hyndman2006}. The choice of baseline affects
+the interpretation of gains achieved by a trained model. Voyant et al.\
+\cite{voyant2022} evaluated statistical baselines across sites and
+climates. Their suitability depends on the structure of the series and
+the forecast horizon. Here, persistence repeats recent values, and
+the annual seasonal na\"ive method retrieves the corresponding values
+from the previous year.
+
+\subsection{Recurrence and direct multi-step forecasting}
+
+LSTM networks use gates to regulate memory and learn long-range
+dependencies \cite{hochreiter1997}. Guariso et al.\ \cite{guariso2020}
+compared feedforward and LSTM networks using only past irradiance.
+They evaluated recursive, horizon-specific and multi-output forecasts
+against persistence and clear-sky baselines.
+
+Huang et al.\ \cite{huang2021} combined signal decomposition,
+convolutional layers, an LSTM network and multilayer perceptrons to
+make hourly forecasts from irradiance and weather data. Cheng et al.\
+\cite{cheng2021} combined convolutional layers and an LSTM network to
+forecast irradiance one to seven days ahead. These studies differ in
+inputs, processing and output strategy, making it difficult to isolate
+the contribution of the LSTM encoder. Here, we evaluate a compact LSTM
+with a direct output layer on the same tasks as the other networks.
+
+\subsection{Attention and period-conditioned representations}
+
+The Transformer uses attention in its encoder and decoder to relate
+distant positions in a sequence \cite{vaswani2017attention}. Forecast
+accuracy also depends on input and positional representations, decoder
+design and the training protocol. For long sequences, Informer combines
+ProbSparse self-attention, encoder distillation and a decoder that
+generates the entire forecast in one pass \cite{zhou2021informer}.
+The attention model evaluated in our study is the Transformer.
+
+Chen and Zhou \cite{chen2026informer} used weather data to generate
+rolling forecasts with Improved-Informer and examined local feature
+importance. Zhu et al.\ \cite{zhu2024} compared TimesNet, Transformer,
+Informer and Pyraformer for solar irradiance forecasting in a
+photovoltaic greenhouse across forecast horizons and input combinations.
+We revisit the comparison between TimesNet and the Transformer using
+past GHI as the only time-varying predictor.
+
+TimesNet identifies dominant periods and applies two-dimensional
+convolutions to capture variation within and across cycles
+\cite{wu2023}. Zhao et al.\ \cite{zhao2024timesnet} combined TimesNet
+with ICEEMDAN signal decomposition and weather data to forecast hourly
+solar radiation over the following week.
+
+\subsection{Daily and monthly forecasting across sites}
+
+Temporal aggregation changes target variability and the number of
+samples available for training and evaluation. Ozoegwu \cite{ozoegwu2019}
+studied autoregressive neural networks with and without exogenous
+inputs for monthly forecasting. For daily forecasts, Umar et al.\
+\cite{umar2026daily} combined horizon-specific models, historical
+atmospheric data and estimates of future clear-sky irradiance.
+
+Cabral et al.\ \cite{cabral2026} used GPT-Neo with 60 monthly GHI values
+to predict the next 60 months at 40 sites. They quantized input
+irradiance to 128 levels. Here, both monthly tasks use 12 months of
+context, and the forecast extends one or six months. To compare
+long-term forecasting studies, readers need the temporal resolution,
+input history length and forecast horizon.
+
+A local model fits separate parameters for each series. A global model
+shares parameters across site-specific series \cite{montero2021}.
+Because performance can vary across sites, we also evaluate errors at
+each site. In recurrent models, architecture interacts with window
+construction, optimization and validation \cite{hewamalage2021}. When
+interpreting geographic or climatic variation in forecast errors, we
+also consider site selection and the evaluation protocol.
+
+The supplementary material compares studies by target, inputs,
+processing, forecast horizon and geographic setting.
+
+\subsection{Forecast comparison using historical GHI at ten sites}
+
+We fit a compact TimesNet across ten sites using past GHI as the only
+time-varying predictor. To measure gains over persistence and the annual
+seasonal na\"ive method, we compare forecasts issued at the same origins
+for the same targets \cite{yang2020verification,voyant2022}. We also
+compare TimesNet with the Transformer and LSTM. For each task, we assess
+how MAE differences vary when all methods use the same number of input
+quantization levels.

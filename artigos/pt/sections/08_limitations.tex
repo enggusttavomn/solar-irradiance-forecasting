@@ -1,0 +1,105 @@
+\section{Limitações}
+\label{sec:limitations}
+
+\subsection{Variável-alvo, dados de entrada e amostragem espacial}
+
+A NSRDB estima a GHI com um modelo físico baseado em dados de
+satélite~\cite{sengupta2018}. As coordenadas das fábricas identificam as
+células da grade. O estudo não inclui medições locais de piranômetros nem
+dados de demanda, geração fotovoltaica, geometria das coberturas ou
+operação das fábricas. Assim, os resultados não permitem estimar a
+economia de energia nessas instalações.
+
+Os três modelos neurais usam o histórico de GHI e o identificador da
+localidade. O protocolo exclui previsões do tempo e informações sobre o
+movimento das nuvens disponíveis na emissão~\cite{yang2020verification}.
+As representações vetoriais aprendidas para as dez localidades não
+demonstram que os modelos se generalizam para locais novos. O método
+sazonal ingênuo anual consulta a GHI no período correspondente do ano
+anterior. Na tarefa horária, esse valor fica fora das 336 horas de
+histórico das redes. Os modelos compartilham as origens e os alvos, mas
+consultam observações de períodos diferentes.
+
+Os registros horários e diários vieram de extrações independentes. As
+médias mensais foram calculadas a partir da série diária. Os erros devem
+ser interpretados separadamente em cada tarefa. Os deslocamentos fixos em
+relação ao UTC mantêm o índice horário regular, sem reproduzir mudanças de
+horário de verão. O protocolo não simula atrasos na disponibilização dos
+produtos da NSRDB e dos agregados históricos.
+
+\subsection{Otimização retrospectiva e dependência temporal}
+
+O teste de 2024 abrange as dez localidades usadas no treinamento. A
+inspeção prévia dos resultados de 2024 motivou a otimização adicional da
+TimesNet. A configuração foi então selecionada na validação de 2023 e
+reajustada com dados até o fim daquele ano. Essa sequência torna a
+comparação retrospectiva. Um teste em ano posterior avaliaria se as
+vantagens persistem sob outras condições meteorológicas nas mesmas
+localidades. Um teste em localidades novas avaliaria a transferência
+geográfica.
+
+Na tarefa de um mês, cada localidade forneceu 48 origens para o reajuste e
+12 para o teste. Na tarefa exploratória de seis meses com entradas sem
+quantização, a margem de 0,23~W/m$^2$ da TimesNet sobre o Transformer
+baseia-se em apenas sete origens de teste por localidade. Previsões
+consecutivas de múltiplos passos compartilham alvos, e localidades
+próximas podem compartilhar condições meteorológicas. Essas dependências
+impedem tratar os pares de origem e passo como réplicas independentes em
+um teste de significância. As comparações são descritivas.
+
+A execução horária com uma única semente impede estimar a variabilidade
+entre inicializações. Nas tarefas diárias e mensais, as cinco
+inicializações de cada rede foram avaliadas no mesmo ano de teste.
+
+\subsection{Diferenças de ajuste entre modelos e quantização das entradas}
+
+A comparação vale para as configurações avaliadas. A TimesNet recebeu
+ajuste adicional por tarefa. O número de épocas foi escolhido pelo MAE de
+validação para a TimesNet e pelo MSE normalizado de validação para o
+Transformer e a LSTM, cujas arquiteturas eram fixas. O MSE dá mais peso a
+erros grandes que o MAE. A capacidade dos modelos, as funções de perda, o
+esforço de ajuste e o hardware também variaram. Isolar a contribuição da
+convolução baseada em períodos exigiria controlar essas diferenças.
+
+Em cada comparação, os cinco modelos receberam o mesmo tratamento de
+entrada. Nas variantes quantizadas, os valores normalizados foram
+limitados ao intervalo $[0,1]$ antes do arredondamento. Como o controle
+não aplicou nenhuma dessas operações e faltou uma condição com apenas a
+limitação, não é possível separar os dois efeitos. Em análises anteriores,
+a escolha dos níveis de quantização usou o mesmo ano de validação que a
+escolha do número de épocas. Comparar os modelos em cada nível comum
+preserva a mesma representação das entradas, mas a análise continua
+retrospectiva.
+
+Pesos e saídas permaneceram em ponto flutuante. Os resultados não permitem
+determinar a velocidade de inferência com aritmética inteira, a economia
+de memória ou o número ótimo de níveis de quantização. A auditoria
+examinou os controles numéricos em CUDA das tarefas horária e diária e
+comparou os controles mensais às previsões anteriores. Sementes fixas não
+garantem resultados idênticos em dispositivos diferentes. As condições de
+execução e os métodos de medição do tempo variaram, o que impede
+classificar os modelos por eficiência.
+
+A auditoria conferiu os hashes dos arquivos de origem e a concordância
+entre as métricas locais e as médias apresentadas, sem repetir o
+treinamento. O acervo consultado não reúne, para cada previsão, todos os
+registros das saídas neurais, estados salvos dos modelos e ambientes de
+execução necessários para reproduzi-la.
+
+\subsection{Restrições físicas e contexto meteorológico e climático}
+
+O pós-processamento impõe a todas as previsões um limite inferior de zero,
+sem impor um limite superior. Na tarefa horária, a máscara de elevação
+solar também zera as previsões noturnas. A inclusão dessas horas reduz o
+peso relativo dos erros diurnos. Uma avaliação restrita às horas de luz
+permitiria medir esses erros diretamente. As métricas deste estudo incluem
+todos os passos até cada horizonte. As métricas de um experimento anterior
+avaliam cada passo isoladamente e respondem a uma pergunta diferente.
+
+A classificação de Köppen--Geiger descreve o clima da célula da
+grade~\cite{beck2018}. Ela não caracteriza o microclima de cada cobertura.
+Na BMW San Luis Potosí, apenas seis dos 12 mapas atribuíram a classe BSh à
+célula (50\% de concordância). O NASA POWER também fornece estimativas em
+grade, sem medições meteorológicas no local~\cite{nasapowerdaily}. Essas
+informações têm função descritiva, ficam fora do ajuste dos modelos e não
+permitem atribuir causas às diferenças de erro.

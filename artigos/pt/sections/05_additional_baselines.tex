@@ -1,0 +1,43 @@
+\subsubsection{Previsões de referência determinísticas}
+\label{sec:additional_baselines}
+
+As duas referências seguem as
+Eqs.~\eqref{eq:persistence}--\eqref{eq:seasonal_naive}. Na tarefa horária,
+a persistência repete três vezes o último perfil observado de 24 horas. Na
+tarefa diária e nas duas mensais, repete a média mais recente em todos os
+passos da previsão.
+
+Para cada alvo, o método sazonal ingênuo anual consulta a GHI do ano anterior
+na mesma data e hora local, no mesmo dia civil ou no mesmo mês, conforme a
+tarefa. Se o
+ano anterior não for bissexto, 29 de fevereiro remete a 28 de fevereiro.
+Verificamos que cada valor consultado antecede a origem, mesmo quando fica
+fora da janela das redes. As duas referências dispensam parâmetros
+ajustados e covariáveis meteorológicas e mantêm regras fixas no teste.
+
+\subsubsection{Implementação da LSTM}
+
+A LSTM~\cite{hochreiter1997} codifica a GHI normalizada por localidade em
+uma camada recorrente com 32 unidades ocultas. Concatenamos o estado oculto
+final com a representação aprendida da localidade, de oito dimensões. Uma
+camada linear transforma esse vetor em previsões para todos os passos de
+uma só vez. A LSTM gera a trajetória completa sem realimentar as previsões,
+o que permite compará-la às saídas diretas da TimesNet e do Transformer.
+
+\subsubsection{Implementação do Transformer}
+
+O Transformer usa atenção completa~\cite{vaswani2017attention} com duas
+cabeças em duas camadas do codificador e uma do decodificador. A largura do
+modelo é 16 e a das redes de alimentação direta é 32. A rede combina as
+projeções lineares da GHI com as codificações senoidais de posição relativa
+e uma representação vetorial da localidade, projetada de oito dimensões
+para a largura do modelo. As redes de alimentação direta usam ativação ReLU
+e dropout de $0{,}1$.
+
+O decodificador recebe as últimas 168 horas, 182 médias diárias ou seis
+médias mensais, conforme a tarefa, seguidas de $H$ zeros nas posições
+futuras. A autoatenção causal restringe as posições acessíveis no
+decodificador e a atenção cruzada acessa o histórico codificado. A projeção
+final gera os valores futuros de GHI em uma única passagem. No treinamento
+e na inferência, as entradas do decodificador excluem alvos futuros,
+representações de calendário e covariáveis meteorológicas.

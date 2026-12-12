@@ -1,0 +1,39 @@
+% Tradução da tabela gerada por ferramentas/gerar_metodo_reuniao_20261119.py.
+\begin{table}[!t]
+\centering
+\caption{Configurações das redes avaliadas. A TimesNet passou por buscas
+específicas para cada tarefa. O Transformer e a LSTM usaram configurações
+fixas. Os cinco métodos usaram a mesma condição de entrada em cada
+comparação.}
+\label{tab:hyperparameters}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}
+>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
+\toprule
+Componente & Configuração \\
+\midrule
+Entrada e saída & GHI histórica e identificador da localidade. Previsão direta de um vetor contínuo de GHI \\
+Entradas & Controle sem quantização e análises separadas com 64, 128 e 256 níveis \\
+Sementes & 42 na tarefa horária e 11, 23, 42, 67 e 89 nas demais \\
+Otimizador & Adam com decaimento de pesos de $10^{-5}$ \\
+Épocas e parada antecipada & Até 30 épocas com paciência de 5 nas tarefas horária e diária. Até 300 com paciência de 30 nas mensais \\
+TimesNet em todas as tarefas & Um TimesBlock, top-$k=3$, dois núcleos de convolução e dropout de 0,1 \\
+TimesNet, 72 horas & Larguras 16/32, MAE, taxa de 0,0003 e lote de 64 \\
+TimesNet, 30 dias & Larguras 8/16, Huber com limiar de 0,1, taxa de 0,001 e lote de 128 \\
+TimesNet, um mês & Larguras 16/32, MAE, taxa de 0,0003 e lote de 32 \\
+TimesNet, seis meses & Larguras 8/16, Huber com limiar de 0,1, taxa de 0,001 e lote de 32 \\
+Seleção da TimesNet & Menor MAE macro de validação em W/m$^2$ após o pós-processamento \\
+LSTM & Uma camada, 32 unidades ocultas, representação da localidade de dimensão 8 e perda MSE \\
+Transformer & Duas camadas no codificador e uma no decodificador, largura 16, dimensão interna 32, duas cabeças, ReLU, dropout de 0,1, representação da localidade de dimensão 8 e perda MSE \\
+Transformer e LSTM & Taxa de $10^{-3}$ e lotes de 128 nas tarefas horária e diária e de 32 nas mensais. Seleção pelo menor MSE normalizado na validação \\
+Ajuste final e ensemble & Mesma semente e dados anteriores a 2024. Após inverter a escala, uma previsão horária ou média de cinco previsões diárias ou mensais \\
+Restrições físicas & Limite inferior de zero e máscara noturna horária pela elevação solar \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\parbox{\linewidth}{\scriptsize Em cada par de larguras, o primeiro valor indica a dimensão do modelo e o
+segundo, a da camada interna de alimentação direta. A taxa indicada é a de
+aprendizagem.}
+\end{table}

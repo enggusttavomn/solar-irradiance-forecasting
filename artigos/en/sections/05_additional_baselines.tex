@@ -1,0 +1,42 @@
+\subsubsection{Deterministic reference forecasts}
+\label{sec:additional_baselines}
+
+The two baselines follow
+Eqs.~\eqref{eq:persistence}--\eqref{eq:seasonal_naive}. For hourly
+forecasts, persistence repeats the last observed 24-hour profile three
+times. For daily and monthly forecasts, it repeats the most recent observed
+mean at every lead.
+
+For each target, the annual seasonal naïve method retrieves GHI from the
+previous year for the same date and local hour, the same date, or the same
+calendar month, depending on the task. If the previous year has no 29
+February, the method uses 28 February. We verified that every value
+predates the forecast origin, even when it falls outside the neural input
+window. Both baselines use fixed rules throughout testing and require no
+fitted parameters or weather covariates.
+
+\subsubsection{LSTM implementation}
+
+The LSTM~\cite{hochreiter1997} uses a single recurrent layer with 32 hidden
+units to encode site-scaled GHI. We concatenate its final hidden state with
+an eight-dimensional learned site embedding. A linear layer maps this
+vector to all forecast steps at once. The LSTM generates the full
+trajectory without feeding forecasts back as inputs, allowing comparison
+with the direct outputs of TimesNet and Transformer.
+
+\subsubsection{Transformer implementation}
+
+The Transformer uses full multi-head attention~\cite{vaswani2017attention}
+with two heads in each of its two encoder layers and one decoder layer. The
+model width is 16 and the feed-forward width is 32. The network combines
+linear projections of GHI with sinusoidal relative position encodings and
+an eight-dimensional site embedding projected to the model width. The
+feed-forward layers use ReLU activation and dropout of $0.1$.
+
+Depending on the task, the decoder receives the last 168 hourly values, 182
+daily means, or six monthly means, followed by $H$ zeros for future
+positions. Causal self-attention restricts the positions available within
+the decoder. Cross-attention accesses the encoded history. The final
+projection produces all future GHI values in one pass. During training and
+inference, the decoder inputs exclude future targets, calendar embeddings,
+and weather covariates.

@@ -1,0 +1,263 @@
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados cumulativos da tarefa horária até 24~h sem quantização.
+MAE e RMSE em W/m$^2$, MSE em (W/m$^2$)$^2$ e nRMSE em porcentagem. Negrito e
+sublinhado indicam o primeiro e o segundo lugar antes do arredondamento.
+Menores erros e maior $R^2$ são melhores.}
+\label{tab:five_hourly_72_extension_24}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & MAE & MSE & RMSE & nRMSE (\%) & $R^2$ \\
+\midrule
+TimesNet & \textbf{45,61} & \textbf{9.990,74} & \textbf{98,46} & \textbf{49,24} & \textbf{0,872} \\
+Persistência & 52,58 & 15.422,87 & 122,21 & 61,28 & 0,801 \\
+Sazonal ingênuo & 65,91 & 20.925,50 & 142,78 & 71,19 & 0,734 \\
+Transformer & \underline{51,29} & 10.390,25 & 100,82 & 50,21 & \underline{0,868} \\
+LSTM & 51,41 & \underline{10.356,61} & \underline{100,55} & \underline{50,16} & 0,868 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados cumulativos da tarefa horária até 48~h sem quantização.
+MAE e RMSE em W/m$^2$, MSE em (W/m$^2$)$^2$ e nRMSE em porcentagem. Negrito e
+sublinhado indicam o primeiro e o segundo lugar antes do arredondamento.
+Menores erros e maior $R^2$ são melhores.}
+\label{tab:five_hourly_72_extension_48}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & MAE & MSE & RMSE & nRMSE (\%) & $R^2$ \\
+\midrule
+TimesNet & \textbf{47,19} & \textbf{10.637,20} & \textbf{101,65} & \textbf{50,76} & \textbf{0,864} \\
+Persistência & 56,16 & 17.019,73 & 128,35 & 64,34 & 0,781 \\
+Sazonal ingênuo & 65,92 & 20.930,30 & 142,79 & 71,21 & 0,734 \\
+Transformer & \underline{52,83} & \underline{10.871,30} & \underline{103,10} & \underline{51,34} & \underline{0,862} \\
+LSTM & 52,91 & 11.068,87 & 103,98 & 51,82 & 0,860 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados cumulativos da tarefa horária até 72~h sem quantização.
+MAE e RMSE em W/m$^2$, MSE em (W/m$^2$)$^2$ e nRMSE em porcentagem. Negrito e
+sublinhado indicam o primeiro e o segundo lugar antes do arredondamento.
+Menores erros e maior $R^2$ são melhores.}
+\label{tab:five_hourly_72_extension_72}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & MAE & MSE & RMSE & nRMSE (\%) & $R^2$ \\
+\midrule
+TimesNet & \textbf{47,91} & \textbf{10.912,44} & \textbf{102,98} & \textbf{51,37} & \textbf{0,861} \\
+Persistência & 58,11 & 17.808,91 & 131,32 & 65,77 & 0,771 \\
+Sazonal ingênuo & 65,90 & 20.923,05 & 142,76 & 71,20 & 0,734 \\
+Transformer & \underline{53,21} & \underline{11.010,18} & \underline{103,72} & \underline{51,64} & \underline{0,861} \\
+LSTM & 54,09 & 11.333,42 & 105,28 & 52,43 & 0,856 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados cumulativos da tarefa diária até 1~d sem quantização. MAE
+e RMSE em W/m$^2$, MSE em (W/m$^2$)$^2$ e nRMSE em porcentagem. Negrito e
+sublinhado indicam o primeiro e o segundo lugar antes do arredondamento.
+Menores erros e maior $R^2$ são melhores.}
+\label{tab:five_daily_30_1}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & MAE & MSE & RMSE & nRMSE (\%) & $R^2$ \\
+\midrule
+TimesNet & \textbf{41,13} & \underline{3.097,76} & \underline{54,76} & \underline{26,42} & \underline{0,544} \\
+Persistência & 43,87 & 4.146,03 & 62,88 & 30,59 & 0,415 \\
+Sazonal ingênuo & 58,90 & 6.292,86 & 78,11 & 37,73 & 0,085 \\
+Transformer & 44,74 & 3.201,36 & 55,68 & 26,85 & 0,526 \\
+LSTM & \underline{42,11} & \textbf{2.970,42} & \textbf{53,68} & \textbf{25,89} & \textbf{0,564} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados cumulativos da tarefa diária até 3~d sem quantização. MAE
+e RMSE em W/m$^2$, MSE em (W/m$^2$)$^2$ e nRMSE em porcentagem. Negrito e
+sublinhado indicam o primeiro e o segundo lugar antes do arredondamento.
+Menores erros e maior $R^2$ são melhores.}
+\label{tab:five_daily_30_3}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & MAE & MSE & RMSE & nRMSE (\%) & $R^2$ \\
+\midrule
+TimesNet & \textbf{41,85} & \underline{3.200,11} & \underline{55,66} & \underline{26,83} & \underline{0,525} \\
+Persistência & 50,17 & 5.151,75 & 70,28 & 34,09 & 0,261 \\
+Sazonal ingênuo & 58,98 & 6.305,46 & 78,18 & 37,75 & 0,081 \\
+Transformer & 44,69 & 3.202,71 & 55,69 & 26,84 & 0,524 \\
+LSTM & \underline{43,18} & \textbf{3.087,77} & \textbf{54,76} & \textbf{26,39} & \textbf{0,545} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados cumulativos da tarefa diária até 7~d sem quantização. MAE
+e RMSE em W/m$^2$, MSE em (W/m$^2$)$^2$ e nRMSE em porcentagem. Negrito e
+sublinhado indicam o primeiro e o segundo lugar antes do arredondamento.
+Menores erros e maior $R^2$ são melhores.}
+\label{tab:five_daily_30_7}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & MAE & MSE & RMSE & nRMSE (\%) & $R^2$ \\
+\midrule
+TimesNet & \textbf{42,16} & 3.235,39 & 55,97 & 26,96 & 0,518 \\
+Persistência & 53,77 & 5.624,21 & 73,83 & 35,63 & 0,176 \\
+Sazonal ingênuo & 59,00 & 6.312,12 & 78,22 & 37,75 & 0,078 \\
+Transformer & 44,63 & \underline{3.208,34} & \underline{55,72} & \underline{26,85} & \underline{0,523} \\
+LSTM & \underline{43,73} & \textbf{3.143,79} & \textbf{55,29} & \textbf{26,61} & \textbf{0,535} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados cumulativos da tarefa diária até 14~d sem quantização. MAE
+e RMSE em W/m$^2$, MSE em (W/m$^2$)$^2$ e nRMSE em porcentagem. Negrito e
+sublinhado indicam o primeiro e o segundo lugar antes do arredondamento.
+Menores erros e maior $R^2$ são melhores.}
+\label{tab:five_daily_30_14}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & MAE & MSE & RMSE & nRMSE (\%) & $R^2$ \\
+\midrule
+TimesNet & \textbf{42,31} & 3.248,75 & 56,05 & 26,98 & 0,515 \\
+Persistência & 56,41 & 5.976,80 & 76,16 & 36,69 & 0,120 \\
+Sazonal ingênuo & 58,91 & 6.303,03 & 78,15 & 37,69 & 0,078 \\
+Transformer & 44,38 & \underline{3.182,49} & \textbf{55,48} & \textbf{26,71} & \underline{0,525} \\
+LSTM & \underline{44,02} & \textbf{3.176,92} & \underline{55,57} & \underline{26,73} & \textbf{0,529} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados cumulativos da tarefa diária até 30~d sem quantização. MAE
+e RMSE em W/m$^2$, MSE em (W/m$^2$)$^2$ e nRMSE em porcentagem. Negrito e
+sublinhado indicam o primeiro e o segundo lugar antes do arredondamento.
+Menores erros e maior $R^2$ são melhores.}
+\label{tab:five_daily_30_30}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & MAE & MSE & RMSE & nRMSE (\%) & $R^2$ \\
+\midrule
+TimesNet & \textbf{42,17} & 3.247,65 & 56,02 & 26,98 & 0,516 \\
+Persistência & 60,28 & 6.478,87 & 79,47 & 38,26 & 0,055 \\
+Sazonal ingênuo & 58,78 & 6.290,25 & 78,05 & 37,67 & 0,081 \\
+Transformer & \underline{43,88} & \textbf{3.139,30} & \textbf{55,12} & \textbf{26,54} & \textbf{0,533} \\
+LSTM & 44,18 & \underline{3.191,41} & \underline{55,72} & \underline{26,80} & \underline{0,528} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados cumulativos da tarefa mensal de um passo até 1~mês sem
+quantização. MAE e RMSE em W/m$^2$, MSE em (W/m$^2$)$^2$ e nRMSE em
+porcentagem. Negrito e sublinhado indicam o primeiro e o segundo lugar antes
+do arredondamento. Menores erros e maior $R^2$ são melhores.}
+\label{tab:five_monthly_1_1}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & MAE & MSE & RMSE & nRMSE (\%) & $R^2$ \\
+\midrule
+TimesNet & \underline{13,86} & 343,39 & 17,71 & 8,66 & 0,880 \\
+Persistência & 35,09 & 1.808,74 & 42,17 & 20,89 & 0,576 \\
+Sazonal ingênuo & 16,94 & 496,86 & 21,37 & 10,38 & 0,829 \\
+Transformer & \textbf{13,12} & \textbf{303,83} & \textbf{16,50} & \textbf{8,20} & \textbf{0,897} \\
+LSTM & 14,27 & \underline{327,98} & \underline{17,44} & \underline{8,45} & \underline{0,886} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados cumulativos da tarefa mensal de seis passos até 1~mês sem
+quantização. MAE e RMSE em W/m$^2$, MSE em (W/m$^2$)$^2$ e nRMSE em
+porcentagem. Negrito e sublinhado indicam o primeiro e o segundo lugar antes
+do arredondamento. Menores erros e maior $R^2$ são melhores.}
+\label{tab:five_monthly_6_1}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & MAE & MSE & RMSE & nRMSE (\%) & $R^2$ \\
+\midrule
+TimesNet & \textbf{14,39} & \underline{383,49} & \textbf{18,75} & \textbf{8,42} & \underline{0,865} \\
+Persistência & 33,19 & 1.755,43 & 41,62 & 18,96 & 0,565 \\
+Sazonal ingênuo & 16,50 & 464,32 & 20,48 & 9,12 & 0,842 \\
+Transformer & \underline{15,71} & \textbf{379,84} & \underline{18,77} & \underline{8,60} & \textbf{0,875} \\
+LSTM & 15,74 & 409,49 & 19,47 & 8,73 & 0,854 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados cumulativos da tarefa mensal de seis passos até 3~meses
+sem quantização. MAE e RMSE em W/m$^2$, MSE em (W/m$^2$)$^2$ e nRMSE em
+porcentagem. Negrito e sublinhado indicam o primeiro e o segundo lugar antes
+do arredondamento. Menores erros e maior $R^2$ são melhores.}
+\label{tab:five_monthly_6_3}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & MAE & MSE & RMSE & nRMSE (\%) & $R^2$ \\
+\midrule
+TimesNet & \textbf{14,09} & \underline{356,68} & \underline{18,14} & \underline{7,59} & \underline{0,832} \\
+Persistência & 61,45 & 5.874,46 & 74,97 & 31,39 & -0,855 \\
+Sazonal ingênuo & 17,06 & 487,59 & 21,05 & 8,77 & 0,778 \\
+Transformer & \underline{14,43} & \textbf{338,72} & \textbf{17,69} & \textbf{7,52} & \textbf{0,841} \\
+LSTM & 15,33 & 388,44 & 18,84 & 7,88 & 0,809 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados cumulativos da tarefa mensal de seis passos até 6~meses
+sem quantização. MAE e RMSE em W/m$^2$, MSE em (W/m$^2$)$^2$ e nRMSE em
+porcentagem. Negrito e sublinhado indicam o primeiro e o segundo lugar antes
+do arredondamento. Menores erros e maior $R^2$ são melhores.}
+\label{tab:five_monthly_6_6}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Modelo & MAE & MSE & RMSE & nRMSE (\%) & $R^2$ \\
+\midrule
+TimesNet & \textbf{14,20} & \underline{353,60} & 18,11 & 7,72 & \underline{0,850} \\
+Persistência & 91,89 & 12.746,86 & 109,59 & 46,64 & -2,489 \\
+Sazonal ingênuo & 18,00 & 540,29 & 22,38 & 9,51 & 0,773 \\
+Transformer & \underline{14,43} & \textbf{340,41} & \textbf{17,69} & \textbf{7,65} & \textbf{0,855} \\
+LSTM & 14,76 & 360,10 & \underline{18,11} & \underline{7,69} & 0,838 \\
+\bottomrule
+\end{tabular}
+\end{table}

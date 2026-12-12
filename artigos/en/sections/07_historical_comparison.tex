@@ -1,0 +1,43 @@
+% Paired, unquantized TimesNet test: final cumulative horizon per task; equal weight across ten sites.
+% Archive: quantizacao_todos_modelos_20260929; matching checked in auditoria_pareamento_historico/pareamento.json.
+% auditoria_historico_curto_pareado/metricas_auditadas.csv SHA-256 cbe5576eafe03a1396b22d96ea8b74e6a22640a4ba3d37b6f1f8b3db04eae441
+% auditoria_historico_1998_2022/metricas_auditadas.csv SHA-256 82d188c94b168c6414a37eb73b7edd8ef56f51181201add5cfa4c29167e0affb
+\subsection{How did TimesNet's MAE vary with the length of the training history?}
+\label{sec:historical_comparison}
+
+An earlier experiment compared two TimesNet fits trained on different
+lengths of history from a 25-year archive (January 1998 to December 2022).
+Both predicted the same targets at the ten sites from April 2019 through
+December 2022. In both cases, initial training ended in March 2018 and
+validation ran from April 2018 through March 2019. The shorter history
+provided five years of data for refitting (from April 2014), and the
+longer history provided 21 years and three months (from January 1998). The
+longer history supplied more training examples. The input window at each
+forecast origin stayed the same within each task.
+
+In the paired 2019--2022 test, TimesNet had lower MAE with the longer
+history in all four tasks. The largest reduction was 6.57\% in the
+six-month task (Table~\ref{tab:history_pair}). These test dates fall
+within the initial training period of the main study, which evaluated
+forecasts for 2024.
+
+\begin{table}[!htbp]
+\centering
+\caption{TimesNet's cumulative MAE (W/m$^2$), averaged across ten sites in
+the paired test from April 2019 through December 2022 with unquantized
+inputs. Columns show the history available for refitting. Percentage
+reductions are relative to the five-year history.}
+\label{tab:history_pair}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Task & 5 years & 21 years 3 months & Reduction (\%) \\
+\midrule
+72 h & 48.41 & 47.87 & 1.10 \\
+30 d & 42.71 & 42.33 & 0.89 \\
+1 mo & 14.94 & 14.11 & 5.56 \\
+6 mo & 15.91 & 14.87 & 6.57 \\
+\bottomrule
+\end{tabular*}
+\end{table}

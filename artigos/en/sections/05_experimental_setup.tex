@@ -1,0 +1,135 @@
+\subsection{Experimental Setup}
+\label{sec:experiments}
+
+The Supplementary Material gives dates and forecast origin counts for the
+four tasks in Block A of Figure~\ref{fig:pipeline}. We report MAE and RMSE
+in W/m$^2$ and MSE in (W/m$^2$)$^2$. Because the targets differ in temporal
+aggregation, we interpret errors separately for each task.
+
+\subsubsection{Training, validation, and test periods}
+
+The main comparison uses GHI from January 2019 through December 2024
+(Figure~\ref{fig:temporal_protocol}). All targets in a window must fall
+within the period for the corresponding stage. \textbf{Initial training}
+includes targets through December 2022. The first hourly targets fall in
+2019. For the daily and monthly tasks, the 2019 observations supply the
+history for the first forecasts in January 2020.
+
+On the 2023 \textbf{validation} set, we selected the epoch count for each
+run by minimizing macro-MAE in W/m$^2$ for TimesNet and normalized MSE for
+Transformer and LSTM. For the \textbf{final fit}, we reinitialized each
+network with the same seed and trained it for the selected number of epochs
+on windows with targets through December 2023
+(Algorithm~\ref{alg:matched-training}).
+
+Weights and scales remained fixed during the 2024 \textbf{test}. The final
+fit used five years of data. At each origin, the neural models
+received only the previous 336 hourly values, 365 daily means, or 12
+monthly means, including any available observations from 2024. The hourly
+task has one forecast origin per day at local midnight. Origins advance by
+one day in the daily task and one calendar month in the monthly tasks. The
+historical comparison uses a separate test period described in
+Section~\ref{sec:historical_comparison}.
+
+\input{figures/temporal_protocol}
+
+\subsubsection{Common evaluation protocol}
+
+For each task and input condition, we evaluated all five methods at the
+same sites, origins, and targets using the same post-processing rules. The
+neural models share input windows and fitting cutoffs. The annual seasonal
+naïve method can retrieve observations that precede those windows
+(Section~\ref{sec:additional_baselines}).
+
+For the daily and monthly tasks, we evaluated each network's forecasts from
+seeds 11, 23, 42, 67, and 89 as well as their mean, using the
+post-processing rules in Section~\ref{sec:methodology}. We evaluated each
+deterministic baseline once per task and input condition.
+
+The primary metric is macro-MAE, the equally weighted mean of site-level
+MAEs. We also report MSE, RMSE, nRMSE, and $R^2$ at each cumulative
+horizon. All methods use unquantized inputs in the control. We repeat the
+comparison with 64, 128, and 256 levels in the sensitivity analysis.
+
+\subsubsection{Hourly protocol}
+
+Each network uses the preceding 336 hours (14 days) to predict the next 72
+hours in one pass. At each origin, we evaluate the first 24, 48, and 72
+hours of each method's forecast trajectory.
+
+Each site contributed 1,445 initial training origins (15 January 2019 to 29
+December 2022), 363 validation origins (1 January to 29 December 2023), and
+1,810 refit origins (15 January 2019 to 29 December 2023). The test
+includes 363 origins from 1 January to 28 December 2024. The final window
+ends at 11 p.m. on 30 December in fixed local time, already 31 December in
+UTC at some western sites.
+
+We used seed 42 for all three hourly neural models. A single run per
+configuration precludes estimating variability across initializations. The
+TimesNet forecasts come from the audited runs of the tuned model in the
+quantization study using 2019--2024 data.
+
+\subsubsection{Daily protocol}
+
+Each network uses the preceding 365 daily means to forecast the next 30
+daily means. We compute cumulative metrics through days 1, 3, 7, 14, and
+30. Each site contributed 1,067 initial training origins (1 January 2020 to
+2 December 2022), 336 validation origins (1 January to 2 December 2023),
+and 1,432 refit origins (1 January 2020 to 2 December 2023). The test had
+337 origins from 1 January to 2 December 2024, one more than validation
+because 2024 was a leap year.
+
+\subsubsection{Monthly primary and exploratory protocols}
+
+Civil-month means are calculated from the audited daily series. The primary
+monthly task uses 12 months to predict the next month. It has 36 initial training
+origins in 2020--2022, 12 validation origins in 2023, 48 refit origins in
+2020--2023, and 12 test origins in 2024, for every site.
+
+The exploratory task uses 12 months of history to forecast the next six
+monthly means. We compute cumulative errors through months 1, 3, and 6. In
+the last year of each partition, July is the latest possible origin for all
+six targets to fall within that year. Earlier complete years retain all 12
+origins. Each site contributed 31 initial training origins (January 2020 to
+July 2022), 7 validation origins (January to July 2023), and 43 refit
+origins (January 2020 to July 2023). The task is exploratory because the
+test included only seven origins per site, from January through July 2024.
+
+In the 2024 test of the six-month task, the first lead covers January
+through July and the sixth covers June through December. Because the target
+months change with lead time, changes in cumulative error reflect both lead
+time and seasonality.
+
+\subsubsection{Training settings}
+
+Table~\ref{tab:hyperparameters} lists the hyperparameters selected in
+task-specific searches for TimesNet and the fixed settings for Transformer
+and LSTM. The Supplementary Material details the partitions, models,
+baseline rules, and file specifications, including sources and checksums
+for the contextual data.
+
+\input{tables/hyperparameters}
+
+\subsubsection{Model capacity and computing environment}
+
+We calculated the trainable parameter counts in
+Table~\ref{tab:model_capacity} from module dimensions, including biases and
+embeddings for the ten sites. At a fixed width, TimesNet's temporal
+projection grows with context length and forecast horizon. The narrower
+six-month model has 2,823 parameters compared with 10,622 for the one-month
+model. The LSTM output layer grows with the horizon. The Transformer uses
+fixed positional vectors and the same scalar projection at each step.
+It has 8,161 parameters in all four tasks.
+
+\input{tables/model_capacity}
+
+All three networks ran on CUDA for hourly and daily tasks and on CPUs for
+monthly tasks. The records specify PyTorch 2.12.0 and, where applicable,
+CUDA 12.6. The audit checked new hourly and daily controls for Transformer
+and LSTM and compared monthly controls against earlier forecasts. Fixed
+seeds do not guarantee identical results across devices or numerical
+settings.
+
+Training and inference times were measured inconsistently across runs,
+precluding a comparison of computational efficiency. Parameter counts
+indicate model size alone.
