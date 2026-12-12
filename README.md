@@ -5,6 +5,8 @@
 Gustavo de Melo Nascimento · Thales Wulfert Cabral · Gustavo Fraidenraich<br>
 Faculdade de Engenharia Elétrica e de Computação · Unicamp
 
+**Iniciação científica** · [Baixar o projeto completo (ZIP)](https://github.com/enggusttavomn/solar-irradiance-forecasting/archive/refs/heads/ic.zip) · [Ver o histórico do IC](https://github.com/enggusttavomn/solar-irradiance-forecasting/commits/ic/) · [Consultar o TCC](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/main)
+
 **Para ler sem instalar nada**, extraia a pasta inteira do ZIP e abra [index.html](index.html) no navegador. Selecione a precisão de entrada e expanda cada tarefa para ver o erro nas dez localidades. No GitHub, use os documentos abaixo ou o [resumo das 16 comparações](resultados/resumo.md).
 
 | Idioma | Artigo | Material suplementar | Fontes |
@@ -31,7 +33,14 @@ A tarefa de seis meses evidencia a diferença entre o erro médio e a frequênci
 
 ## Como verificar o artigo
 
-Use **Python 3.12** na raiz da pasta extraída ou clonada. Estes comandos usam apenas a biblioteca padrão e funcionam sem internet e sem GPU.
+Se preferir usar Git, clone apenas a branch `ic`. Ela contém o artigo de cinco modelos e tem histórico independente da `main`, que preserva o TCC.
+
+```sh
+git clone --single-branch --branch ic https://github.com/enggusttavomn/solar-irradiance-forecasting.git irradiancia-ic
+cd irradiancia-ic
+```
+
+Use **Python 3.12** na raiz da pasta extraída ou clonada. Os três comandos abaixo usam apenas a biblioteca padrão e funcionam sem internet e sem GPU.
 
 ```sh
 python -m verificacao
