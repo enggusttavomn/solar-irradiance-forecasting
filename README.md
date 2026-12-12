@@ -13,6 +13,28 @@ auditoria.
 **Repositório oficial:** <https://github.com/enggusttavomn/solar-irradiance-forecasting><br>
 **Visibilidade:** público · **branch padrão:** `main`
 
+## Iniciação científica · artigo e dados
+
+O [projeto de iniciação científica](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic)
+compara TimesNet, Transformer, LSTM, persistência e sazonal ingênuo anual em
+dez localidades. A branch `ic` reúne os dados, o código, as métricas, os testes e
+as versões em português e inglês do artigo.
+
+| Para revisar | Acesso direto |
+|---|---|
+| Artigo | [Português](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/artigos/pdf/artigo_pt.pdf) · [English](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/artigos/pdf/artigo_en.pdf) |
+| Resultados | [16 comparações](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/resultados/resumo.md) · [Protocolo](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic/protocolo) · [Dados](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic/dados) |
+| Reprodução | [Instruções e testes](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic#como-verificar-o-artigo) · [Código dos experimentos](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/docs/experimentos.md) |
+
+Para explorar as tabelas por localidade sem instalar programas,
+[baixe o ZIP do IC](https://github.com/enggusttavomn/solar-irradiance-forecasting/archive/refs/heads/ic.zip),
+extraia a pasta completa e abra `index.html` no navegador.
+
+## TCC e estudos anteriores
+
+O restante desta página descreve os experimentos da branch `main`. A seleção
+de modelos e os protocolos do TCC diferem dos usados no artigo do IC.
+
 > Os dados da NSRDB são estimativas modeladas, não medições realizadas nas
 > fábricas. Os resultados são retrospectivos e não constituem uma previsão
 > solar operacional.
