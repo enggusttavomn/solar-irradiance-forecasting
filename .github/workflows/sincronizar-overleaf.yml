@@ -1,42 +1,41 @@
-name: Sincronizar artigo com o Overleaf
+name: Publish the thesis manuscript to Overleaf manually
 
+# The current study uses separate English and Portuguese projects.
+# Keep the thesis destination separate and require a manual start.
 on:
-  push:
-    branches:
-      - main
-      - codex/finalizacao-artigo-unificado
-    paths:
-      - 'artigos/revista_unificado/**'
-      - '.github/workflows/sincronizar-overleaf.yml'
-      - 'codigo_fonte/publicacoes/preparar_overleaf.py'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: overleaf-6a8dc7b2da2512458af80763
+  group: thesis-overleaf
   cancel-in-progress: false
 
 jobs:
-  publicar:
+  publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
-      OVERLEAF_PROJECT_ID: 6a8dc7b2da2512458af80763
+      OVERLEAF_PROJECT_ID: ${{ vars.TCC_OVERLEAF_PROJECT_ID }}
       OVERLEAF_TOKEN: ${{ secrets.OVERLEAF_TOKEN }}
     steps:
-      - name: Baixar o repositorio
+      - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Validar o token
+      - name: Check the thesis destination and token
         shell: bash
         run: |
+          if [[ ! "$OVERLEAF_PROJECT_ID" =~ ^[a-zA-Z0-9]+$ ]]; then
+            echo '::error::Set TCC_OVERLEAF_PROJECT_ID to a dedicated thesis project.'
+            exit 1
+          fi
           if [[ -z "$OVERLEAF_TOKEN" ]]; then
-            echo '::error::Crie o secret OVERLEAF_TOKEN nas configuracoes do repositorio.'
+            echo '::error::Set the OVERLEAF_TOKEN repository secret.'
             exit 1
           fi
 
-      - name: Baixar o projeto do Overleaf
+      - name: Clone the thesis project
         shell: bash
         run: |
           askpass="$RUNNER_TEMP/overleaf-askpass.sh"
@@ -51,33 +50,33 @@ jobs:
           export GIT_TERMINAL_PROMPT=0
           git clone "https://git.overleaf.com/$OVERLEAF_PROJECT_ID" "$RUNNER_TEMP/overleaf"
 
-      - name: Preparar somente as dependencias do artigo e suplemento
+      - name: Collect the manuscript and supplement dependencies
         shell: bash
         run: |
           python3 -m codigo_fonte.publicacoes.preparar_overleaf \
             --destino "$RUNNER_TEMP/overleaf-fontes"
 
-      - name: Atualizar os fontes e retirar arquivos auxiliares antigos
+      - name: Update sources and preserve other project files
         shell: bash
         run: |
-          rsync -a --delete --exclude='.git/' \
+          rsync -a --exclude='.git/' \
             "$RUNNER_TEMP/overleaf-fontes/" \
             "$RUNNER_TEMP/overleaf/"
 
-      - name: Publicar alteracoes
+      - name: Publish changes
         shell: bash
         run: |
           cd "$RUNNER_TEMP/overleaf"
           if git diff --quiet && git diff --cached --quiet && \
              [[ -z "$(git ls-files --others --exclude-standard)" ]]; then
-            echo 'O Overleaf ja esta atualizado.'
+            echo 'Overleaf is up to date.'
             exit 0
           fi
 
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -m "Sincronizacao automatica do GitHub (${GITHUB_SHA::7})"
+          git commit -m "Sync thesis sources from GitHub (${GITHUB_SHA::7})"
 
           export GIT_ASKPASS="$RUNNER_TEMP/overleaf-askpass.sh"
           export GIT_TERMINAL_PROMPT=0

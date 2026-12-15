@@ -1,8 +1,9 @@
 [CmdletBinding()]
-param([string]$ProjectId = '6a8dc7b2da2512458af80763')
+param([string]$ProjectId = $env:TCC_OVERLEAF_PROJECT_ID)
 
 $ErrorActionPreference = 'Stop'
-$tokenSeguro = Read-Host 'Cole o token do Overleaf' -AsSecureString
+if ($ProjectId -notmatch '^[a-zA-Z0-9]+$') { throw 'Specify a separate thesis project with -ProjectId or TCC_OVERLEAF_PROJECT_ID.' }
+$tokenSeguro = Read-Host 'Enter your Overleaf token' -AsSecureString
 $ponteiro = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($tokenSeguro)
 
 try {

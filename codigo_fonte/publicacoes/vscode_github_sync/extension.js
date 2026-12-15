@@ -22,7 +22,7 @@ function ignored(relative) {
     'node_modules', 'htmlcov', '.idea']);
   if (parts.some(part => caches.has(part) || part.startsWith('.venv-'))) return true;
   if (['tmp', '.tools', '.aws', '.ssh', '.consolidacao', '.overleaf-sync'].includes(parts[0])) return true;
-  if (parts[0].startsWith('.codex_')) return true;
+  if (parts.some(part => part.startsWith('.') && part.includes('_'))) return true;
   if (parts[0] === 'resultados') {
     if (['logs', 'rascunhos_artigos'].includes(parts[1])) return true;
     if (parts[1] === 'pdf' && parts.slice(2).join('/') !== 'readme.md') return true;
@@ -41,7 +41,7 @@ function createController(vscode, overrides = {}) {
   };
   const states = new Map();
   const subscriptions = [];
-  const output = vscode.window.createOutputChannel('EA019: GitHub ao salvar');
+  const output = vscode.window.createOutputChannel('EA019: Sync with GitHub on Save');
   let disposed = false;
 
   function log(message) {
@@ -95,7 +95,7 @@ function createController(vscode, overrides = {}) {
       try {
         const result = JSON.parse(line);
         if (typeof result.state === 'string') return result;
-      } catch { /* O worker de um ciclo escreve um resultado JSON. */ }
+      } catch { /* Each run writes a JSON result. */ }
     }
     return null;
   }
@@ -105,19 +105,19 @@ function createController(vscode, overrides = {}) {
     if (disposed || state.running || !state.pending || !config) return;
     state.pending = false;
     state.running = true;
-    log(`${state.folder.name}: iniciando sincronizacao.`);
+    log(`${state.folder.name}: starting sync.`);
     const finished = (error, stdout) => {
       state.running = false;
       if (disposed) return;
       const result = resultFromOutput(stdout);
       if (result) log(`${state.folder.name}: ${result.state}: ${String(result.message || '')}`);
-      else if (error) log(`${state.folder.name}: envio nao concluido (codigo ${error.code || 'desconhecido'}). Consulte .git/auto-sync/sync.log; um novo salvamento tenta novamente.`);
-      else log(`${state.folder.name}: ciclo encerrado.`);
+      else if (error) log(`${state.folder.name}: sync failed (code ${error.code || 'unknown'}). See .git/auto-sync/sync.log. Save again to retry.`);
+      else log(`${state.folder.name}: sync finished.`);
       if (result?.state === 'waiting' && !state.pending) {
         state.pending = true;
         state.lastSave = deps.now();
       }
-      // Falhas/rede nao criam ciclos periodicos: o proximo salvamento retoma.
+      // After a failure, wait for the next save before retrying.
       if (state.pending) schedule(state);
     };
     try {
@@ -183,7 +183,7 @@ function createController(vscode, overrides = {}) {
       for (const subscription of subscriptions) subscription.dispose();
       states.clear();
       output.dispose();
-      // Nunca interromper um Git em andamento ao fechar o editor.
+      // Let Git finish if the editor closes.
     },
   };
 }

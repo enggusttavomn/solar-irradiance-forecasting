@@ -49,7 +49,7 @@ if (-not $alteradoNoTrabalho -and -not $alteradoNoIndice) {
 }
 
 if (-not $Mensagem) {
-    $Mensagem = 'Atualizacao automatica do artigo - ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
+    $Mensagem = 'Sync manuscript sources on ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
 }
 
 # O pathspec faz o commit somente desta pasta e preserva o restante do indice.

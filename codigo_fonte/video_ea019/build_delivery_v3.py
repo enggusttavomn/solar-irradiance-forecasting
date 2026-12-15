@@ -53,9 +53,10 @@ def main():
         narration=narration_path.read_text(encoding='utf-8-sig')
         narration=narration.replace('FALAS — TRECHO ANIMADO DO TCC — V2','FALAS — VÍDEO COMPLETO DO TRECHO ANIMADO — V3',1)
         narration_path.write_text(narration,encoding='utf-8-sig')
-    source=Path(shots['source_xlsx'])
-    if source.is_file():
-        shutil.copy2(source,OUT/'Planejamento_completo_video_TCC.xlsx')
+    source = ROOT / Path(shots['source_xlsx']).expanduser()
+    destination = OUT / 'Planejamento_completo_video_TCC.xlsx'
+    if source.is_file() and not (destination.exists() and source.samefile(destination)):
+        shutil.copy2(source, destination)
     readme='''VÍDEO COMPLETO DO TRECHO ANIMADO — EA019 — VERSÃO 3
 
 Para assistir: abrir Abrir_video_completo.cmd ou assistir_video_completo.html.

@@ -1,15 +1,21 @@
-"""Read the provided XLSX storyboard without modifying it or requiring Excel."""
+"""Extrai o roteiro do XLSX versionado, em modo de leitura e sem exigir Excel.
+
+EA019_PLANEJAMENTO_XLSX aceita um caminho absoluto ou relativo à raiz do projeto.
+"""
 from __future__ import annotations
 
 import json
+import os
 import re
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
 WORKSPACE = Path(__file__).resolve().parents[2]
-SOURCE = Path(r"C:\Users\gusta\.codex\.chatgpt-projects\g-p-6ae3fa423da08191a5eeb790c9051300\outputs\planejamento_video_tcc_20261101\Planejamento_completo_video_TCC.xlsx")
 OUTPUT = WORKSPACE / "documentacao/relatorio_final_ea019/video/completo_v3/plano_73_extraido.json"
+SOURCE = WORKSPACE / Path(
+    os.getenv("EA019_PLANEJAMENTO_XLSX") or OUTPUT.with_name("Planejamento_completo_video_TCC.xlsx")
+).expanduser()
 NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 
 
@@ -140,7 +146,8 @@ def extract(workbook):
     assert sum(s["last_frame"]+1-s["first_frame"] for s in middle) == 12450
     assert len(captions) == 90 and len(results) == 12 and len(coordinates) == 10
     return {
-        "source_xlsx": str(SOURCE), "extraction": "Read-only stdlib ZIP/XML extraction of cached values. Original workbook preserved.",
+        "source_xlsx": (SOURCE.relative_to(WORKSPACE) if SOURCE.is_relative_to(WORKSPACE) else SOURCE).as_posix(),
+        "extraction": "Read-only stdlib ZIP/XML extraction of cached values. Original workbook preserved.",
         "timing": {"fps":fps,"full_duration_s":480,"render_start_s_full":25,"render_end_s_full_exclusive":440,"render_duration_s":415,"frame_count":12450,"time_end_exclusive":True,"frame_last_inclusive":True},
         "validation": {"original_shots":len(shots),"middle_shots":len(middle),"continuous_middle":True,"original_frame_records":len(workbook["Quadros"])-4,"subtitle_blocks":len(captions)},
         "overview":overview,"design":design,"all_73_shots":shots,"middle_shots":middle,

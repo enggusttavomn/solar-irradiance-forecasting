@@ -47,7 +47,7 @@ def relevant_change(relative: str) -> bool:
     # atualizado continuamente nao deve adiar o envio de um arquivo-fonte.
     if parts[0] in {"tmp", ".tools", ".aws", ".ssh", ".consolidacao", ".overleaf-sync"}:
         return False
-    if parts[0].startswith(".codex_"):
+    if any(part.startswith(".") and "_" in part for part in parts):
         return False
     ignored = ("resultados/logs", "resultados/rascunhos_artigos",
                "documentacao/materiais_de_referencia/artigo_revista_unificado")
@@ -358,7 +358,7 @@ def sync_once(git: Git, git_dir: Path, branch: str, remote: str,
         if git.run("diff", "--cached", "--quiet", "--exit-code", check=False).returncode:
             stamp = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %z")
             try:
-                git.run("commit", "--quiet", "-m", f"Sincronizacao automatica - {stamp}")
+                git.run("commit", "--quiet", "-m", f"Sync project files on {stamp}")
             except SyncError as exc:
                 raise SyncError("Commit automatico falhou; arquivos permanecem staged. "
                                 "Confira identidade, hooks e conclua o commit manual para retomar.") from exc

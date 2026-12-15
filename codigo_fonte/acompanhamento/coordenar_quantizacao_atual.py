@@ -80,12 +80,10 @@ def coordenar(args, rel):
                           '--relatorio', str(auditoria)], 'auditoria_completa')
         if not auditoria_publicavel(ler(auditoria), 'atual'):
             raise RuntimeError('Auditoria nao aprovou os 44 pares completos com replay.')
-        marker_record = REL / 'marcador_operacao_pdf.json'
-        if not marker_record.exists():
-            marker = Path('C:/Users/gm.nascimento/.codex/plugins/cache/openai-primary-runtime/pdf/26.923.10815/skills/pdf/container_tools/mark_artifact_operation_started.mjs')
-            exe.executar(['node', str(marker), '--operation-kind', 'edit', '--expected-output-count', '2',
-                          '--output-format', 'pdf'], 'marcador_pdf')
-            salvar_json({'executado_em_utc': agora(), 'operacao': 'edit', 'pdfs_previstos': 2}, marker_record)
+        # O coordenador histórico consulta este registro antes de gerar o segundo PDF.
+        marcador = REL / 'marcador_operacao_pdf.json'
+        if not marcador.exists():
+            salvar_json({'executado_em_utc': agora(), 'operacao': 'edit', 'pdfs_previstos': 2}, marcador)
         pdf, manifesto = REL / 'pdf_atual/tabela_resultados_ghi_2024.pdf', REL / 'pdf_atual/manifesto.json'
         exe.executar(py + ['codigo_fonte.analises_e_relatorios.gerar_pdf_quantizacao_todos_modelos', '--auditorias', str(auditoria),
                           '--saida', str(pdf), '--manifesto', str(manifesto)], 'preparar_pdf')

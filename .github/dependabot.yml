@@ -1,10 +1,12 @@
 version: 2
+# The research manifests identify the exact software versions.
+# Review routine upgrades together. Security updates remain eligible.
 updates:
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - dependencies
 
@@ -12,6 +14,6 @@ updates:
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - dependencies

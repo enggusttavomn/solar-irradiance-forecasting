@@ -104,7 +104,7 @@ function setup() {
   };
 }
 
-test('ativacao e repouso nao iniciam processos nem timers; escopo e confianca respeitados', () => {
+test('activation and idle time respect workspace scope and trust without starting timers or processes', () => {
   const f = setup();
   f.clock.advance(600000);
   assert.equal(f.children.length, 0);
@@ -120,7 +120,7 @@ test('ativacao e repouso nao iniciam processos nem timers; escopo e confianca re
   f.controller.dispose();
 });
 
-test('enabled apenas global nao habilita envio neste projeto', () => {
+test('global enablement alone cannot push changes from this project', () => {
   const f = setup();
   const original = f.vscode.workspace.getConfiguration;
   f.vscode.workspace.getConfiguration = (namespace, selected) => {
@@ -138,7 +138,7 @@ test('enabled apenas global nao habilita envio neste projeto', () => {
   f.controller.dispose();
 });
 
-test('salvamentos agrupados executam um ciclo depois do ultimo save, sem shell e sem janela', () => {
+test('a burst of saves triggers one run after the last save without opening a shell or window', () => {
   const f = setup();
   f.save();
   f.clock.advance(10000);
@@ -165,7 +165,7 @@ test('salvamentos agrupados executam um ciclo depois do ultimo save, sem shell e
   f.controller.dispose();
 });
 
-test('logs e caches ignorados nao adiam salvamento de fonte', () => {
+test('ignored caches and logs do not postpone a source sync', () => {
   const f = setup();
   f.save();
   f.clock.advance(10000);
@@ -178,7 +178,7 @@ test('logs e caches ignorados nao adiam salvamento de fonte', () => {
   f.controller.dispose();
 });
 
-test('alteracao durante envio entra na fila sem concorrencia e aguarda ultima pausa', () => {
+test('edits during a push queue one follow-up run after the last pause', () => {
   const f = setup();
   f.save();
   f.clock.advance(15000);
@@ -197,7 +197,7 @@ test('alteracao durante envio entra na fila sem concorrencia e aguarda ultima pa
   f.controller.dispose();
 });
 
-test('novo arquivo, rename, delete e notebook usam os eventos do proprio editor', () => {
+test('new files, renames, deletions and notebooks use editor events', () => {
   const f = setup();
   f.handlers.create({ files: [f.source('novo.py')] });
   f.clock.advance(5000);
@@ -214,7 +214,7 @@ test('novo arquivo, rename, delete e notebook usam os eventos do proprio editor'
   f.controller.dispose();
 });
 
-test('desabilitar ou perder confianca antes do envio impede a execucao', () => {
+test('disabling sync or losing trust cancels a pending run', () => {
   const f = setup();
   f.save();
   f.config.get(f.folders[0].uri.fsPath).enabled = false;
@@ -232,7 +232,7 @@ test('desabilitar ou perder confianca antes do envio impede a execucao', () => {
   f.controller.dispose();
 });
 
-test('offline/error aguardam novo save; waiting faz apenas continuacao do trabalho pendente', () => {
+test('errors wait for the next save and waiting only resumes pending work', () => {
   const f = setup();
   f.save();
   f.clock.advance(15000);
@@ -252,7 +252,7 @@ test('offline/error aguardam novo save; waiting faz apenas continuacao do trabal
   f.controller.dispose();
 });
 
-test('dispose cancela debounce e nunca encerra Git em andamento', () => {
+test('disposal cancels the timer and lets active Git work finish', () => {
   const f = setup();
   f.save();
   f.clock.advance(15000);
@@ -271,7 +271,7 @@ test('dispose cancela debounce e nunca encerra Git em andamento', () => {
   assert.equal(pending.children.length, 0);
 });
 
-test('comando manual executa de imediato, mantem escopo e permite Python absoluto', () => {
+test('the manual command runs immediately within scope and accepts an absolute Python path', () => {
   const f = setup();
   f.config.get(f.folders[0].uri.fsPath).pythonPath = 'C:\\Python\\python.exe';
   f.commands['ea019GitHubSync.syncNow'](f.source());
@@ -285,7 +285,7 @@ test('comando manual executa de imediato, mantem escopo e permite Python absolut
   f.controller.dispose();
 });
 
-test('runner fora do workspace e workspace removida nao executam', () => {
+test('external runners and removed workspaces cannot execute', () => {
   const f = setup();
   f.config.get(f.folders[0].uri.fsPath).runner = '../outro/worker.py';
   f.save();
@@ -299,7 +299,16 @@ test('runner fora do workspace e workspace removida nao executam', () => {
   f.controller.dispose();
 });
 
-test('filtro nao ignora arquivos-fonte comuns nem README de PDFs', () => {
+test('the filter distinguishes local artifacts from shared files', () => {
+  for (const arquivo of ['.ferramenta_local/log.txt', '.revisao_privada.json']) {
+    assert.equal(ignored(arquivo), true, arquivo);
+  }
+  for (const arquivo of ['.github/workflows/testes.yml', '.env.example', 'dados/serie_local.csv']) {
+    assert.equal(ignored(arquivo), false, arquivo);
+  }
+});
+
+test('the filter keeps ordinary source files and the PDF README', () => {
   for (const relative of ['codigo/modelo.py', 'README.md', 'resultados/pdf/README.md',
     'notebooks/estudo.ipynb']) assert.equal(ignored(relative), false, relative);
 });

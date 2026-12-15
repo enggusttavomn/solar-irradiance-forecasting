@@ -5,18 +5,19 @@ separado para a diferenca comprovada entre grade teorica e janelas completas.
 """
 from __future__ import annotations
 
+import codecs
 import copy
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
-import subprocess
+import shutil
 
 RAIZ = Path(__file__).resolve().parents[2]
 REL = RAIZ / "resultados/relatorios/quantizacao_todos_modelos_20260929/historico"
 MOTOR = RAIZ / "codigo_fonte/experimentos/experimento_quantizacao_concorrentes.py"
 MOTOR_ESPERADO = "ca56d2040cc7c0bb1ec353464b861bf75c690a9330e543272eb58ca26450769a"
-CODEX = Path(r"C:\Users\gm.nascimento\.vscode\extensions\openai.chatgpt-26.917.62051-win32-x64\bin\windows-x86_64\codex.exe")
 REV = REL / "revisao_documental_fuso_cobertura_20260930"
 SEMANTICA = (
     "Arquivos horarios armazenam UTC; origens e cortes dos modelos usam horario "
@@ -49,40 +50,53 @@ def hash_obj(obj):
 
 
 def ler(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    return json.loads(Path(path).read_bytes())
 
 
 def texto_json(obj):
     return json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
 
 
-def salvar(path, obj):
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(texto_json(obj), encoding="utf-8")
-
-
-def atualizar_com_patch(path, novo):
-    velho = path.read_text(encoding="utf-8")
-    if velho == novo:
-        return
-    if path.suffix == ".json":
-        # Relatorios gerados, com originais preservados e hashes revisados.
-        path.write_text(novo, encoding="utf-8")
-        return
-    linhas = ["*** Begin Patch", f"*** Update File: {path.as_posix()}", "@@"]
-    linhas += ["-" + s for s in velho.splitlines()]
-    linhas += ["+" + s for s in novo.splitlines()]
-    linhas += ["*** End Patch", ""]
-    subprocess.run([str(CODEX), "--codex-run-as-apply-patch", "\n".join(linhas)],
-                   cwd=RAIZ, check=True, capture_output=True, text=True, encoding="utf-8")
+def gravar_texto(path: Path, novo: str, *, original: bytes | None) -> None:
+    """Publica uma cópia completa apenas se a versão lida ainda estiver no disco."""
+    dados = novo.encode("utf-8")
+    if original is not None:
+        if original.startswith(codecs.BOM_UTF8):
+            dados = codecs.BOM_UTF8 + dados
+        if b"\r\n" in original:
+            dados = dados.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    temporario = path.with_name(f".{path.name}.tmp")
+    # A abertura exclusiva impede que outro processo reutilize nosso temporário.
+    saida = temporario.open("xb")
+    try:
+        with saida:
+            saida.write(dados)
+            saida.flush()
+            os.fsync(saida.fileno())
+        if path.is_symlink():
+            raise RuntimeError(f"Destino da auditoria é um link simbólico: {path}")
+        atual = path.read_bytes() if path.exists() else None
+        if atual != original:
+            raise RuntimeError(f"Arquivo alterado desde a leitura da auditoria: {path}")
+        if dados == original:
+            temporario.unlink()
+            return
+        if original is not None:
+            shutil.copymode(path, temporario)
+        temporario.replace(path)
+    except BaseException:
+        temporario.unlink(missing_ok=True)
+        raise
 
 
 def main():
     assert digest(MOTOR) == MOTOR_ESPERADO
     contrato_path = REL / "contrato_historico_pareado.json"
     bruto_path = REL / "validacao_contextos_historicos.json"
-    contrato = ler(contrato_path)
-    bruto = ler(bruto_path)
+    proveniencia = REL / "PROVENIENCIA_E_AGREGACAO.md"
+    fontes = {p: p.read_bytes() for p in (contrato_path, bruto_path, proveniencia)}
+    contrato = json.loads(fontes[contrato_path])
+    bruto = json.loads(fontes[bruto_path])
     assert "revisao_documental" not in contrato, "Revisao ja aplicada; nao sobrescrever evidencia."
     assert bruto["contextos_construidos"] == 32 and len(bruto["resultados"]) == 32
     assert all(p["mesmos_alvos_origens_contextos_brutos_entre_perfis_e_modelos"]
@@ -94,7 +108,9 @@ def main():
     antigos = {}
     for regime in ("historico_1998_2022", "historico_curto_pareado"):
         p = REL / f"protocolo_{regime}.json"
-        antigos[regime] = {"arquivo": p, "objeto": ler(p), "sha256": digest(p)}
+        fontes[p] = p.read_bytes()
+        antigos[regime] = {"arquivo": p, "objeto": json.loads(fontes[p]),
+                           "sha256": hashlib.sha256(fontes[p]).hexdigest()}
     fisicos = []
     for tipo, entradas in contrato["entradas"].items():
         for e in entradas:
@@ -149,14 +165,17 @@ def main():
                 "grupo": r["grupo"], "alertas_brutos_preservados": conhecidos, "interpretacao": MOTIVO})
     assert len(aceitos) == 4 and len(cobertura) == 32
     hora = datetime.now(timezone.utc).isoformat()
-    originais = [contrato_path, bruto_path, REL / "PROVENIENCIA_E_AGREGACAO.md"]
-    originais += [v["arquivo"] for v in antigos.values()]
+    # Cada revisão é única. A criação exclusiva protege o conjunto de originais.
+    for p, conteudo in fontes.items():
+        if p.is_symlink() or p.read_bytes() != conteudo:
+            raise RuntimeError(f"Fonte alterada durante a auditoria: {p}")
+    pasta_originais = REV / "originais"
+    pasta_originais.mkdir(parents=True, exist_ok=False)
     preservados = []
-    for p in originais:
-        destino = REV / "originais" / p.name
-        assert not destino.exists()
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_bytes(p.read_bytes())
+    for p, conteudo in fontes.items():
+        destino = pasta_originais / p.name
+        with destino.open("xb") as copia:
+            copia.write(conteudo)
         preservados.append({"arquivo": destino.relative_to(RAIZ).as_posix(), "sha256": digest(destino)})
     novo = copy.deepcopy(contrato)
     novo["definicoes"]["cortes"] = SEMANTICA
@@ -176,7 +195,7 @@ def main():
         "hash_motor_congelado": MOTOR_ESPERADO}
     novo.pop("sha256_contrato")
     novo["sha256_contrato"] = hash_obj(novo)
-    atualizar_com_patch(contrato_path, texto_json(novo))
+    gravar_texto(contrato_path, texto_json(novo), original=fontes[contrato_path])
     hash_novo = digest(contrato_path)
     protocolos = []
     for regime, v in antigos.items():
@@ -190,13 +209,12 @@ def main():
         operacional_antes = {k: x for k, x in v["objeto"].items() if k not in excluir}
         operacional_depois = {k: x for k, x in p.items() if k not in excluir}
         assert operacional_antes == operacional_depois
-        atualizar_com_patch(v["arquivo"], texto_json(p))
+        gravar_texto(v["arquivo"], texto_json(p), original=fontes[v["arquivo"]])
         protocolos.append({"regime": regime, "arquivo": v["arquivo"].relative_to(RAIZ).as_posix(),
             "protocolo_sha256_ao_executar_contextos": v["sha256"],
             "protocolo_sha256_documental_atual": digest(v["arquivo"]),
             "operacao_antes_depois_identica": True, "sha256_campos_operacionais": hash_obj(operacional_antes),
             "campos_apenas_documentais_alterados_ou_adicionados": sorted(excluir)})
-    proveniencia = REL / "PROVENIENCIA_E_AGREGACAO.md"
     adendo = "\n## Cortes dos modelos e janelas efetivas (auditoria estrutural)\n\n"
     adendo += SEMANTICA + "\n\n" + MOTIVO + "\n\n"
     adendo += ("Foram construidos 32 contextos, sem treinar: quatro tarefas, duas fases, "
@@ -214,7 +232,8 @@ def main():
         "e atuais dos protocolos. A revisao e apenas documental: nao houve novo "
         "treinamento, alteracao do motor ou dos dados. Antes de qualquer treino, "
         "revalidar os hashes fisicos contra `entradas` do contrato de coleta.\n")
-    atualizar_com_patch(proveniencia, proveniencia.read_text(encoding="utf-8") + adendo)
+    gravar_texto(proveniencia, fontes[proveniencia].decode("utf-8-sig") + adendo,
+                 original=fontes[proveniencia])
     assert digest(MOTOR) == MOTOR_ESPERADO
     assert ler(bruto_path) == bruto
     assert novo["entradas"] == contrato["entradas"]
@@ -243,7 +262,7 @@ def main():
         "limites": ["Validacao estrutural nao comprova qualidade preditiva.",
             "Hashes devem ser novamente conferidos antes do treino e da publicacao.",
             "Os hashes executados dos protocolos antigos ficam preservados; somente sua documentacao mudou."]}
-    salvar(REL / "auditoria_contextos_historicos_aprovada.json", final)
+    gravar_texto(REL / "auditoria_contextos_historicos_aprovada.json", texto_json(final), original=None)
     print(json.dumps({"ok": True, "contextos": 32, "fontes_hashadas": 70,
         "sha256_contrato": novo["sha256_contrato"], "sha256_arquivo_contrato": hash_novo,
         "protocolos": protocolos}, ensure_ascii=False), flush=True)

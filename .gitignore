@@ -1,4 +1,4 @@
-# Credenciais e ambientes locais
+# Local credentials and environments
 .env
 .env.*
 !.env.example
@@ -6,7 +6,7 @@
 .venv-*/
 venv/
 
-# Python, testes e ferramentas de qualidade
+# Python, tests and code quality tools
 __pycache__/
 *.py[cod]
 *.pyo
@@ -21,14 +21,14 @@ htmlcov/
 .tox/
 .nox/
 
-# Jupyter e caches científicos
+# Jupyter and scientific computing caches
 .ipynb_checkpoints/
 .matplotlib-cache/
 .notebook_check/
 .uv-cache/
 .uv-python/
 
-# Editores e sistema operacional
+# Editors and operating systems
 .idea/
 .vscode/
 .DS_Store
@@ -39,7 +39,7 @@ desktop.ini
 ~$*
 ~WRL*.tmp
 
-# Compilação LaTeX e resíduos de mesclagem
+# LaTeX builds and merge artifacts
 *.aux
 *.bbl
 *.bcf
@@ -55,8 +55,9 @@ desktop.ini
 *.orig
 *.rej
 
-# Estado de ferramentas locais
-.codex_*
+# Local tool state
+# Temporary files and directories created by local tools
+.*_*
 .overleaf-sync/
 /.aws/
 /.ssh/
@@ -66,7 +67,7 @@ desktop.ini
 /.claude/settings.local.json
 /documentacao/materiais_de_referencia/artigo_revista_unificado/
 
-# Saídas locais ou intermediárias do projeto
+# Local and intermediate outputs
 /tmp/
 /resultados/pdf/*
 !/resultados/pdf/README.md
@@ -82,9 +83,9 @@ desktop.ini
 /resultados/avaliacao_multirresolucao/daily_30/previsoes_teste.csv.gz
 /resultados/avaliacao_multirresolucao/daily_30/previsoes_validacao.csv.gz
 
-# Vídeo do TCC: renders, áudios, quadros e cenas 3D ficam apenas na cópia local.
-# O vídeo final está no YouTube (https://youtu.be/XuWWDDLRIOg); roteiros,
-# legendas, planos e manifestos de verificação continuam no repositório.
+# Keep rendered video, audio, frames and 3D scenes local.
+# The final video is on YouTube (https://youtu.be/XuWWDDLRIOg).
+# Keep scripts, subtitles, plans and verification manifests in Git.
 /documentacao/relatorio_final_ea019/video/**/*.mp4
 /documentacao/relatorio_final_ea019/video/**/*.mkv
 /documentacao/relatorio_final_ea019/video/**/*.mov
@@ -107,6 +108,6 @@ desktop.ini
 /documentacao/relatorio_final_ea019/video/**/*.log
 /documentacao/relatorio_final_ea019/video/**/*.cmd
 
-# Atalhos locais dos players e modelo de relatório da disciplina
+# Local player shortcuts and course report template
 /ASSISTIR_*.cmd
 /documentacao/relatorio_final_ea019/Modelo*EA019.EA006.docx

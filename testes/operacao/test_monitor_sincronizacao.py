@@ -27,13 +27,15 @@ class MonitorTests(unittest.TestCase):
         for path in ('.git/auto-sync/status.json', '.git/logs/HEAD',
                      '.git/refs/remotes/origin/main', '.venv/Scripts/python.exe',
                      'codigo/__pycache__/x.pyc', 'node_modules/a/index.js',
-                     'tmp/x.txt', 'resultados/logs/treino.log', 'resultados/pdf/a.pdf',
+                     'tmp/x.txt', '.ferramenta_local/log.txt', '.revisao_privada.json',
+                     'resultados/logs/treino.log', 'resultados/pdf/a.pdf',
                      '.matplotlib-cache/fontlist.json', '.hypothesis/cache',
                      '.uv-cache/log', '.uv-python/python.exe', '.nox/test/log',
                      '.venv-gpu/lib/x', 'artigo/artigo.aux', '.tools/python/x',
                      'resultados/validacao_hoje/log.txt', 'resultados/test-smoke/a.txt'):
             self.assertFalse(sync.relevant_change(path), path)
         for path in ('codigo/modelo.py', 'novo.txt', 'pasta/arquivo removido.txt',
+                     '.github/workflows/testes.yml', '.env.example', 'dados/serie_local.csv',
                      '.git/HEAD', '.git/index', '.git/index.lock',
                      '.git/refs/heads/main', '.git/MERGE_HEAD', '.git/rebase-merge'):
             self.assertTrue(sync.relevant_change(path), path)

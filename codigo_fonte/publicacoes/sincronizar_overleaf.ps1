@@ -1,11 +1,15 @@
 [CmdletBinding()]
 param(
-    [string]$ProjectId = "6a8dc7b2da2512458af80763",
+    [string]$ProjectId = $env:TCC_OVERLEAF_PROJECT_ID,
     [string]$Mensagem,
     [switch]$Validar
 )
 
 $ErrorActionPreference = "Stop"
+if ($Validar -and -not $ProjectId) { $ProjectId = 'localvalidation' }
+if ($ProjectId -notmatch '^[a-zA-Z0-9]+$') {
+    throw 'Specify a separate thesis project with -ProjectId or TCC_OVERLEAF_PROJECT_ID.'
+}
 
 $raiz = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $origem = Join-Path $raiz "artigos\revista_unificado"
@@ -137,9 +141,7 @@ if (-not (Get-Command robocopy -ErrorAction SilentlyContinue)) {
 if (-not (Test-Path -LiteralPath $origem -PathType Container)) {
     throw ('A pasta do artigo nao foi encontrada: ' + $origem)
 }
-if ($ProjectId -notmatch '^[a-zA-Z0-9]+$') {
-    throw 'O identificador do projeto Overleaf e invalido.'
-}
+
 
 Assert-EspelhoSeguro
 
@@ -189,7 +191,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $espelho '.git') -PathType Container
     if ($LASTEXITCODE -ne 0) {
         throw 'Nao foi possivel acessar o projeto. Confirme o token e o acesso Premium.'
     }
-    Invoke-Git -Diretorio $espelho -Argumentos @('config', 'user.name', 'Sincronizador do TCC')
+    Invoke-Git -Diretorio $espelho -Argumentos @('config', 'user.name', 'Thesis sync')
     Invoke-Git -Diretorio $espelho -Argumentos @('config', 'user.email', 'overleaf-sync@users.noreply.github.com')
 }
 else {
@@ -203,7 +205,7 @@ else {
 }
 
 $opcoes = @(
-    $fontesPublicacao, $espelho, '/MIR', '/XD', '.git',
+    $fontesPublicacao, $espelho, '/E', '/XD', '.git',
     '/R:2', '/W:1', '/NFL', '/NDL', '/NJH', '/NJS', '/NP'
 )
 
@@ -233,7 +235,7 @@ if (-not $haAlteracoes) {
 
 if (-not $Mensagem) {
     $momento = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
-    $Mensagem = 'Atualizacao do artigo - ' + $momento
+    $Mensagem = 'Update manuscript on ' + $momento
 }
 
 Invoke-Git -Diretorio $espelho -Argumentos @('commit', '-m', $Mensagem)

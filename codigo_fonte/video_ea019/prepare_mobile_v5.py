@@ -1,17 +1,26 @@
-"""Create a complete, low-bandwidth V5 review copy in eight inline players.
+"""Cria oito prévias V5 de até 1 MB sem alterar o vídeo Full HD.
 
-Full HD delivery is read-only. Each self-contained fragment stays below 1 MB.
+Coloque video-v5-fragment-template.html em tmp/video_ea019/previa_celular
+ou defina EA019_VIDEO_TEMPLATE com o caminho do arquivo. O modelo usa
+%%ROOT%%, %%LABEL%% e %%VIDEO%%. EA019_PREVIAS_DIR indica a pasta de saída.
+EA019_FFMPEG pode apontar para um executável. Caminhos relativos partem da raiz do projeto.
 """
 from concurrent.futures import ThreadPoolExecutor
 import base64
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'documentacao/relatorio_final_ea019/video/completo_v5/previa_celular'
-VIZ = Path('C:/Users/gusta/.codex/visualizations/2026/11/01/01a19860-10ec-70a2-bd13-50910b568b88')
-FFMPEG = ROOT / '.tools/video-python/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v7.1.exe'
+VIZ = ROOT / Path(os.getenv('EA019_PREVIAS_DIR') or 'tmp/video_ea019/previa_celular').expanduser()
+TEMPLATE = ROOT / Path(os.getenv('EA019_VIDEO_TEMPLATE') or VIZ / 'video-v5-fragment-template.html').expanduser()
+FFMPEG_LOCAL = ROOT / '.tools/video-python/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v7.1.exe'
+FFMPEG = ROOT / Path(os.getenv('EA019_FFMPEG') or FFMPEG_LOCAL).expanduser()
+if not os.getenv('EA019_FFMPEG') and not FFMPEG.is_file():
+    FFMPEG = Path(shutil.which('ffmpeg') or FFMPEG_LOCAL)
 SOURCE = OUT.parent / 'Video_TCC_GHI_6min55_com_legendas_v5.mp4'
 BOUNDS = [0, 55, 105, 155, 205, 255, 310, 365, 415]
 
@@ -39,7 +48,7 @@ def encode(index):
                   '-an', '-c:v', 'libx264', '-preset', 'medium', '-b:v', bitrate,
                   '-pix_fmt', 'yuv420p', '-profile:v', 'baseline', '-level', '3.0',
                   '-threads', '2', '-passlogfile', stats]
-        run([*common, '-pass', '1', '-f', 'null', 'NUL'])
+        run([*common, '-pass', '1', '-f', 'null', os.devnull])
         run([*common, '-pass', '2', '-movflags', '+faststart', target])
         if target.stat().st_size <= 720000:
             break
@@ -49,7 +58,7 @@ def encode(index):
     frames = [int(x) for x in re.findall(r'^frame=(\d+)$', decoded.stdout, re.M)]
     assert frames[-1] == duration * 12 and not decoded.stderr.strip()
     # Read literal markup from the template, then insert the encoded media.
-    text = (VIZ / 'video-v5-fragment-template.html').read_text(encoding='utf-8')
+    text = TEMPLATE.read_text(encoding='utf-8')
     label = f'Trecho {index + 1}/8 | {stamp(start)} - {stamp(end)}'
     fragment = text.replace('%%ROOT%%', f'video-v5-mobile-{index + 1:02d}').replace('%%LABEL%%', label)
     fragment = fragment.replace('%%VIDEO%%', base64.b64encode(target.read_bytes()).decode('ascii'))
@@ -65,7 +74,13 @@ def encode(index):
 
 
 def main():
-    assert SOURCE.is_file()
+    if not SOURCE.is_file():
+        raise FileNotFoundError(f'Vídeo de origem ausente em {SOURCE}')
+    if not TEMPLATE.is_file():
+        raise FileNotFoundError(f'Modelo ausente em {TEMPLATE}. Indique o HTML em EA019_VIDEO_TEMPLATE.')
+    if not FFMPEG.is_file():
+        raise FileNotFoundError('Instale FFmpeg no PATH ou indique o executável em EA019_FFMPEG.')
+    VIZ.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(exist_ok=True)
     with ThreadPoolExecutor(max_workers=3) as pool:
         parts = list(pool.map(encode, range(8)))

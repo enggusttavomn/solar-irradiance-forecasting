@@ -1,8 +1,9 @@
-"""Prepare four self-contained ten-second V6 review players after export.
+"""Cria quatro prévias V6 de dez segundos após a exportação completa.
 
-Run only once verificacao_intro_v6.json declares the final export complete.
-This script reads the Full HD source and the V5 literal fragment template;
-it never changes the V5 deliverables, template, or the V6 Full HD files.
+O script preserva o vídeo Full HD e o modelo V5. Coloque video-v5-fragment-template.html
+em tmp/video_ea019/previa_celular ou indique o arquivo em EA019_VIDEO_TEMPLATE.
+O modelo usa %%ROOT%%, %%LABEL%% e %%VIDEO%%. EA019_PREVIAS_DIR indica a pasta de saída.
+EA019_FFMPEG pode apontar para um executável. Caminhos relativos partem da raiz do projeto.
 """
 from __future__ import annotations
 
@@ -13,8 +14,10 @@ from datetime import datetime, timezone
 import hashlib
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,9 +25,12 @@ OUT = ROOT / 'documentacao/relatorio_final_ea019/video/revisao_00_40_v6'
 SOURCE = OUT / 'Revisao_00_40_com_legendas_v6.mp4'
 FINAL_VERIFICATION = OUT / 'verificacao_intro_v6.json'
 CLIPS = OUT / 'previa_celular'
-VIZ = Path('C:/Users/gusta/.codex/visualizations/2026/11/01/01a19860-10ec-70a2-bd13-50910b568b88')
-TEMPLATE = VIZ / 'video-v5-fragment-template.html'
-FFMPEG = ROOT / '.tools/video-python/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v7.1.exe'
+VIZ = ROOT / Path(os.getenv('EA019_PREVIAS_DIR') or 'tmp/video_ea019/previa_celular').expanduser()
+TEMPLATE = ROOT / Path(os.getenv('EA019_VIDEO_TEMPLATE') or VIZ / 'video-v5-fragment-template.html').expanduser()
+FFMPEG_LOCAL = ROOT / '.tools/video-python/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v7.1.exe'
+FFMPEG = ROOT / Path(os.getenv('EA019_FFMPEG') or FFMPEG_LOCAL).expanduser()
+if not os.getenv('EA019_FFMPEG') and not FFMPEG.is_file():
+    FFMPEG = Path(shutil.which('ffmpeg') or FFMPEG_LOCAL)
 REPORT = CLIPS / 'verificacao_previa_celular_v6.json'
 PART_SECONDS = 10
 PART_COUNT = 4
@@ -69,8 +75,10 @@ def require_completed_export():
     digest = sha256(SOURCE)
     if digest != source_entry.get('sha256'):
         raise RuntimeError('The V6 source hash differs from its completed verification.')
-    if not TEMPLATE.is_file() or not FFMPEG.is_file():
-        raise RuntimeError('The literal fragment template or FFmpeg binary is missing.')
+    if not TEMPLATE.is_file():
+        raise FileNotFoundError(f'Modelo ausente em {TEMPLATE}. Indique o HTML em EA019_VIDEO_TEMPLATE.')
+    if not FFMPEG.is_file():
+        raise FileNotFoundError('Instale FFmpeg no PATH ou indique o executável em EA019_FFMPEG.')
     return {'source': str(SOURCE), 'source_bytes': SOURCE.stat().st_size,
             'source_sha256': digest, 'verification': str(FINAL_VERIFICATION),
             'template_sha256': sha256(TEMPLATE)}
@@ -173,7 +181,7 @@ def encode_part(index, template):
                       '-c:v', 'libx264', '-preset', 'medium', '-b:v', bitrate,
                       '-pix_fmt', 'yuv420p', '-profile:v', 'baseline', '-level', '3.1',
                       '-threads', '2', '-passlogfile', stats]
-            run([*common, '-pass', '1', '-f', 'null', 'NUL'])
+            run([*common, '-pass', '1', '-f', 'null', os.devnull])
             run([*common, '-pass', '2', '-movflags', '+faststart', target])
             if target.stat().st_size < MAX_MP4_BYTES:
                 used_bitrate = bitrate
@@ -205,6 +213,7 @@ def prepare():
     template = TEMPLATE.read_text(encoding='utf-8')
     if any(token not in template for token in ('%%ROOT%%', '%%LABEL%%', '%%VIDEO%%')):
         raise RuntimeError('The existing literal template has unexpected placeholders.')
+    VIZ.mkdir(parents=True, exist_ok=True)
     CLIPS.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=3) as pool:
         parts = list(pool.map(lambda index: encode_part(index, template), range(PART_COUNT)))
