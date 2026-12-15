@@ -1,4 +1,4 @@
-"""Auditoria local, sem pacotes externos, da coleta até as tabelas do artigo."""
+"""Audit the data and paper tables offline using only the Python standard library."""
 
 import csv
 import sys
@@ -14,17 +14,17 @@ def main() -> int:
     raiz = Path(__file__).resolve().parents[1]
     try:
         arquivos = conferir_hashes(raiz)
-        print(f"Integridade confirmada para {arquivos} arquivos de referência.")
+        print(f"Verified the integrity of {arquivos} reference files.")
         dias, horas = conferir_series(raiz)
         conferir_protocolo(raiz)
-        print(f"{dias} registros diários e {horas} horários. Séries, cortes e escalas conferidos.")
+        print(f"Checked {dias} daily and {horas} hourly records, data splits and scaling.")
         dados = reconstruir(raiz, raiz / "build/recorte")
-        print(f"Recorte idêntico em build/recorte — {len(dados.macro)} linhas macro "
-              f"e {len(dados.locais)} locais.")
+        print(f"Rebuilt the exact subset in build/recorte — {len(dados.macro)} aggregate "
+              f"rows and {len(dados.locais)} site-level rows.")
         n = conferir_artigos(raiz, dados)
-        print(f"{n} valores conferidos nas tabelas 6 a 10 dos dois manuscritos.")
+        print(f"Verified {n} values in Tables 6–10 across both manuscripts.")
     except (OSError, ValueError, KeyError, csv.Error, EOFError, ArithmeticError) as erro:
-        print(f"Verificação interrompida — {erro}", file=sys.stderr)
+        print(f"Verification failed — {erro}", file=sys.stderr)
         return 1
     return 0
 

@@ -1,10 +1,10 @@
-"""Gera a página local de leitura com os mesmos valores do resumo."""
+"""Build the offline results page from the same metrics as the summary."""
 
 from html import escape
 from string import Template
 
 from .auditoria import LOCALIDADES, RAIZ, VARIANTES, Dados, carregar
-from .resumo import _ENTRADAS, _NOMES, _TAREFAS, Resumo, _pt, resumir
+from .resumo import _ENTRADAS, _NOMES, _TAREFAS, Resumo, _format_number, resumir
 
 COLUNAS = ("TimesNet", "Transformer", "LSTM", "Persistencia", "Sazonal ingenuo")
 
@@ -12,7 +12,8 @@ COLUNAS = ("TimesNet", "Transformer", "LSTM", "Persistencia", "Sazonal ingenuo")
 def _linha(titulo: str, erros: list[float]) -> str:
     menor = min(erros)
     valores = [
-        f"<td><strong>{_pt(n)}</strong></td>" if n == menor else f"<td>{_pt(n)}</td>"
+        f"<td><strong>{_format_number(n)}</strong></td>"
+        if n == menor else f"<td>{_format_number(n)}</td>"
         for n in erros
     ]
     return f'<tr><th scope="row">{escape(titulo)}</th>{"".join(valores)}</tr>'
@@ -25,15 +26,15 @@ def _tabela(dados: Dados, r: Resumo) -> str:
         _linha(local, [dados.locais[(*chave, m, local)].mae for m in COLUNAS])
         for local in LOCALIDADES
     ]
-    media = _linha("Média", [dados.macro[(*chave, m)].mae for m in COLUNAS])
+    media = _linha("Mean", [dados.macro[(*chave, m)].mae for m in COLUNAS])
     titulo = _TAREFAS[r.tarefa]
     return f"""
 <details>
-  <summary>MAE por localidade · {titulo}</summary>
-  <div class="rolagem" tabindex="0" role="region" aria-label="Localidades · {titulo}">
+  <summary>MAE by site · {titulo}</summary>
+  <div class="rolagem" tabindex="0" role="region" aria-label="Sites · {titulo}">
     <table>
-      <caption>MAE cumulativo em W/m² · {_ENTRADAS[r.variante]} · {titulo}</caption>
-      <thead><tr><th scope="col">Localidade</th>{nomes}</tr></thead>
+      <caption>Cumulative MAE in W/m² · {_ENTRADAS[r.variante]} · {titulo}</caption>
+      <thead><tr><th scope="col">Site</th>{nomes}</tr></thead>
       <tbody>{''.join(linhas)}</tbody>
       <tfoot>{media}</tfoot>
     </table>
@@ -44,29 +45,29 @@ def _tabela(dados: Dados, r: Resumo) -> str:
 def _bloco(dados: Dados, grupo: list[Resumo]) -> str:
     linhas = []
     for r in grupo:
-        mae = f"{r.lider_mae} · {_pt(r.mae_lider_wm2)}"
-        rmse = f"{r.lider_rmse} · {_pt(r.rmse_lider_wm2)}"
+        mae = f"{r.lider_mae} · {_format_number(r.mae_lider_wm2)}"
+        rmse = f"{r.lider_rmse} · {_format_number(r.rmse_lider_wm2)}"
         linhas.append(
             f'<tr><th scope="row">{_TAREFAS[r.tarefa]}</th>'
             f'<td class="{r.lider_mae}">{mae}</td>'
-            f"<td>{r.segundo_mae} · {_pt(r.mae_segundo_wm2)}</td>"
-            f"<td>{_pt(r.reducao_lider_vs_segundo_pct)}%</td>"
+            f"<td>{r.segundo_mae} · {_format_number(r.mae_segundo_wm2)}</td>"
+            f"<td>{_format_number(r.reducao_lider_vs_segundo_pct)}%</td>"
             f"<td>{r.vitorias_locais_timesnet_mae}/{len(LOCALIDADES)}</td>"
             f"<td>{rmse}</td></tr>"
         )
     return f"""
 <section class="painel {grupo[0].variante}">
-  <div class="rolagem" tabindex="0" role="region" aria-label="Resultados por tarefa">
+  <div class="rolagem" tabindex="0" role="region" aria-label="Results by task">
     <table>
-      <caption>Resultados de 2024 · {_ENTRADAS[grupo[0].variante]}</caption>
-      <thead><tr><th scope="col">Tarefa</th><th scope="col">Menor MAE</th>
-      <th scope="col">2º em MAE</th><th scope="col">Redução</th>
-      <th scope="col">Vitórias da TimesNet</th><th scope="col">Menor RMSE</th></tr></thead>
+      <caption>2024 test results · {_ENTRADAS[grupo[0].variante]}</caption>
+      <thead><tr><th scope="col">Task</th><th scope="col">Lowest MAE</th>
+      <th scope="col">Second-lowest MAE</th><th scope="col">Reduction</th>
+      <th scope="col">TimesNet site wins</th><th scope="col">Lowest RMSE</th></tr></thead>
       <tbody>{''.join(linhas)}</tbody>
     </table>
   </div>
-  <p class="nota">A redução compara o menor MAE ao do segundo colocado. As vitórias
-  contam em quantas localidades a TimesNet teve o menor MAE entre os cinco modelos.</p>
+  <p class="nota">The percentage shows the reduction in MAE relative to the runner-up.
+  TimesNet earns a site win when it has the lowest MAE among all five models at that site.</p>
 {''.join(_tabela(dados, r) for r in grupo)}
 </section>"""
 
@@ -90,4 +91,4 @@ def pagina(dados: Dados) -> str:
 
 if __name__ == "__main__":
     (RAIZ / "index.html").write_text(pagina(carregar()), encoding="utf-8", newline="\n")
-    print("Página de leitura atualizada em index.html.")
+    print("Updated the offline results page in index.html.")

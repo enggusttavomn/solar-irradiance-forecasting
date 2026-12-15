@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Previsão da irradiância solar · Resultados de 2024</title>
+<title>Solar irradiance forecasting · 2024 test results</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#152538;background:white;font:16px/1.5 system-ui,sans-serif}
@@ -57,49 +57,51 @@ footer{margin-top:36px;border-top:1px solid #cfd8e3;padding-top:18px}
 <body>
 <main>
 <header>
-<div class="kicker">Unicamp · GHI de 2019 a 2024</div>
-<h1>Previsão da irradiância solar</h1>
-<p>Em quais tarefas a TimesNet teve o menor erro? Comparamos cinco modelos em dez
-localidades de fábricas de veículos elétricos no Brasil, no México e nos Estados Unidos.</p>
+<div class="kicker">Unicamp · Global horizontal irradiance (GHI) · 2019–2024</div>
+<h1>Solar irradiance forecasting</h1>
+<p>For which tasks did TimesNet achieve the lowest forecast error? We compared five models
+at ten electric vehicle manufacturing sites in Brazil, Mexico and the United States.</p>
 <div class="nota">Gustavo de Melo Nascimento · Thales Wulfert Cabral · Gustavo Fraidenraich</div>
-<nav aria-label="Documentos em PDF">
-<a class="artigo" href="artigos/pdf/artigo_pt.pdf">Artigo em português</a>
-<a class="artigo" lang="en" href="artigos/pdf/artigo_en.pdf">Article in English</a>
-<a href="artigos/pdf/suplemento_pt.pdf">Suplemento</a>
-<a lang="en" href="artigos/pdf/suplemento_en.pdf">Supplement</a>
-<a href="artigos/pdf/artigo_ieee.pdf">Formato IEEE</a>
+<nav aria-label="Papers and supplements (PDF)">
+<a class="artigo" hreflang="en" href="artigos/pdf/artigo_en.pdf">English paper</a>
+<a class="artigo" hreflang="pt" href="artigos/pdf/artigo_pt.pdf">Portuguese paper</a>
+<a hreflang="en" href="artigos/pdf/suplemento_en.pdf">English supplement</a>
+<a hreflang="pt" href="artigos/pdf/suplemento_pt.pdf">Portuguese supplement</a>
+<a hreflang="en" href="artigos/pdf/artigo_ieee.pdf">IEEE format</a>
 </nav>
 </header>
-<h2>Teste de 2024</h2>
-<p>Selecione a mesma precisão de entrada para os cinco modelos. O MAE e o RMSE
-acumulam os passos até o horizonte indicado. Cada localidade recebe o mesmo peso.
-Quanto menor o erro em W/m², melhor o resultado dentro da tarefa.</p>
-<form aria-label="Precisão de entrada" autocomplete="off">
+<h2>2024 test results</h2>
+<p>Choose an input precision for all five models. Mean absolute error (MAE) and root mean
+squared error (RMSE) include all forecast steps through the stated horizon. Each site has
+equal weight. Lower errors in W/m² indicate better performance within a task.</p>
+<form aria-label="Input precision" autocomplete="off">
 $opcoes
-<p class="dica">Deslize as tabelas para ver todas as colunas.</p>
+<p class="dica">Scroll horizontally to see all columns.</p>
 $blocos
 </form>
-<aside><p><b>Limites da comparação.</b> A tarefa de seis meses tem sete origens por localidade e é exploratória.
-Resultados preliminares de 2024 orientaram ajustes da TimesNet. A análise é retrospectiva.</p></aside>
-<h2>Como o erro varia com o horizonte</h2>
-<p>A Figura 4 mostra o controle sem quantização. A previsão do próximo mês e a previsão de seis meses
-usam redes treinadas separadamente.</p>
+<aside><p><b>Study limitations.</b> The six-month task is exploratory because it has only seven
+forecast origins per site. The comparison is retrospective because preliminary 2024 results
+informed further tuning of TimesNet.</p></aside>
+<h2>How error varies with the forecast horizon</h2>
+<p>Figure 4 shows the results for the unquantized control. We trained separate networks
+for the one-month and six-month tasks.</p>
 <figure>
-<a href="artigos/pt/figures/horizontes_cinco_modelos.pdf">
-<img src="docs/horizontes.png" alt="Sem quantização, TimesNet tem menor MAE acumulado em 72 horas, 30 dias e seis meses. Transformer lidera em um mês."></a>
-<figcaption class="nota">Figura 4 · MAE por horizonte cumulativo. Abra a figura para consultar o PDF em alta resolução.</figcaption>
+<a href="artigos/en/figures/horizontes_cinco_modelos.pdf">
+<img src="docs/horizontes.png" alt="With unquantized inputs, TimesNet had the lowest cumulative MAE at 72 hours, 30 days and six months. Transformer ranked first at one month."></a>
+<figcaption class="nota">Figure 4 · Cumulative MAE by forecast horizon. Select the figure to open the high-resolution PDF.</figcaption>
 </figure>
-<h2>Dados e reprodução</h2>
-<p>Os CSVs incluem as métricas dos cinco modelos. As duas referências determinísticas podem ser recalculadas a partir
-das séries da NSRDB. A verificação das redes usa as métricas arquivadas. O conjunto de pesos e previsões individuais está incompleto.</p>
-<nav aria-label="Arquivos para análise">
-<a href="resultados/metricas_macro.csv">Métricas médias</a>
-<a href="resultados/metricas_locais.csv">Métricas por localidade</a>
-<a href="protocolo/tarefas.json">Configurações</a>
-<a href="README.md">Guia do repositório</a>
-<a href="docs/experimentos.md">Experimentos</a>
+<h2>Data and reproducibility</h2>
+<p>The CSV files contain metrics for all five models. You can recompute both deterministic
+baselines from the NSRDB time series. Verification of the neural networks relies on archived
+metrics because the archive contains only some of the model weights and individual forecasts.</p>
+<nav aria-label="Analysis files">
+<a href="resultados/metricas_macro.csv">Site averages</a>
+<a href="resultados/metricas_locais.csv">Site-level metrics</a>
+<a href="protocolo/tarefas.json">Task settings</a>
+<a href="README.md">Repository guide</a>
+<a href="docs/experimentos.md">Experiments</a>
 </nav>
-<footer>Dados de GHI da NSRDB · GOES Aggregated PSM v4 · Revisão de 12 de dezembro de 2026</footer>
+<footer>NSRDB GHI data · GOES Aggregated PSM v4 · Revised December 12, 2026</footer>
 </main>
 </body>
 </html>

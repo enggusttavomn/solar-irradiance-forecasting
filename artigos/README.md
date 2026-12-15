@@ -1,38 +1,38 @@
-# Artigos e suplementos
+# Papers and supplements
 
-Os PDFs para leitura estão em [pdf/](pdf/). Os dois textos em inglês compartilham as seções, as tabelas, as figuras e a bibliografia de [en/](en/). A versão em português tem fontes próprias em [pt/](pt/).
+The [PDF directory](pdf/) contains all five reading copies. The journal and IEEE versions of the English paper share the sections, tables, figures and bibliography in [en/](en/). The Portuguese version has its own sources in [pt/](pt/).
 
-| Documento | Fonte LaTeX | Páginas | `SOURCE_DATE_EPOCH` |
-| --- | --- | ---: | ---: |
-| [Artigo em português](pdf/artigo_pt.pdf) | [pt/main.tex](pt/main.tex) | 18 | 1797115352 |
-| [Suplemento em português](pdf/suplemento_pt.pdf) | [pt/supplementary_material.tex](pt/supplementary_material.tex) | 12 | 1797113881 |
-| [Artigo em inglês](pdf/artigo_en.pdf) | [en/main.tex](en/main.tex) | 18 | 1797115292 |
-| [Suplemento em inglês](pdf/suplemento_en.pdf) | [en/supplementary_material.tex](en/supplementary_material.tex) | 11 | 1797113881 |
-| [Artigo em inglês no formato IEEE](pdf/artigo_ieee.pdf) | [en/main_ieee.tex](en/main_ieee.tex) | 17 | 1797115292 |
+| Document | LaTeX source | Pages | `SOURCE_DATE_EPOCH` |
+|---|---|---:|---:|
+| [English paper](pdf/artigo_en.pdf) | [en/main.tex](en/main.tex) | 18 | 1797115292 |
+| [English supplement](pdf/suplemento_en.pdf) | [en/supplementary_material.tex](en/supplementary_material.tex) | 11 | 1797113881 |
+| [English paper in IEEE format](pdf/artigo_ieee.pdf) | [en/main_ieee.tex](en/main_ieee.tex) | 17 | 1797115292 |
+| [Portuguese paper](pdf/artigo_pt.pdf) | [pt/main.tex](pt/main.tex) | 18 | 1797115352 |
+| [Portuguese supplement](pdf/suplemento_pt.pdf) | [pt/supplementary_material.tex](pt/supplementary_material.tex) | 12 | 1797113881 |
 
-## Recompilação
+## Build the documents
 
-Use o Tectonic 0.17.0 com o executável `tectonic` disponível no terminal. A primeira compilação pode precisar de internet para baixar pacotes do LaTeX. Com o cache completo, acrescente `--only-cached` após `tectonic` para compilar sem rede.
+Use Tectonic 0.17.0 with `tectonic` on your system path. The first build may need an internet connection to download LaTeX packages. Once the cache contains all dependencies, add `--only-cached` immediately after `tectonic` to build offline.
 
-Execute os comandos na **raiz do repositório**. O primeiro cria os diretórios de saída com Python 3. Se o comando no seu sistema for `python3`, use esse nome na primeira linha.
+Run these commands from the **repository root**. The first command uses Python 3 to create the output directories. Substitute `python3` for `python` if your system uses that name.
 
 ```sh
-python -c "from pathlib import Path; Path('build/latex/pt').mkdir(parents=True, exist_ok=True); Path('build/latex/en').mkdir(parents=True, exist_ok=True)"
-tectonic --outdir build/latex/pt artigos/pt/main.tex
-tectonic --outdir build/latex/pt artigos/pt/supplementary_material.tex
+python -c "from pathlib import Path; Path('build/latex/en').mkdir(parents=True, exist_ok=True); Path('build/latex/pt').mkdir(parents=True, exist_ok=True)"
 tectonic --outdir build/latex/en artigos/en/main.tex
 tectonic --outdir build/latex/en artigos/en/supplementary_material.tex
 tectonic --outdir build/latex/en artigos/en/main_ieee.tex
+tectonic --outdir build/latex/pt artigos/pt/main.tex
+tectonic --outdir build/latex/pt artigos/pt/supplementary_material.tex
 ```
 
-O Tectonic usa o nome da fonte para o PDF de saída. Por exemplo, o artigo em português fica em `build/latex/pt/main.pdf`. Os PDFs de leitura permanecem intactos. Para guardar o registro de uma compilação, acrescente `--keep-logs` ao comando correspondente.
+Tectonic names each PDF after its source file. For example, the English paper builds to `build/latex/en/main.pdf`. The reading copies remain unchanged. Add `--keep-logs` to retain the log for a particular build.
 
-Os gráficos já estão em `pt/figures/` e `en/figures/`. A compilação dispensa o treinamento das redes e a geração dos gráficos. Para reproduzir os gráficos a partir dos dados, consulte [Figuras](../figuras/README.md). O LaTeX desenha as figuras 2 e 3 diretamente em TikZ.
+The [English](en/figures/) and [Portuguese](pt/figures/) source directories already include the plots. You can compile the documents without training any models or regenerating the plots. LaTeX draws Figures 2 and 3 directly in TikZ. The [figure guide](../figuras/README.md) explains how to regenerate the remaining figures from the data.
 
-## Verificação dos PDFs
+## Verify the PDFs
 
-O Tectonic grava a data de compilação no PDF. Para comparar arquivos byte a byte, defina `SOURCE_DATE_EPOCH` com o valor da tabela antes de compilar cada documento. Para o artigo em português, use `$env:SOURCE_DATE_EPOCH = '1797115352'` no PowerShell ou `export SOURCE_DATE_EPOCH=1797115352` no Bash. Faça isso em um terminal dedicado para limitar a alteração a essa sessão.
+Tectonic embeds a build timestamp in each PDF. For a byte-for-byte comparison, set `SOURCE_DATE_EPOCH` to the value in the table **before building each document**. For the English paper, run `$env:SOURCE_DATE_EPOCH = '1797115292'` in PowerShell or `export SOURCE_DATE_EPOCH=1797115292` in Bash. Use a separate terminal to limit the setting to that session.
 
-Na verificação com Tectonic 0.17.0 e o cache local, as cinco compilações com as datas fixadas reproduziram os PDFs de leitura byte a byte. Outras versões de pacotes e fontes podem alterar o resultado. Sem fixar as datas, as 76 páginas tiveram o mesmo texto e a mesma renderização a 144 dpi no pypdfium2 5.13.0.
+With the original timestamps, Tectonic 0.17.0 and the local package cache reproduced all five PDFs byte for byte. Different package or font versions can change the output. Without fixed timestamps, all 76 pages still matched the reference text and rendered pixels at 144 dpi using pypdfium2 5.13.0.
 
-O registro de compilação da versão IEEE apontou substituição de fontes pela classe `IEEEtran`. Os registros também incluíram avisos de espaçamento e codificação de `algorithm.sty`. Esses avisos não afetaram a comparação com os PDFs incluídos.
+The IEEE build log reported font substitutions by the `IEEEtran` class. The logs also contained spacing warnings and an encoding warning from `algorithm.sty`. These warnings did not affect the comparison with the supplied PDFs.

@@ -1,10 +1,12 @@
-# Como revisar uma mudança
+# Contributing to the solar irradiance study
 
-Faça as alterações em uma branch curta, com um objetivo por revisão. Indique o arquivo ou a tabela afetada, a razão da mudança e o resultado dos testes. Use caminhos relativos à raiz do projeto.
+The active research branch is [`ic`](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic). It has a separate history from [`main`](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/main), which preserves the earlier undergraduate thesis (TCC). For work on the five-model paper, start from `ic` and select `ic` as the pull request base. Keep temporary branches short-lived and remove them after merging.
 
-## Antes de enviar
+Focus each review on one change. Describe the affected files or tables, explain the reason for the change and report the test results. Use English for documentation and commit messages, and keep the English and Portuguese manuscripts consistent. Use paths relative to the repository root.
 
-Com Python 3.12, na raiz, execute
+## Run the checks
+
+Run these commands from the repository root with Python 3.12.
 
 ```sh
 python -m unittest discover -s tests -v
@@ -13,11 +15,15 @@ python -m analise
 git status --short
 ```
 
-O [fluxo de integração contínua](.github/workflows/verificar.yml) repete a auditoria e os testes, compara os resumos e gera as figuras. Não há etapa de publicação.
+The [continuous integration workflow](.github/workflows/verificar.yml) repeats the tests and audit, compares the generated summaries with the committed copies and regenerates the figures. It does not publish the manuscripts.
 
-- **Texto ou gráfico.** Confira os dois idiomas, os suplementos e o formato IEEE. Os guias de [compilação](artigos/README.md) e de [figuras](figuras/README.md) gravam as cópias em `build/`. Compare-as com os PDFs antes de atualizar as versões de leitura.
-- **Análise.** Cubra a mudança com um caso em [tests/](tests/). Compare as saídas de `build/analise/` com [resultados](resultados/). Para atualizar a página de leitura a partir das métricas conferidas, execute `python -m analise.pagina`. O modelo visual está em [analise/modelo.html](analise/modelo.html).
-- **Novo experimento.** Registre a origem dos dados, protocolo, corte temporal, dependências, dispositivo, sementes e métricas por localidade. Dê um identificador próprio à execução. Os programas científicos originais podem escrever em `resultados/`, por isso faça experimentos novos em uma cópia de trabalho separada.
-- **Referências congeladas.** Investigue qualquer divergência no [manifesto](SHA256SUMS). Para substituir uma referência, documente a origem e o motivo, confira o arquivo e atualize apenas a linha correspondente. A contagem no teste de integridade e no README acompanha mudanças de escopo.
+## Review the affected outputs
 
-Antes de compartilhar, confira `git diff --cached --stat` e os arquivos incluídos. Mantenha fora do Git credenciais, ambientes virtuais, caminhos pessoais, caches e saídas temporárias. Preserve a autoria, os créditos das fontes e a separação entre o teste principal de 2024 e os resultados históricos.
+- **Manuscripts and figures.** Review both languages, the supplements and the IEEE version. Follow the [build instructions](artigos/README.md) and [figure guide](figuras/README.md) to generate copies under `build/`. Compare them with the existing PDFs before replacing the reading copies.
+- **Analysis.** Add a regression test in [tests/](tests/). Compare `build/analise/` with [resultados/](resultados/). To update the offline report from verified metrics, run `python -m analise.pagina`. Edit the [HTML template](analise/modelo.html) to change its layout.
+- **New experiments.** Give each run a unique identifier. Record the data sources, protocol, time cutoffs, dependencies, hardware, seeds and site-level metrics. Use a separate working copy because the original experiment programs can write to `resultados/`.
+- **Reference files.** Investigate any mismatch with the [SHA-256 manifest](SHA256SUMS). When replacing a reference, document its provenance and the reason for the change. Verify the replacement and update only its entry. If the scope changes, update the file count in the integrity test and the README.
+
+## Before sharing
+
+Inspect `git diff --cached --stat` and review the staged files. Keep credentials, virtual environments, personal paths, caches and temporary outputs out of Git. Preserve authorship and data attribution. Keep the 2024 test results separate from historical comparisons.

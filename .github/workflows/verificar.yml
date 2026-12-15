@@ -1,4 +1,4 @@
-name: Conferir resultados do artigo
+name: Verify paper results
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  auditoria:
+  audit:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -23,12 +23,12 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python -m verificacao
       - run: python -m analise
-      - name: Conferir resumos versionados
+      - name: Compare the generated and published summaries
         run: |
           cmp resultados/resumo.csv build/analise/resumo.csv
           cmp resultados/resumo.md build/analise/resumo.md
           git diff --exit-code
-      - name: Recriar as figuras
+      - name: Regenerate the figures
         run: |
           python -m pip install -r requirements/figuras.txt
           python -m figuras

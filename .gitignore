@@ -1,4 +1,4 @@
-# Saídas locais
+# Local outputs
 /build/
 /dist/
 *.egg-info/
@@ -12,7 +12,7 @@
 *.fdb_latexmk
 *.toc
 
-# Python e editores
+# Python and editors
 __pycache__/
 *.py[cod]
 .venv*/
@@ -30,7 +30,7 @@ htmlcov/
 Thumbs.db
 desktop.ini
 
-# Configuração privada e credenciais
+# Private configuration and credentials
 .env
 .env.*
 !.env.example
@@ -45,7 +45,7 @@ desktop.ini
 .aws/
 *.lnk
 
-# Execuções e artefatos volumosos
+# Run directories and large artifacts
 /runs/
 /checkpoints/
 /wandb/

@@ -1,4 +1,4 @@
-"""Comparações de MAE e RMSE por tarefa, no horizonte cumulativo final."""
+"""Compare cumulative MAE and RMSE at the final horizon of each task."""
 
 import csv
 from pathlib import Path
@@ -8,18 +8,18 @@ from .auditoria import HORIZONTES, LOCALIDADES, MODELOS, VARIANTES, Dados
 
 REFERENCIAS = ("Persistencia", "Sazonal ingenuo")
 _TAREFAS = {
-    "hourly_72_extension": "72 h",
-    "daily_30": "30 dias",
-    "monthly_1": "1 mês",
-    "monthly_6": "6 meses",
+    "hourly_72_extension": "72 hours",
+    "daily_30": "30 days",
+    "monthly_1": "1 month",
+    "monthly_6": "6 months",
 }
 _ENTRADAS = {
-    "sem_quantizacao": "Sem quantização",
-    "q64": "64 níveis",
-    "q128": "128 níveis",
-    "q256": "256 níveis",
+    "sem_quantizacao": "Unquantized",
+    "q64": "64 levels",
+    "q128": "128 levels",
+    "q256": "256 levels",
 }
-_NOMES = {"Persistencia": "Persistência", "Sazonal ingenuo": "Sazonal ingênuo anual"}
+_NOMES = {"Persistencia": "Persistence", "Sazonal ingenuo": "Annual seasonal naïve"}
 
 
 class Resumo(NamedTuple):
@@ -41,15 +41,15 @@ class Resumo(NamedTuple):
 
 
 def _ordem(erros: dict[str, float]) -> list[str]:
-    # Não usar a ordem dos modelos para desempatar resultados.
+    # Model order must never break a tie.
     if len(set(erros.values())) != len(erros):
-        raise ValueError(f"empate sem regra de classificação em {erros}")
+        raise ValueError(f"No tie-breaking rule is defined for {erros}")
     return sorted(erros, key=erros.__getitem__)
 
 
 def _reducao(erro: float, comparador: float) -> float:
     if comparador == 0:
-        raise ValueError("redução percentual indefinida para comparador com erro zero")
+        raise ValueError("Percentage reduction is undefined when the comparator has zero error")
     return 100 * (1 - erro / comparador)
 
 
@@ -86,7 +86,7 @@ def _comparar(dados: Dados, variante: str, tarefa: str, horizonte: int) -> Resum
 
 
 def resumir(dados: Dados) -> list[Resumo]:
-    """Compara os cinco modelos sob o mesmo tratamento de entrada, sem arredondar."""
+    """Compare all five models at the same input precision using unrounded values."""
     return [
         _comparar(dados, variante, tarefa, horizontes[-1])
         for variante in VARIANTES
@@ -94,21 +94,23 @@ def resumir(dados: Dados) -> list[Resumo]:
     ]
 
 
-def _pt(numero: float) -> str:
-    return f"{numero:.2f}".replace(".", ",")
+def _format_number(numero: float) -> str:
+    return f"{numero:.2f}"
 
 
 def markdown(linhas: list[Resumo]) -> str:
-    """Gera a versão legível das 16 comparações terminais."""
+    """Render all 16 comparisons at their final horizons."""
     texto = [
-        "# Previsão de irradiância solar · teste de 2024",
+        "# Solar irradiance forecasting · 2024 test results",
         "",
-        "Cada métrica inclui todos os passos da tarefa e dá o mesmo peso a cada uma "
-        "das dez localidades. MAE e RMSE em W/m². Os cálculos usam os valores sem arredondamento.",
+        "Mean absolute error (MAE) and root mean squared error (RMSE) include all forecast "
+        "steps for each task. Both metrics are in W/m² and give equal weight to each of the "
+        "ten sites. All calculations use unrounded values.",
         "",
-        "O ganho do líder compara seu MAE ao do segundo colocado. A outra redução compara "
-        "a TimesNet à melhor das duas referências determinísticas pelo MAE médio. "
-        "As vitórias contam as localidades em que a TimesNet teve o menor MAE dos cinco modelos.",
+        "The first percentage compares the lowest MAE with the second-lowest MAE. "
+        "The second shows the reduction in MAE for TimesNet relative to the deterministic "
+        "baseline with the lower average MAE. TimesNet earns a site win when it achieves "
+        "the lowest MAE among all five models at that site.",
         "",
     ]
     for variante in VARIANTES:
@@ -116,8 +118,9 @@ def markdown(linhas: list[Resumo]) -> str:
             [
                 f"## {_ENTRADAS[variante]}",
                 "",
-                "| Tarefa | Líder e MAE | Segundo e MAE | Ganho do líder | Referência | "
-                "Redução da TimesNet | Vitórias da TimesNet | Líder e RMSE |",
+                "| Task | Lowest MAE | Second-lowest MAE | Reduction vs. second place | "
+                "Best baseline | TimesNet reduction vs. baseline | TimesNet site wins | "
+                "Lowest RMSE |",
                 "|---|---|---|---:|---|---:|---:|---|",
             ]
         )
@@ -125,24 +128,25 @@ def markdown(linhas: list[Resumo]) -> str:
             if r.variante != variante:
                 continue
             texto.append(
-                f"| {_TAREFAS[r.tarefa]} | {r.lider_mae} ({_pt(r.mae_lider_wm2)}) "
-                f"| {r.segundo_mae} ({_pt(r.mae_segundo_wm2)}) "
-                f"| {_pt(r.reducao_lider_vs_segundo_pct)}% | {_NOMES[r.referencia_mae]} "
-                f"| {_pt(r.reducao_timesnet_vs_referencia_pct)}% "
+                f"| {_TAREFAS[r.tarefa]} | {r.lider_mae} ({_format_number(r.mae_lider_wm2)}) "
+                f"| {r.segundo_mae} ({_format_number(r.mae_segundo_wm2)}) "
+                f"| {_format_number(r.reducao_lider_vs_segundo_pct)}% | {_NOMES[r.referencia_mae]} "
+                f"| {_format_number(r.reducao_timesnet_vs_referencia_pct)}% "
                 f"| {r.vitorias_locais_timesnet_mae}/{len(LOCALIDADES)} "
-                f"| {r.lider_rmse} ({_pt(r.rmse_lider_wm2)}) |"
+                f"| {r.lider_rmse} ({_format_number(r.rmse_lider_wm2)}) |"
             )
         texto.append("")
     texto.append(
-        "A tarefa de seis meses é exploratória, com sete origens de teste por localidade. "
-        "Resultados preliminares de 2024 orientaram ajustes da TimesNet. Esta comparação "
-        "retrospectiva descreve as configurações avaliadas e não isola o efeito da arquitetura."
+        "The six-month task is exploratory, with seven forecast origins per site in the test "
+        "set. Preliminary 2024 results informed further tuning of TimesNet. This retrospective "
+        "comparison describes the configurations tested and cannot isolate the effect of "
+        "model architecture."
     )
     return "\n".join(texto) + "\n"
 
 
 def gravar(linhas: list[Resumo], pasta: Path) -> None:
-    """Escreve apenas os dois relatórios derivados em UTF-8 com quebras LF."""
+    """Write the two derived reports in UTF-8 with LF line endings."""
     pasta.mkdir(parents=True, exist_ok=True)
     with (pasta / "resumo.csv").open("w", encoding="utf-8", newline="") as arquivo:
         escritor = csv.writer(arquivo, lineterminator="\n")

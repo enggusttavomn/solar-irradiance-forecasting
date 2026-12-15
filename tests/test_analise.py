@@ -106,7 +106,7 @@ class TestAuditoria(unittest.TestCase):
                 self.assertEqual(len(list(csv.DictReader(arquivo))), 16)
             texto = (a / "resumo.md").read_text(encoding="utf8")
             self.assertEqual(texto.count("\n## "), 4)
-            self.assertIn("17,54%", texto)
+            self.assertIn("17.54%", texto)
 
 
 class TestResumo(unittest.TestCase):

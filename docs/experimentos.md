@@ -1,15 +1,10 @@
-# Experimentos de previsão de irradiância solar
+# Reproducing the solar irradiance experiments
 
-O [verificador](../codigo_fonte/verificar_referencias.py) reconstrói as previsões de
-**persistência e sazonal ingênuo anual** a partir dos arquivos NSRDB de 2019 a 2024.
-Ele compara as métricas com as [tabelas locais](../resultados/metricas_locais.csv)
-e [macro](../resultados/metricas_macro.csv) do artigo. A execução usa CPU, dispensa
-acesso à rede após a instalação e mantém intactos os dados e os resultados.
+The [verification program](../codigo_fonte/verificar_referencias.py) reconstructs the **persistence and annual seasonal naïve forecasts** from the 2019–2024 NSRDB series. It compares the resulting metrics with the paper's [site-level values](../resultados/metricas_locais.csv) and [site averages](../resultados/metricas_macro.csv). It runs on a CPU, works offline after installation and leaves the inputs and archived results unchanged.
 
-## Como conferir os resultados
+## Verify the baselines
 
-Na raiz do repositório, use um ambiente virtual ativo com Python 3.12. A primeira
-tarefa mensal serve como verificação rápida. O último comando abrange as quatro tarefas.
+Activate a Python 3.12 virtual environment and run these commands from the root of the `ic` branch. The one-month task provides a quick check. The last command covers all four tasks.
 
 ```sh
 python -m pip install -r requirements/experimentos.txt
@@ -17,83 +12,52 @@ python -m codigo_fonte.verificar_referencias --tarefa monthly_1
 python -m codigo_fonte.verificar_referencias
 ```
 
-| Valor de `--tarefa` | Histórico das redes | Horizontes cumulativos | Origens por local em 2024 |
-| --- | --- | --- | ---: |
-| `hourly_72_extension` | 336 horas | 24, 48 e 72 horas | 363 |
-| `daily_30` | 365 dias | 1, 3, 7, 14 e 30 dias | 337 |
-| `monthly_1` | 12 meses | 1 mês | 12 |
-| `monthly_6` | 12 meses | 1, 3 e 6 meses | 7 |
+| Value of `--tarefa` | Neural network input window | Cumulative horizons | Forecast origins per site in 2024 |
+|---|---:|---|---:|
+| `hourly_72_extension` | 336 hours | 24, 48 and 72 hours | 363 |
+| `daily_30` | 365 days | 1, 3, 7, 14 and 30 days | 337 |
+| `monthly_1` | 12 months | 1 month | 12 |
+| `monthly_6` | 12 months | 1, 3 and 6 months | 7 |
 
-A execução completa confere **5.280 valores**. Os 12 horizontes, quatro condições de
-entrada e duas referências produzem 96 combinações. Cada combinação tem dez linhas
-locais e uma linha macro, com cinco métricas por linha. O verificador retorna código
-de saída diferente de zero se faltar uma combinação, houver duplicatas ou surgir
-uma diferença acima das tolerâncias absoluta e relativa de `1e-12` de `math.isclose`.
+A full run checks **5,280 values**. The 12 horizons, four input conditions and two baselines yield 96 combinations. Each combination has ten site-level rows and one aggregate row, with five metrics per row. The program returns a nonzero exit code if a combination is missing or duplicated, or if a value fails `math.isclose` with absolute and relative tolerances of `1e-12`.
 
-O teste local usou Windows, CPython 3.12.14 e PyTorch 2.6.0 para CPU. As
-[dependências](../requirements/experimentos.txt) incluem bibliotecas importadas
-por módulos compartilhados com outros experimentos, como PyTorch, scikit-learn e
-XGBoost. As versões indicam o ambiente de verificação das referências. A instalação
-do PyTorch pode variar conforme a plataforma.
+The local verification ran on Windows with CPython 3.12.14 and the CPU build of PyTorch 2.6.0. The [requirements file](../requirements/experimentos.txt) records the versions used for this check. It includes PyTorch, scikit-learn and XGBoost because the verification code imports modules shared with other experiments. PyTorch installation details may vary by platform.
 
-## Dos dados às métricas
+## From GHI to reported metrics
 
-1. A [leitura horária](../codigo_fonte/coleta_e_preparacao/dados_horarios_nsrdb.py)
-   usa [arquivos horários](../dados/brutos/localidades_ev_horario/). As
-   [rotinas diárias e mensais](../codigo_fonte/experimentos/experimento_multirresolucao.py)
-   usam a [base diária](../dados/brutos/localidades_ev/). Os dados climáticos externos
-   entram apenas na interpretação dos resultados.
-2. O código ajusta a escala de GHI por localidade com dados até 2023 para o teste
-   de 2024. O controle `sem_quantizacao` preserva o histórico original das referências.
-   Em `q64`, `q128` e `q256`, a [quantização](../codigo_fonte/experimentos/quantizacao_timesnet.py)
-   limita a entrada normalizada a [0, 1] e arredonda para o nível uniforme mais
-   próximo. Os alvos permanecem contínuos.
-3. As [referências](../codigo_fonte/experimentos/quantizacao_referencias.py) usam
-   apenas observações disponíveis na origem da previsão. A persistência repete as
-   últimas 24 horas na tarefa horária e o último valor nas demais. O sazonal ingênuo
-   busca a hora local, o dia ou o mês correspondente do ano anterior. Para 29 de
-   fevereiro, usa 28 de fevereiro do ano anterior.
-4. O pós-processamento elimina previsões negativas e zera as previsões horárias
-   noturnas. Cada horizonte reúne todos os passos até o limite indicado. A média
-   macro atribui o mesmo peso às dez localidades para cada indicador, inclusive o
-   RMSE. Os indicadores são MAE, MSE, RMSE, nRMSE e R². O nRMSE divide o RMSE pela
-   média observada e é expresso como razão.
+1. **Load each series.** The [hourly reader](../codigo_fonte/coleta_e_preparacao/dados_horarios_nsrdb.py) uses the [hourly NSRDB files](../dados/brutos/localidades_ev_horario/). The [daily and monthly routines](../codigo_fonte/experimentos/experimento_multirresolucao.py) use a [separate daily series](../dados/brutos/localidades_ev/). External climate data enter only the interpretation of the results.
+2. **Set the input precision.** For the 2024 test, the code fits a separate GHI scale at each site using observations through 2023. The `sem_quantizacao` control preserves the original observations used by the baselines. For `q64`, `q128` and `q256`, [quantization](../codigo_fonte/experimentos/quantizacao_timesnet.py) clips the normalized input to [0, 1] and rounds it to the nearest uniformly spaced level. The targets remain continuous.
+3. **Generate forecasts.** Both [baseline methods](../codigo_fonte/experimentos/quantizacao_referencias.py) use only observations available at the forecast origin. Persistence repeats the last 24 hours in the hourly task and the latest value in the other tasks. The annual seasonal naïve method retrieves the corresponding local hour, day or month from the previous year. For February 29, it uses February 28 of the previous year.
+4. **Apply physical constraints and calculate errors.** The code sets negative forecasts and nighttime hourly forecasts to zero. Each cumulative horizon includes every forecast step through that horizon. The study computes MAE, MSE, RMSE, nRMSE and R² at each site, then averages each metric across the ten sites with equal weights. This also applies to RMSE. The nRMSE is the ratio of RMSE to the observed mean.
 
-## Onde localizar o código do artigo
+## Research code
 
-Os 43 arquivos originais em [`codigo_fonte/`](../codigo_fonte/) incluem cinco
-programas e os módulos locais dos quais dependem. A cópia foi conferida por SHA-256
-com o inventário de transferência do acervo. O verificador é um módulo adicional.
+The [source directory](../codigo_fonte/) contains 43 original files covering five experiment programs and their local dependencies. Their SHA-256 hashes match the archive transfer inventory. The baseline verifier is an additional module.
 
-| Programa original | Aplicação no artigo |
-| --- | --- |
-| [Referências estatísticas](../codigo_fonte/experimentos/experimento_quantizacao_estatisticos.py) | Persistência e sazonal ingênuo anual nas quatro tarefas |
-| [TimesNet horária e diária](../codigo_fonte/experimentos/experimento_quantizacao_resolucoes.py) | Previsões de 72 horas e 30 dias |
-| [TimesNet mensal](../codigo_fonte/experimentos/experimento_quantizacao_timesnet.py) | Previsões de um e seis meses |
-| [Concorrentes](../codigo_fonte/experimentos/experimento_quantizacao_concorrentes.py) | LSTM, Transformer mensal, preparação das janelas e cálculo das métricas |
-| [Atenção determinística](../codigo_fonte/experimentos/experimento_atencao_deterministica_v1.py) | Transformer nas tarefas horária e diária com CUDA |
+| Original program | Role in the paper |
+|---|---|
+| [Statistical baselines](../codigo_fonte/experimentos/experimento_quantizacao_estatisticos.py) | Persistence and annual seasonal naïve forecasts for all four tasks |
+| [Hourly and daily TimesNet](../codigo_fonte/experimentos/experimento_quantizacao_resolucoes.py) | Forecasts up to 72 hours and 30 days |
+| [Monthly TimesNet](../codigo_fonte/experimentos/experimento_quantizacao_timesnet.py) | One-month and six-month forecasts |
+| [Competing models](../codigo_fonte/experimentos/experimento_quantizacao_concorrentes.py) | LSTM, monthly Transformer, window preparation and metric computation |
+| [Deterministic attention](../codigo_fonte/experimentos/experimento_atencao_deterministica_v1.py) | Transformer for hourly and daily tasks on CUDA |
 
-As redes estão implementadas em
-[`TimesNetHorario`](../codigo_fonte/modelos/timesnet_horario.py),
-[`LSTMEncoderDireto`](../codigo_fonte/experimentos/experimento_horario_timesnet.py)
-e [`TransformerDireto`](../codigo_fonte/modelos/modelos_baselines_adicionais.py).
-Alguns módulos também contêm modelos de estudos anteriores. As tabelas do artigo
-abrangem apenas as três redes e as duas referências acima.
+The network implementations are [`TimesNetHorario`](../codigo_fonte/modelos/timesnet_horario.py), [`LSTMEncoderDireto`](../codigo_fonte/experimentos/experimento_horario_timesnet.py) and [`TransformerDireto`](../codigo_fonte/modelos/modelos_baselines_adicionais.py). Some modules also contain models from earlier studies. The paper's tables cover only these three networks and the two baselines above.
 
-## Limites da reprodução
+## Reproducibility limits
 
-O verificador recalcula as duas referências. Para as três redes, a
-[auditoria das tabelas](../analise/) permite conferir a cobertura e as médias.
-A revisão aqui descrita não envolveu retreino nem carregamento de pesos.
+The verifier recomputes both baselines from GHI. For the three neural networks, the [metrics audit](../analise/) checks coverage and site averages from the archived results. The verification process neither retrains the networks nor loads trained weights.
 
-Os programas originais preservam as rotinas de escrita em `resultados/`. Algumas
-etapas de treinamento dependem de CUDA, configurações selecionadas em buscas
-anteriores, registros de execução e previsões intermediárias. Entre as pastas
-históricas que os programas consultam estão `busca_timesnet_resolucoes_20260922`,
-`busca_timesnet_mensal_20260920`, `avaliacao_multirresolucao_corrigida_v2` e
-`avaliacao_baselines_revisao_20260912`. Esses artefatos ficam fora desta distribuição.
-Para examinar as opções dos programas sem iniciar um experimento, use a opção
-`--help` a partir da raiz.
+The original programs can write to `resultados/`. Use a separate working copy for new experiments. Some training steps depend on CUDA, configurations selected by earlier searches, run logs and intermediate predictions. The archive contains only a subset of the original weights, individual predictions and training records.
+
+The programs refer to four historical directories that are outside this distribution.
+
+- `busca_timesnet_resolucoes_20260922`
+- `busca_timesnet_mensal_20260920`
+- `avaliacao_multirresolucao_corrigida_v2`
+- `avaliacao_baselines_revisao_20260912`
+
+To inspect a program's options without starting an experiment, run it with `--help` from the repository root.
 
 ```sh
 python -m codigo_fonte.experimentos.experimento_quantizacao_concorrentes --help

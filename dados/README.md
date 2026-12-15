@@ -1,46 +1,87 @@
-# Dados e dicionário de campos
+# Data and field definitions
 
-A variável prevista é a irradiância global horizontal média (GHI), em W/m². Cada localidade identifica uma célula da grade da NSRDB próxima a uma fábrica. Os valores são estimativas por satélite. O estudo não dispõe de medições de sensores da fábrica, consumo elétrico ou geração fotovoltaica.
+The study forecasts mean global horizontal irradiance (GHI) in W/m².
+Each site corresponds to an NSRDB grid cell near a factory. GHI comes from
+satellite-based estimates. The study has no on-site sensor readings, factory
+electricity consumption records, or photovoltaic generation data.
 
-## Séries de entrada
+## Input time series
 
-| Pasta | Cobertura | Como ler |
+| Directory | Coverage | How to read the series |
 |---|---|---|
-| [Diárias](brutos/localidades_ev/) | 10 CSVs, 2.192 dias por localidade | `data` é o dia civil. `ghi` é a média diária de uma extração de 60 minutos. A média aritmética dos dias do mês produz a série mensal. |
-| [Horárias](brutos/localidades_ev_horario/) | 6 CSVs compactados, 52.608 horas por localidade | `timestamp_utc` é a hora em UTC. `ghi` agrega duas observações de 30 minutos. A modelagem converte os horários usando o deslocamento fixo `timezone_nsrdb`. |
+| [Daily](brutos/localidades_ev/) | 10 CSV files, 2,192 days per site | `data` is the calendar date. `ghi` is the daily mean of values from a 60-minute extraction. The monthly value is the arithmetic mean of the daily values in each calendar month. |
+| [Hourly](brutos/localidades_ev_horario/) | 6 compressed CSV files, 52,608 hours per site | `timestamp_utc` marks the hour in UTC. `ghi` is the mean of two 30-minute values. The models use local time with the fixed UTC offset in `timezone_nsrdb`. |
 
-As duas extrações cobrem 2019–2024 e incluem 29 de fevereiro de 2020 e de 2024. Diferenças de resolução ou de versão do produto podem alterar as médias. Para refazer a tarefa diária, use a base diária original.
+Both extractions cover 2019–2024, including February 29 in 2020 and 2024.
+Differences in sampling intervals and product versions can affect the means.
+Use the original daily series to reproduce the daily task.
 
-- `localidade` identifica a fábrica. `site_id_nsrdb` identifica a célula da grade. `lat_grade_nsrdb` e `lon_grade_nsrdb` indicam a posição da célula. As coordenadas da fábrica aparecem em `lat` e `lon` na base diária.
-- Os manifestos [diário](brutos/localidades_ev/manifesto_nsrdb.csv) e [horário](brutos/localidades_ev_horario/manifesto_horario.json) registram a procedência e os hashes. Os CSVs usam vírgula como separador e ponto decimal. Leia com `encoding="utf-8-sig"` para aceitar arquivos com ou sem BOM.
-- Fonte da GHI — [NSRDB, GOES Aggregated PSM v4](https://developer.nlr.gov/docs/solar/nsrdb/nsrdb-GOES-aggregated-v4-0-0-download/). Os campos `produto_dados`, `versao_dados` e `url_hdf5` ou `endpoint_api` registram os detalhes de cada extração.
+- `localidade` identifies the factory site. `site_id_nsrdb` identifies the
+  grid cell. `lat_grade_nsrdb` and `lon_grade_nsrdb` give the cell coordinates.
+  The daily series also records the factory coordinates in `lat` and `lon`.
+- The [daily manifest](brutos/localidades_ev/manifesto_nsrdb.csv) and
+  [hourly manifest](brutos/localidades_ev_horario/manifesto_horario.json)
+  record the source and file hashes. CSV files use commas as field separators
+  and periods as decimal points. In Python, `encoding="utf-8-sig"` accepts
+  files with or without a byte order mark.
+- GHI comes from [NSRDB GOES Aggregated PSM v4](https://developer.nlr.gov/docs/solar/nsrdb/nsrdb-GOES-aggregated-v4-0-0-download/).
+  The `produto_dados`, `versao_dados`, and `url_hdf5` or `endpoint_api` fields
+  identify the product, version, and source of each extraction.
 
-## Contexto das localidades
+## Site context
 
-| Arquivo | Uso |
+| File | Contents and use |
 |---|---|
-| [Geografia](contexto/contexto_geografico.csv) | Dez coordenadas, fontes das empresas e dos [colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright), classes e confiança de Köppen–Geiger. |
-| [Meteorologia](contexto/contexto_meteorologico_2024.csv) | 3.660 registros diários em hora solar local (LST). Precipitação, nebulosidade e irradiação ajudam a interpretar as diferenças entre localidades. As [respostas originais](externos/nasa_power/) vêm da [NASA POWER Daily API](https://power.larc.nasa.gov/docs/services/api/temporal/daily/). |
-| [Semana ilustrativa](contexto/contexto_temporal_baselines.csv) | 168 horas de 2 a 8 de agosto de 2024 na Hyundai Metaplant Georgia. Contém GHI, persistência e sazonal ingênuo anual antes e depois do pós-processamento. A Figura 7 usa esses dados no painel temporal. |
+| [Geography](contexto/contexto_geografico.csv) | Coordinates for all ten sites, references to company sources and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), and Köppen–Geiger climate classes with confidence scores. |
+| [Weather](contexto/contexto_meteorologico_2024.csv) | 3,660 daily records in local solar time (LST). Precipitation, cloud cover, and solar irradiation help explain differences across sites. The [original responses](externos/nasa_power/) come from the [NASA POWER Daily API](https://power.larc.nasa.gov/docs/services/api/temporal/daily/). |
+| [Example week](contexto/contexto_temporal_baselines.csv) | 168 hours at Hyundai Metaplant Georgia from August 2 through 8, 2024. The file contains GHI and forecasts from persistence and the annual seasonal naïve method before and after post-processing. It supplies the time series in Figure 7. |
 
-O mapa usa a [grade de 0,5° e a legenda](externos/koppen_geiger/Beck_KG_V1/) de [Beck et al. (2018)](https://doi.org/10.1038/sdata.2018.214). As classes de cada ponto foram extraídas das grades de 1 km. O CSV preserva valores, hashes e identificação dos pixels. Os dois rasters de 1 km ficaram fora do pacote. As classes e a meteorologia servem à interpretação posterior dos erros.
+The map uses the [0.5° grid and legend](externos/koppen_geiger/Beck_KG_V1/)
+from [Beck et al. (2018)](https://doi.org/10.1038/sdata.2018.214).
+The site classifications come from the 1 km grids. The geographic CSV
+preserves the values, hashes, and pixel identifiers. The two 1 km rasters
+remain outside this distribution. Climate classes and weather data support
+the interpretation of errors after forecasting.
 
-## Caminho das métricas até o artigo
+## From archived metrics to the paper
 
-1. [macro_atual.csv](evidencias/macro_atual.csv) mantém a auditoria mais ampla. Para reproduzir o artigo, selecione o regime `atual`, a partição `teste`, as quatro variantes comuns e os cinco modelos definidos em [auditoria.py](../analise/auditoria.py). Os modelos adicionais e a validação pertencem ao acervo histórico.
-2. [origens.csv](evidencias/origens.csv) indexa os [80 CSVs locais](evidencias/locais/). A coluna `arquivo` é relativa a `dados/evidencias/`. A coluna `fonte` mantém o identificador histórico usado na tabela final. O SHA-256 permite verificar cada cópia.
-3. [evidencias.py](../verificacao/evidencias.py) usa os horizontes cumulativos e seleciona a estimativa conjunta quando há linhas por semente. Somente nos arquivos mensais da TimesNet em que o MSE local foi omitido, calcula esse valor como RMSE² antes da agregação.
-4. [Métricas locais](../resultados/metricas_locais.csv) e [médias macro](../resultados/metricas_macro.csv) preservam a precisão original. Há 12 horizontes distribuídos pelas quatro tarefas, quatro condições de entrada e cinco modelos. São 240 combinações e dez registros locais por combinação.
-5. As auditorias [curta](evidencias/macro_curto.csv) e [longa](evidencias/macro_longo.csv) sustentam apenas a comparação retrospectiva da [Tabela 10](../artigos/pt/sections/07_historical_comparison.tex). O arquivo completo da NSRDB de 1998–2022 não integra este pacote.
+1. [macro_atual.csv](evidencias/macro_atual.csv) contains the broader audit.
+   To reproduce the paper, select `regime=atual`, `particao=teste`, the four
+   common input conditions, and the five models in
+   [auditoria.py](../analise/auditoria.py). The archive also contains
+   validation results and models from earlier studies.
+2. [origens.csv](evidencias/origens.csv) indexes the
+   [80 site-level CSV files](evidencias/locais/). Paths in `arquivo` are relative
+   to `dados/evidencias/`. The `fonte` field preserves the historical identifier
+   used in the final table. Check each copy against its SHA-256 hash.
+3. [evidencias.py](../verificacao/evidencias.py) selects cumulative horizons
+   and uses the ensemble estimate when the files also include individual seeds.
+   For the monthly TimesNet files that omit site-level MSE, it computes
+   MSE as RMSE² at each site before averaging across sites.
+4. The [site-level metrics](../resultados/metricas_locais.csv) and
+   [macro averages](../resultados/metricas_macro.csv) retain the original
+   precision. Twelve horizons across four tasks, four input conditions, and
+   five models yield 240 combinations, each with ten site-level records.
+5. The [short-history audit](evidencias/macro_curto.csv) and
+   [long-history audit](evidencias/macro_longo.csv) support only the
+   retrospective comparison in Table 10
+   ([English](../artigos/en/sections/07_historical_comparison.tex) ·
+   [Portuguese](../artigos/pt/sections/07_historical_comparison.tex)).
+   The full 1998–2022 NSRDB archive remains outside this distribution.
 
-### Campos das tabelas finais
+## Fields in the final tables
 
-| Campos | Interpretação |
+| Fields | Meaning |
 |---|---|
-| `variante`, `tarefa`, `horizonte`, `modelo` | Chave das médias. A tabela local acrescenta `localidade`. A unidade do horizonte depende da [tarefa](../protocolo/README.md). |
-| `N_localidades`, `N_origens`, `N_pontos` | Totais da tabela macro. Cada origem contribui com todos os passos até o horizonte. Um alvo pode entrar em mais de uma janela. |
-| `MAE_wm2`, `RMSE_wm2` | Erro absoluto médio e raiz do erro quadrático médio em W/m². |
-| `MSE_w2m4` | Erro quadrático médio em (W/m²)². |
-| `nRMSE`, `R2` | RMSE dividido pela média observada, em razão, e coeficiente de determinação. |
+| `variante`, `tarefa`, `horizonte`, `modelo` | Together these identify a row in the macro table. The site-level key also includes `localidade`. The [task](../protocolo/README.md) determines the unit of the horizon. |
+| `N_localidades`, `N_origens`, `N_pontos` | Number of sites, forecast origins, and forecast–target pairs in the macro table. Each origin contributes every step through the specified horizon. The same target time can appear in multiple windows. |
+| `MAE_wm2`, `RMSE_wm2` | Mean absolute error and root mean squared error in W/m². |
+| `MSE_w2m4` | Mean squared error in (W/m²)². |
+| `nRMSE`, `R2` | RMSE divided by the site's observed mean, expressed as a ratio, and the coefficient of determination. |
 
-Primeiro calcula-se cada métrica por localidade. A média macro é a média aritmética dos dez valores daquela métrica. Para obter o RMSE macro, faça a média dos dez RMSEs locais. Consulte as [equações do artigo](../artigos/pt/sections/06_metrics.tex) e as [referências bibliográficas](../artigos/pt/references.bib).
+Compute each metric separately for each site, then take the arithmetic mean
+of the ten values. For example, macro-RMSE is the mean of the ten site-level
+RMSEs. See the equations in [English](../artigos/en/sections/06_metrics.tex)
+or [Portuguese](../artigos/pt/sections/06_metrics.tex) and the corresponding
+bibliographies in [English](../artigos/en/references.bib) and
+[Portuguese](../artigos/pt/references.bib).

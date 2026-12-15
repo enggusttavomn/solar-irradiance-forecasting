@@ -1,7 +1,7 @@
 * text=auto eol=lf
 *.py diff=python
 index.html linguist-generated=true
-# Preservar os bytes e as terminações de linha dos arquivos auditados.
+# Preserve original bytes and line endings for audited files.
 dados/** -text
 resultados/*.csv -text
 protocolo/escalas/** -text
