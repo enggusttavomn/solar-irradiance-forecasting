@@ -1,0 +1,200 @@
+\documentclass[final,3p,times]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[brazil]{babel}
+\else
+  \makeatletter
+  \AtBeginDocument{\@ifundefined{l@portuguese}{}{\language=\l@portuguese}}
+  \makeatother
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\makeatletter
+\let\ps@pprintTitle\ps@plain
+\makeatother
+\graphicspath{{figures/}}
+\emergencystretch=2em
+\floatname{algorithm}{Algoritmo}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\refname}{Referências}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada}}
+\algrenewcommand\algorithmicensure{\textbf{Saída}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicend{\textbf{fim}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
+\hypersetup{pdflang={pt-BR},pdftitle={Material suplementar — Previsão da irradiância solar em localidades de fábricas de veículos elétricos: uma avaliação em múltiplas resoluções e horizontes}}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\begin{document}
+\raggedbottom
+\begin{frontmatter}
+\title{Material suplementar para\\
+Previsão da irradiância solar em localidades de fábricas de veículos elétricos:\\
+uma avaliação em múltiplas resoluções e horizontes}
+\author[unicamp]{Gustavo de Melo Nascimento}
+\author[unicamp]{Thales Wulfert Cabral}
+\author[unicamp]{Gustavo Fraidenraich}
+\address[unicamp]{Faculdade de Engenharia Elétrica e de Computação,
+Universidade Estadual de Campinas, Campinas, SP, Brasil}
+\end{frontmatter}
+
+\section{Escopo e delineamento experimental}
+
+Comparamos a TimesNet, o Transformer e a LSTM com duas referências
+determinísticas, a persistência e o método sazonal ingênuo anual. Usamos os
+resultados auditados do estudo de quantização das entradas com dados de
+2019--2024, validação em 2023 e teste em 2024. Para a TimesNet, consideramos
+as configurações ajustadas por tarefa em substituição às estimativas
+anteriores da versão compacta.
+
+O artigo principal também compara dois históricos de treinamento da TimesNet.
+Nesse experimento separado, os dois ajustes foram avaliados nos mesmos alvos
+de abril de 2019 a dezembro de 2022. Seus resultados se restringem à
+comparação da duração do histórico.
+
+Na comparação principal, os cinco modelos recebem entradas sem quantização. Na
+análise de sensibilidade, repetimos a comparação com 64, 128 e 256 níveis. Em
+cada comparação, usamos o mesmo número de níveis para todos os modelos. Os
+alvos e as previsões usados no cálculo das métricas são valores contínuos de
+irradiância global horizontal (GHI). Para cada rede, usamos a semente 42 na
+tarefa horária e a média das previsões de cinco sementes nas tarefas diária e
+mensais.
+
+A Tabela~\ref{tab:study_design} descreve as tarefas. A
+Tabela~\ref{tab:configuracao-treinamento} apresenta o número de épocas
+selecionado para cada rede sem quantização. Na validação, escolhemos a época
+de menor erro absoluto médio (MAE) para a TimesNet e de menor erro quadrático
+médio (MSE) normalizado para o Transformer e a LSTM. A capacidade das redes e
+o esforço de ajuste variaram entre os modelos.
+\input{tables/study_design}
+\input{tables/training_configuration}
+\FloatBarrier
+
+\section{Resultados cumulativos com entradas sem quantização}
+
+Para cada horizonte, calculamos MAE, MSE, raiz do erro quadrático médio
+(RMSE), RMSE normalizado (nRMSE) e $R^2$ por localidade. A média atribui pesos
+iguais às dez localidades. Em cada coluna, o negrito indica o melhor resultado
+e o sublinhado, o segundo melhor. Menores erros e maior $R^2$ são melhores. A classificação usa os valores antes do
+arredondamento.
+
+Em 72 horas, a TimesNet teve o menor MAE e o menor RMSE. Em 30 dias e seis
+meses, a TimesNet teve o menor MAE e o Transformer, o menor RMSE. Na previsão
+do mês seguinte, o Transformer obteve o menor valor de ambas as métricas.
+\input{tables/five_model_comparison}
+\FloatBarrier
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{five_model_ranking.pdf}
+\caption{Classificação dos cinco modelos pelo MAE cumulativo médio entre
+localidades no teste de 2024 sem quantização. Em cada tarefa e horizonte, a
+cor e o número de cada célula indicam a posição do modelo, de 1 (azul, menor
+MAE) a 5 (laranja, maior MAE). A classificação é descritiva e não estabelece
+significância estatística.}
+\label{fig:supp_ranking}
+\end{figure}
+\FloatBarrier
+
+\section{Sensibilidade à quantização das entradas}
+
+Para $N\in\{64,128,256\}$, aplicamos a transformação
+$\operatorname{rint}((N-1)\operatorname{clip}(x,0,1))/(N-1)$ à entrada $x$
+após a normalização pelo mínimo e pelo máximo de cada localidade. O controle
+preserva os valores contínuos, inclusive os que extrapolam a faixa ajustada.
+Cada comparação usa o mesmo $N$ para os cinco modelos. A quantização afeta
+apenas as entradas. Os pesos e as saídas permanecem em ponto flutuante e a
+inferência não usa aritmética inteira.
+
+A Tabela~\ref{tab:quantization_five} inclui todos os níveis predefinidos, sem
+seleção pelo erro de teste. Nas quatro condições de entrada, a TimesNet obteve
+o menor MAE cumulativo médio em 72 horas, 30 dias e seis meses. Em um mês,
+ficou em segundo lugar, atrás do Transformer. Em 72 horas, o segundo colocado
+foi o Transformer sem quantização e com 64 ou 128 níveis, e a LSTM com 256
+níveis.
+\input{tables/five_model_quantization}
+\FloatBarrier
+
+\section{Agregação dos erros e origem dos resultados}
+
+Em cada horizonte, as métricas cumulativas incluem todos os passos desde o
+primeiro, para todas as origens válidas. O erro de um passo isolado em outra
+execução responde a uma pergunta diferente. A tarefa de um mês e a de seis
+meses usam vetores de saída e conjuntos de origens distintos. A primeira tem
+12 origens de teste por localidade. Na segunda, há sete origens por
+localidade, com alvos sobrepostos. As sementes correspondem a repetições do
+treinamento no mesmo período e não permitem estimar um intervalo de confiança
+para o desempenho em anos futuros.
+
+Conferimos as médias das métricas das dez localidades com os valores macro
+registrados em
+\path{quantizacao_todos_modelos_20260929/auditoria_final_atual/metricas_auditadas.csv}.
+Os arquivos de resultados dos cinco modelos preservam as métricas locais, as
+comparações sob a mesma condição de entrada e os hashes SHA-256 das fontes.
+Cada linha local remete ao arquivo da respectiva tarefa, modelo e variante.
+
+Para comparar os históricos curto e longo da TimesNet, usamos os arquivos
+\path{metricas_auditadas.csv} dos diretórios
+\path{auditoria_historico_curto_pareado/} e
+\path{auditoria_historico_1998_2022/}, respectivamente. Em cada arquivo,
+selecionamos a partição de teste sem quantização e o horizonte cumulativo
+final. Os limites temporais constam em
+\path{historico/contrato_historico_pareado.json}. A verificação do alinhamento
+das datas de previsão e dos alvos está em
+\path{auditoria_pareamento_historico/pareamento.json}.
+
+As regras de cálculo e os hashes estão registrados em
+\path{resultados/revisao_reuniao_20261119/}. Esses registros permitem conferir
+as métricas apresentadas. A reprodução integral dos treinamentos e das
+previsões exige arquivos adicionais.
+
+\input{appendices/supplementary_algorithms}
+\FloatBarrier
+
+\section{Contexto da literatura}
+
+As Tabelas~\ref{tab:literature_review_short},
+\ref{tab:literature_review_multistep} e~\ref{tab:literature_review_long}
+agrupam os estudos por horizonte de previsão e distinguem irradiância solar de
+potência fotovoltaica. As diferenças entre alvos, entradas, pré-processamento
+e protocolos de teste impedem comparar diretamente os erros publicados com os
+dos cinco modelos deste estudo.
+\input{tables/literature_review}
+\FloatBarrier
+
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\input{appendices/appendix_a}
+
+\FloatBarrier
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+\end{document}

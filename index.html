@@ -17,8 +17,8 @@ a{color:#114ba4;text-underline-offset:3px}
 a:hover,summary:hover{color:#963601}
 .kicker{color:#114ba4;font-size:13px;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
 nav{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;font-weight:600;margin-top:20px}
-nav .artigo{display:inline-block;background:#114ba4;color:#fff;padding:9px 16px;border-radius:5px;text-decoration:none}
-nav .artigo:hover{background:#143766}
+nav .paper{display:inline-block;background:#114ba4;color:#fff;padding:9px 16px;border-radius:5px;text-decoration:none}
+nav .paper:hover{background:#143766}
 .nota,footer{color:#485b71;font-size:14px}
 .nota{max-width:none}
 form{margin:18px 0 0}
@@ -66,11 +66,11 @@ footer{margin-top:36px;border-top:1px solid #cfd8e3;padding-top:18px}
 at ten electric vehicle manufacturing sites in Brazil, Mexico and the United States.</p>
 <div class="nota">Gustavo de Melo Nascimento · Thales Wulfert Cabral · Gustavo Fraidenraich</div>
 <nav aria-label="Papers and supplements (PDF)">
-<a class="artigo" hreflang="en" href="artigos/pdf/artigo_en.pdf">English paper</a>
-<a class="artigo" hreflang="pt" href="artigos/pdf/artigo_pt.pdf">Portuguese paper</a>
-<a hreflang="en" href="artigos/pdf/suplemento_en.pdf">English supplement</a>
-<a hreflang="pt" href="artigos/pdf/suplemento_pt.pdf">Portuguese supplement</a>
-<a hreflang="en" href="artigos/pdf/artigo_ieee.pdf">IEEE format</a>
+<a class="paper" hreflang="en" href="papers/pdf/paper_en.pdf">English paper</a>
+<a class="paper" hreflang="pt" href="papers/pdf/paper_pt.pdf">Portuguese paper</a>
+<a hreflang="en" href="papers/pdf/supplement_en.pdf">English supplement</a>
+<a hreflang="pt" href="papers/pdf/supplement_pt.pdf">Portuguese supplement</a>
+<a hreflang="en" href="papers/pdf/paper_ieee.pdf">IEEE format</a>
 </nav>
 </header>
 <h2>2024 test results</h2>
@@ -327,8 +327,8 @@ informed further tuning of TimesNet.</p></aside>
 <p>Figure 4 shows the results for the unquantized control. We trained separate networks
 for the one-month and six-month tasks.</p>
 <figure>
-<a href="artigos/en/figures/horizontes_cinco_modelos.pdf">
-<img src="docs/horizontes.png" alt="With unquantized inputs, TimesNet had the lowest cumulative MAE at 72 hours, 30 days and six months. Transformer ranked first at one month."></a>
+<a href="papers/en/figures/five_model_horizons.pdf">
+<img src="docs/horizons.png" alt="With unquantized inputs, TimesNet had the lowest cumulative MAE at 72 hours, 30 days and six months. Transformer ranked first at one month."></a>
 <figcaption class="nota">Figure 4 · Cumulative MAE by forecast horizon. Select the figure to open the high-resolution PDF.</figcaption>
 </figure>
 <h2>Data and reproducibility</h2>
@@ -336,11 +336,11 @@ for the one-month and six-month tasks.</p>
 baselines from the NSRDB time series. Verification of the neural networks relies on archived
 metrics because the archive contains only some of the model weights and individual forecasts.</p>
 <nav aria-label="Analysis files">
-<a href="resultados/metricas_macro.csv">Site averages</a>
-<a href="resultados/metricas_locais.csv">Site-level metrics</a>
-<a href="protocolo/tarefas.json">Task settings</a>
+<a href="results/macro_metrics.csv">Site averages</a>
+<a href="results/site_metrics.csv">Site-level metrics</a>
+<a href="protocol/tasks.json">Task settings</a>
 <a href="README.md">Repository guide</a>
-<a href="docs/experimentos.md">Experiments</a>
+<a href="docs/experiments.md">Experiments</a>
 </nav>
 <footer>NSRDB GHI data · GOES Aggregated PSM v4 · Revised December 12, 2026</footer>
 </main>

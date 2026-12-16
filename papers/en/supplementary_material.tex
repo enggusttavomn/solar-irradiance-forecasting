@@ -1,0 +1,174 @@
+\documentclass[final,3p,times]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\makeatletter
+\let\ps@pprintTitle\ps@plain
+\makeatother
+\hypersetup{pdflang={en},pdftitle={Supplementary Material for Solar Irradiance Forecasting at Electric Vehicle Factory Locations: A Multi-Resolution and Multi-Horizon Evaluation}}
+\graphicspath{{figures/}}
+\emergencystretch=2em
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\begin{document}
+\raggedbottom
+\begin{frontmatter}
+\title{Supplementary Material for\\
+Solar Irradiance Forecasting at Electric Vehicle Factory Locations:\\
+A Multi-Resolution and Multi-Horizon Evaluation}
+\author[unicamp]{Gustavo de Melo Nascimento}
+\author[unicamp]{Thales Wulfert Cabral}
+\author[unicamp]{Gustavo Fraidenraich}
+\address[unicamp]{School of Electrical and Computer Engineering,
+University of Campinas, Campinas, SP, Brazil}
+\end{frontmatter}
+
+\section{Scope and Experimental Design}
+
+We compared TimesNet, Transformer and LSTM with two deterministic baselines,
+persistence and the annual seasonal na\"ive method. We used the audited
+results of the input quantization study with 2019--2024 data, validation in
+2023 and testing in 2024. For TimesNet, we used the configurations tuned for
+each task in place of the earlier estimates for the compact model.
+
+The main article also compares two lengths of training history for TimesNet.
+In that separate experiment, both fits were evaluated on the same targets from
+April 2019 through December 2022. Those results apply only to the comparison
+of training histories.
+
+All five models use unquantized inputs in the main comparison. We repeated the
+comparison at 64, 128 and 256 levels to assess sensitivity to input
+quantization, using the same number of levels for all five models in each
+comparison. Targets and forecasts used to compute the metrics are continuous
+values of global horizontal irradiance (GHI). For each network, we used seed
+42 for the hourly task and averaged forecasts from five seeds for the daily
+and monthly tasks.
+
+Table~\ref{tab:study_design} describes the tasks.
+Table~\ref{tab:configuracao-treinamento} reports the epoch counts selected for
+each network with unquantized inputs. We selected the epoch that minimized
+validation mean absolute error (MAE) for TimesNet and normalized validation
+mean squared error (MSE) for Transformer and LSTM. Model capacity and tuning
+effort differed across networks.
+\input{tables/study_design}
+\input{tables/training_configuration}
+\FloatBarrier
+
+\section{Cumulative results with unquantized inputs}
+
+For each horizon, we computed MAE, MSE, root mean squared error (RMSE),
+normalized RMSE (nRMSE) and $R^2$ at each site. We averaged each metric across
+the ten sites with equal weights. Bold and underlining indicate the best and
+second-best values in each column, respectively. Lower errors and higher $R^2$ are better. We ranked models before
+rounding the scores.
+
+TimesNet had the lowest MAE and RMSE over 72 hours. Over 30 days and six
+months, TimesNet had the lowest MAE and Transformer the lowest RMSE.
+Transformer had the lowest values of both metrics for the next month's mean.
+\input{tables/five_model_comparison}
+\FloatBarrier
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{five_model_ranking.pdf}
+\caption{Ranks of the five models by site-averaged cumulative MAE in the 2024
+test with unquantized inputs. For each task and horizon, the color and number
+in each cell indicate the model's rank, from 1 (blue, lowest MAE) to 5
+(orange, highest MAE). The ranks are descriptive and do not establish
+statistical significance.}
+\label{fig:supp_ranking}
+\end{figure}
+\FloatBarrier
+
+\section{Sensitivity to input quantization}
+
+For $N\in\{64,128,256\}$, we applied
+$\operatorname{rint}((N-1)\operatorname{clip}(x,0,1))/(N-1)$ to input $x$
+after site-specific min--max scaling. The control retains continuous values,
+including those outside the fitted range. Each comparison uses the same $N$
+for all five models. Only the inputs are quantized. Weights and outputs remain
+in floating point, and inference does not use integer arithmetic.
+
+Table~\ref{tab:quantization_five} reports all predefined levels without
+selecting among them on the basis of test errors. Across all four input
+conditions, TimesNet had the lowest site-averaged cumulative MAE over 72
+hours, 30 days and six months. For one month, TimesNet ranked second behind
+Transformer. Over 72 hours, Transformer ranked second with unquantized inputs
+and at 64 and 128 levels. LSTM ranked second at 256 levels.
+\input{tables/five_model_quantization}
+\FloatBarrier
+
+\section{Error aggregation and data sources}
+
+Cumulative metrics include every step from the first through the stated
+horizon for all eligible forecast origins. An error for a single lead from a
+separate run answers a different question. The one-month and six-month tasks
+have different output vectors and sets of origins. The former has 12 test
+origins per site. The latter has seven, with overlapping targets. Seeds
+represent repeated fits over the same period and cannot provide a confidence
+interval for performance in future years.
+
+We checked the means of the ten site-level metrics against the macro values in
+\path{quantizacao_todos_modelos_20260929/auditoria_final_atual/metricas_auditadas.csv}.
+The five-model results files retain site-level metrics, comparisons under
+matched input conditions and SHA-256 hashes of the sources. Each site-level
+row can be traced to its task, model and input variant.
+
+For the short and long TimesNet training histories, we used the files named
+\path{metricas_auditadas.csv} in \path{auditoria_historico_curto_pareado/} and
+\path{auditoria_historico_1998_2022/}, respectively. From each file, we
+selected the test partition with unquantized inputs and the full cumulative
+horizon. The time limits appear in
+\path{historico/contrato_historico_pareado.json}. The check for matching
+forecast dates and targets appears in
+\path{auditoria_pareamento_historico/pareamento.json}.
+
+The calculation rules and hashes are recorded in
+\path{resultados/revisao_reuniao_20261119/}. These records support checks of
+the reported metrics. Reproducing all training runs and individual forecasts
+requires additional files.
+
+\input{appendices/supplementary_algorithms}
+\FloatBarrier
+
+\section{Literature Context}
+
+Tables~\ref{tab:literature_review_short},
+\ref{tab:literature_review_multistep} and~\ref{tab:literature_review_long}
+group studies by forecast horizon and distinguish solar irradiance from
+photovoltaic power. Differences in targets, inputs, preprocessing and test
+protocols preclude pooling published errors or ranking them directly against
+the five models in this study.
+\input{tables/literature_review}
+\FloatBarrier
+
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\input{appendices/appendix_a}
+
+\FloatBarrier
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+\end{document}

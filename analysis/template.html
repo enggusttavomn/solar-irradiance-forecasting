@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar irradiance forecasting · 2024 test results</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#152538;background:white;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1140px;margin:auto;padding:0 clamp(16px,4vw,44px) 40px}
+header{border-top:5px solid #114ba4;padding:30px 0 26px;border-bottom:1px solid #cfd8e3}
+h1,h2{font-family:Georgia,serif;font-weight:normal;letter-spacing:-.025em;line-height:1.15}
+h1{font-size:clamp(32px,5vw,53px);margin:.28em 0 .36em}
+h2{font-size:30px;margin:30px 0 8px}
+p{max-width:82ch;margin:8px 0 16px}
+a{color:#114ba4;text-underline-offset:3px}
+a:hover,summary:hover{color:#963601}
+.kicker{color:#114ba4;font-size:13px;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
+nav{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;font-weight:600;margin-top:20px}
+nav .paper{display:inline-block;background:#114ba4;color:#fff;padding:9px 16px;border-radius:5px;text-decoration:none}
+nav .paper:hover{background:#143766}
+.nota,footer{color:#485b71;font-size:14px}
+.nota{max-width:none}
+form{margin:18px 0 0}
+input,caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+label{display:inline-block;font-size:15px;font-weight:600;border:1px solid #c9d3e0;border-radius:5px;padding:7px 14px;margin:2px 3px 3px 0;cursor:pointer}
+label:hover{border-color:#114ba4}
+input:checked + label{background:#eaf2ff;color:#114ba4;box-shadow:inset 0 0 0 1px #114ba4;border-color:#114ba4}
+input:focus-visible + label{outline:3px solid #b74406;outline-offset:2px}
+.painel{display:none;margin-top:14px}
+$regras
+.rolagem{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:12px 10px;border-bottom:1px solid #dde4ec}
+th:first-child{text-align:left}
+thead{background:#f1f5fa;color:#344b65;font-size:14px}
+th{font-weight:600}
+tbody tr:hover,tfoot{background:#f7f9fc}
+.TimesNet,strong{color:#114ba4;font-weight:700}
+.Transformer{color:#a33c07;font-weight:700}
+details{border-top:1px solid #d4dde7}
+details:last-child{border-bottom:1px solid #d4dde7}
+summary{cursor:pointer;color:#114ba4;font-size:15px;font-weight:600;padding:11px 4px}
+details table{margin-bottom:16px;font-size:14px}
+details th,details td{padding:7px 10px}
+aside{margin:26px 0;padding:1px 18px 1px;background:#fff7f1;border-left:3px solid #b74406}
+aside p{margin:12px 0;max-width:95ch}
+figure{margin:26px auto 20px;max-width:950px}
+img{width:100%;height:auto}
+footer{margin-top:36px;border-top:1px solid #cfd8e3;padding-top:18px}
+.dica{display:none}
+@media(max-width:960px){.dica{display:block;font-size:14px;color:#485b71;margin:6px 0}.rolagem{scrollbar-width:thin}.painel>.rolagem th:first-child{position:sticky;left:0;background:#f1f5fa}.painel>.rolagem tbody th:first-child{background:white;border-right:1px solid #dde4ec}}
+@media(max-width:640px){nav{gap:10px}label{font-size:14px;padding:6px 10px}th,td{padding:10px 8px}details th:first-child{white-space:normal;min-width:136px}}
+@media print{nav,label,footer{display:none}main{padding:0}table,thead{font-size:10px}th,td{padding:5px}.rolagem{overflow:visible}figure,details{break-inside:avoid}caption{position:static;width:auto;height:auto;clip-path:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">Unicamp · Global horizontal irradiance (GHI) · 2019–2024</div>
+<h1>Solar irradiance forecasting</h1>
+<p>For which tasks did TimesNet achieve the lowest forecast error? We compared five models
+at ten electric vehicle manufacturing sites in Brazil, Mexico and the United States.</p>
+<div class="nota">Gustavo de Melo Nascimento · Thales Wulfert Cabral · Gustavo Fraidenraich</div>
+<nav aria-label="Papers and supplements (PDF)">
+<a class="paper" hreflang="en" href="papers/pdf/paper_en.pdf">English paper</a>
+<a class="paper" hreflang="pt" href="papers/pdf/paper_pt.pdf">Portuguese paper</a>
+<a hreflang="en" href="papers/pdf/supplement_en.pdf">English supplement</a>
+<a hreflang="pt" href="papers/pdf/supplement_pt.pdf">Portuguese supplement</a>
+<a hreflang="en" href="papers/pdf/paper_ieee.pdf">IEEE format</a>
+</nav>
+</header>
+<h2>2024 test results</h2>
+<p>Choose an input precision for all five models. Mean absolute error (MAE) and root mean
+squared error (RMSE) include all forecast steps through the stated horizon. Each site has
+equal weight. Lower errors in W/m² indicate better performance within a task.</p>
+<form aria-label="Input precision" autocomplete="off">
+$opcoes
+<p class="dica">Scroll horizontally to see all columns.</p>
+$blocos
+</form>
+<aside><p><b>Study limitations.</b> The six-month task is exploratory because it has only seven
+forecast origins per site. The comparison is retrospective because preliminary 2024 results
+informed further tuning of TimesNet.</p></aside>
+<h2>How error varies with the forecast horizon</h2>
+<p>Figure 4 shows the results for the unquantized control. We trained separate networks
+for the one-month and six-month tasks.</p>
+<figure>
+<a href="papers/en/figures/five_model_horizons.pdf">
+<img src="docs/horizons.png" alt="With unquantized inputs, TimesNet had the lowest cumulative MAE at 72 hours, 30 days and six months. Transformer ranked first at one month."></a>
+<figcaption class="nota">Figure 4 · Cumulative MAE by forecast horizon. Select the figure to open the high-resolution PDF.</figcaption>
+</figure>
+<h2>Data and reproducibility</h2>
+<p>The CSV files contain metrics for all five models. You can recompute both deterministic
+baselines from the NSRDB time series. Verification of the neural networks relies on archived
+metrics because the archive contains only some of the model weights and individual forecasts.</p>
+<nav aria-label="Analysis files">
+<a href="results/macro_metrics.csv">Site averages</a>
+<a href="results/site_metrics.csv">Site-level metrics</a>
+<a href="protocol/tasks.json">Task settings</a>
+<a href="README.md">Repository guide</a>
+<a href="docs/experiments.md">Experiments</a>
+</nav>
+<footer>NSRDB GHI data · GOES Aggregated PSM v4 · Revised December 12, 2026</footer>
+</main>
+</body>
+</html>

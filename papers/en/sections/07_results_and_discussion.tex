@@ -1,0 +1,225 @@
+\section{Results and Discussion}
+\label{sec:results}
+
+\subsection{TimesNet had the lowest MAE in three of four tasks}
+
+With unquantized inputs, TimesNet had the lowest cumulative MAE in the
+72-hour, 30-day and six-month tasks in 2024. Transformer had the lowest
+MAE for the next month's mean GHI. Table~\ref{tab:ranking_mae} identifies
+the two models with the lowest MAE in each task. The calculation includes
+every step through the stated horizon and gives each of the ten sites
+equal weight.
+
+% Derived from auditoria_final_atual/metricas_auditadas.csv (atual, teste, sem_quantizacao).
+\begin{table}[!htbp]
+\centering
+\caption{Two lowest site-averaged cumulative MAEs (W/m$^2$) per task in
+the 2024 test with unquantized inputs. Gain is the percentage reduction
+relative to the second-ranked model. Differences and gains were calculated
+before rounding.}
+\label{tab:ranking_mae}
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrlrr@{}}
+\toprule
+& \multicolumn{2}{c}{First} & \multicolumn{2}{c}{Second} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Horizon & Model & MAE & Model & MAE & Gain \\
+\midrule
+72 h & \textbf{TimesNet} & 47.91 & Transformer & 53.21 & 9.95\% \\
+30 d & \textbf{TimesNet} & 42.17 & Transformer & 43.88 & 3.90\% \\
+1 mo & \textbf{Transformer} & 13.12 & TimesNet & 13.86 & 5.32\% \\
+6 mo & \textbf{TimesNet} & 14.20 & Transformer & 14.43 & 1.61\% \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Transformer ranked second in the three tasks that TimesNet led. TimesNet's
+MAE was lower by 5.29~W/m$^2$ over 72 hours, 1.71~W/m$^2$ over 30 days and
+0.23~W/m$^2$ over six months. The exploratory six-month estimate is based
+on seven test origins per site. To forecast only the next month's mean, we
+fitted each network separately and evaluated it at 12 origins per site. In
+this task, TimesNet ranked second, with an MAE 0.74~W/m$^2$ higher than
+Transformer's.
+
+Table~\ref{tab:terminal_five} compares all five models. In the 72-hour
+task, TimesNet's MAE was 17.54\% lower than that of daily-profile
+persistence, the stronger deterministic baseline for this task. The annual
+seasonal na\"ive forecast was the stronger deterministic baseline in the
+other tasks. Relative to that baseline, TimesNet reduced MAE by 28.25\%
+over 30 days, 18.22\% over one month and 21.13\% over six months.
+
+\input{tables/five_model_full_horizon}
+
+RMSE gives more weight to large errors. TimesNet had the lowest RMSE over
+72 hours (102.98~W/m$^2$), and Transformer had the lowest RMSE in the
+other three tasks. At 30 days, RMSE was 55.12~W/m$^2$ for Transformer and
+56.02~W/m$^2$ for TimesNet. At six months, the corresponding values were
+17.69 and 18.11~W/m$^2$. LSTM also had a lower RMSE than TimesNet in the
+30-day, one-month and six-month tasks. At six months, the difference was
+only 0.0028~W/m$^2$.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.969\textwidth]{five_model_horizons.pdf}
+\caption{Cumulative MAE (W/m$^2$) in the 2024 test with unquantized
+inputs, averaged equally across ten sites. Each point includes all steps
+from the first through the indicated horizon. Labels show MAE over the
+full forecast horizon, with the lowest value in bold. Panel (c) shows the
+separate one-month task. The break in the vertical axis in (d) makes it
+easier to compare the four models with the lowest errors. Neural forecasts
+use seed 42 for the hourly task and an ensemble of five seeds for the
+daily and monthly tasks.}
+\label{fig:horizons_five}
+\end{figure*}
+
+\subsection{At which forecast horizons does TimesNet have the lowest MAE?}
+
+TimesNet had the lowest cumulative MAE from the first evaluated horizon
+onward in three tasks (Figure~\ref{fig:horizons_five}). This held at all
+three hourly horizons (24, 48 and 72 hours), all five daily horizons (1,
+3, 7, 14 and 30 days) and all three horizons of the exploratory task (1, 3
+and 6 months). The first month of the six-month forecast and the separate
+one-month forecast come from different model fits and sets of test
+origins.
+
+Hourly MAE includes the hours when the solar elevation mask sets forecasts
+to zero. In the 2024 test for the six-month task, the first step covers
+January through July and the sixth covers June through December. The curve
+therefore reflects both lead time and seasonal variation.
+
+\subsection{The 72-hour advantage extended to all ten sites}
+
+With unquantized inputs, TimesNet had the lowest MAE among the five models
+at all ten sites over 72 hours and at nine sites over 30 days. LSTM led at
+BMW San Luis Potosí over 30 days. TimesNet ranked first at two sites in
+the one-month task and at three in the six-month task. In the latter, its
+local gains were large enough to give TimesNet the lowest site-averaged
+MAE.
+
+For each task in Figure~\ref{fig:local_heterogeneity}, we selected the
+deterministic baseline with the lowest site-averaged MAE and used it at
+all ten sites. TimesNet outperformed this baseline at every site in the
+hourly and daily tasks. Over 72 hours, the reduction in MAE relative to
+daily-profile persistence ranged from 5.51 to 14.85~W/m$^2$. Over 30 days,
+the reduction relative to the annual seasonal na\"ive forecast ranged from
+7.75 to 20.44~W/m$^2$.
+
+TimesNet outperformed the annual seasonal na\"ive baseline at seven sites
+in the one-month task and nine in the six-month task. At one month, its
+MAE was 7.29~W/m$^2$ lower at BYD Camaçari and 2.32~W/m$^2$ higher at
+Lucid AMP~1 Casa Grande. At six months, its MAE was 8.50~W/m$^2$ lower at
+BMW San Luis Potosí and 6.28~W/m$^2$ higher at Lucid.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{five_model_site_variation.pdf}
+\caption{Site-level MAE difference (W/m$^2$) in the 2024 test with
+unquantized inputs, calculated as baseline MAE minus TimesNet MAE.
+Daily-profile persistence had the lowest mean MAE among the baselines at
+72~h, and the annual seasonal na\"ive method did so in the other tasks.
+Positive values favor TimesNet and negative values favor the baseline. The
+central band covers the interval $[-1,+1)$ W/m$^2$. The signs show the
+direction of each difference even within this band.}
+\label{fig:local_heterogeneity}
+\end{figure*}
+
+Figure~\ref{fig:geographic_context} shows the factory coordinates that
+identify the NSRDB grid cells for the ten sites. The climate classes
+provide context for the differences across sites.
+
+\subsection{Sensitivity to input quantization}
+
+When inputs to all five models were quantized to 64, 128 or 256 levels,
+TimesNet retained the lowest site-averaged cumulative MAE in the 72-hour,
+30-day and six-month tasks (Figure~\ref{fig:quantization_five}).
+Transformer ranked first and TimesNet second in the one-month task under
+all three conditions. Across the four input conditions, TimesNet's MAE
+varied most in the one-month task. It ranged from 13.79 to 13.94~W/m$^2$,
+a spread of 0.15~W/m$^2$.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{five_model_quantization.pdf}
+\caption{Difference in cumulative MAE (W/m$^2$) in the 2024 test. For each
+task, we subtract TimesNet's site-averaged MAE from the lowest
+site-averaged MAE among the other four models. Each panel uses one input
+condition for all five models. Positive values to the right of zero favor
+TimesNet. Negative values to the left favor the named model. At 72~h,
+Transformer was closest with unquantized inputs and at 64 and 128 levels.
+LSTM was closest at 256 levels.}
+\label{fig:quantization_five}
+\end{figure*}
+
+The quantized variants clip normalized inputs to $[0,1]$ before rounding.
+The comparison with the unquantized control therefore reflects both
+clipping and rounding. Targets, outputs and weights remain continuous
+under all conditions.
+
+Table~\ref{tab:terminal_five} reports the unquantized results.
+Tables~\ref{tab:precision_q64}, \ref{tab:precision_q128}
+and~\ref{tab:precision_q256} report MAE, RMSE and $R^2$ at 64, 128 and 256
+levels, respectively. At all three levels, Transformer had the lowest MAE
+and RMSE and the highest $R^2$ for one month. At six months, TimesNet had
+the lowest MAE and Transformer the lowest RMSE.
+
+\input{tables/metrics_by_precision}
+
+\input{sections/07_historical_comparison}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{hyundai_weekly_case.pdf}
+\caption{Irradiance at the Hyundai Metaplant Georgia site. (a) Hourly
+NSRDB GHI and reconstructed persistence and annual seasonal na\"ive
+forecasts for 2--8 August 2024. Each day shows the first 24 hours of the
+forecast issued at midnight using a fixed UTC$-5$ offset. Shading marks 5
+August. (b) Site-level cumulative MAE through 72 hours for all five models
+with unquantized inputs across the 363 test origins from 1 January to 28
+December 2024.}
+\label{fig:hyundai_week}
+\end{figure*}
+
+\subsection{How does the MAE advantage vary by task?}
+
+With unquantized inputs, TimesNet's MAE was 9.95\% lower than
+Transformer's over 72 hours and 3.90\% lower over 30 days.
+
+The daily solar cycle may help explain the larger advantage over 72 hours.
+If the TimesBlock selects a 24-hour period (Eq.~\ref{eq:timesnet_periods}),
+each column of the matrix contains GHI values for the same hour on 14
+consecutive days. The convolutions can then capture changes between
+adjacent hours and across successive days.
+
+Daily means obscure the shape of each day's profile. TimesNet may still
+capture recurring patterns spanning several days in the 365-day input
+window. Differences in tuning and validation criteria across networks
+prevent us from isolating the effect of period selection.
+
+The two monthly tasks used different model fits and test origins.
+TimesNet had the lowest MAE when forecasting six monthly means jointly,
+whereas Transformer led when forecasting only the next month's mean.
+
+Differences in inputs also limit comparisons with other studies. GHI was our
+only time-varying input. Zhu et al.\ \cite{zhu2024} evaluated several
+input combinations, and Zhao et al.\ \cite{zhao2024timesnet} combined
+TimesNet with signal decomposition and weather data.
+
+\subsection{One week at Hyundai Metaplant Georgia}
+
+The week was selected on the basis of NASA POWER's estimated precipitation
+for 5 August 2024 (82.66~mm in the grid cell containing the plant),
+independently of forecast errors. Peak hourly reference GHI fell from
+441~W/m$^2$ on 4 August to 125~W/m$^2$ the next day
+(Figure~\ref{fig:hyundai_week}a). For 5 August, persistence repeated the
+previous day's profile, with a peak of 441~W/m$^2$. The annual seasonal
+na\"ive forecast repeated the profile of 5 August 2023, with a peak of
+770.5~W/m$^2$.
+
+For the selected week, the available time series cover only reference GHI
+and the two deterministic forecasts. Figure~\ref{fig:hyundai_week}b
+compares all five models at this site over the full 2024 test. TimesNet's
+cumulative MAE over 72 hours was 56.00~W/m$^2$, 10.2\% lower than that of
+LSTM, which ranked second at 62.38~W/m$^2$.
+
+\FloatBarrier

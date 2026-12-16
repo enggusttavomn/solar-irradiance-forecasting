@@ -10,18 +10,18 @@ Run these commands from the repository root with Python 3.12.
 
 ```sh
 python -m unittest discover -s tests -v
-python -m verificacao
-python -m analise
+python -m verification
+python -m analysis
 git status --short
 ```
 
-The [continuous integration workflow](.github/workflows/verificar.yml) repeats the tests and audit, compares the generated summaries with the committed copies and regenerates the figures. It does not publish the manuscripts.
+The [continuous integration workflow](.github/workflows/verify.yml) repeats the tests and audit, compares the generated summaries with the committed copies and regenerates the figures. It does not publish the manuscripts.
 
 ## Review the affected outputs
 
-- **Manuscripts and figures.** Review both languages, the supplements and the IEEE version. Follow the [build instructions](artigos/README.md) and [figure guide](figuras/README.md) to generate copies under `build/`. Compare them with the existing PDFs before replacing the reading copies.
-- **Analysis.** Add a regression test in [tests/](tests/). Compare `build/analise/` with [resultados/](resultados/). To update the offline report from verified metrics, run `python -m analise.pagina`. Edit the [HTML template](analise/modelo.html) to change its layout.
-- **New experiments.** Give each run a unique identifier. Record the data sources, protocol, time cutoffs, dependencies, hardware, seeds and site-level metrics. Use a separate working copy because the original experiment programs can write to `resultados/`.
+- **Manuscripts and figures.** Review both languages, the supplements and the IEEE version. Follow the [build instructions](papers/README.md) and [figure guide](figures/README.md) to generate copies under `build/`. Compare them with the existing PDFs before replacing the reading copies.
+- **Analysis.** Add a regression test in [tests/](tests/). Compare `build/analysis/` with [results/](results/). To update the offline report from verified metrics, run `python -m analysis.page`. Edit the [HTML template](analysis/template.html) to change its layout.
+- **New experiments.** Give each run a unique identifier. Record the data sources, protocol, time cutoffs, dependencies, hardware, seeds and site-level metrics. Use a separate working copy because the original experiment programs can write to `results/`.
 - **Reference files.** Investigate any mismatch with the [SHA-256 manifest](SHA256SUMS). When replacing a reference, document its provenance and the reason for the change. Verify the replacement and update only its entry. If the scope changes, update the file count in the integrity test and the README.
 
 ## Before sharing

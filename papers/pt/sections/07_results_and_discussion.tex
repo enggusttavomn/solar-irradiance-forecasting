@@ -1,0 +1,224 @@
+\section{Resultados e discussão}
+\label{sec:results}
+
+\subsection{A TimesNet obteve o menor MAE em três das quatro tarefas}
+
+No teste de 2024, com entradas sem quantização, a TimesNet obteve o menor
+MAE cumulativo nas tarefas de 72 horas, 30 dias e seis meses. O
+Transformer obteve o menor MAE na previsão da média do mês seguinte. A
+Tabela~\ref{tab:ranking_mae} identifica os dois modelos de menor MAE em
+cada tarefa. O cálculo inclui todos os passos até o horizonte indicado e
+atribui o mesmo peso a cada uma das dez localidades.
+
+% Derived from auditoria_final_atual/metricas_auditadas.csv (atual, teste, sem_quantizacao).
+\begin{table}[!htbp]
+\centering
+\caption{Dois menores MAEs cumulativos médios por tarefa (W/m$^2$) no
+teste de 2024 sem quantização. O ganho é a redução percentual em relação
+ao segundo colocado. As diferenças e os ganhos foram calculados antes do
+arredondamento.}
+\label{tab:ranking_mae}
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrlrr@{}}
+\toprule
+& \multicolumn{2}{c}{Primeiro} & \multicolumn{2}{c}{Segundo} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Horizonte & Modelo & MAE & Modelo & MAE & Ganho \\
+\midrule
+72 h & \textbf{TimesNet} & 47,91 & Transformer & 53,21 & 9,95\% \\
+30 dias & \textbf{TimesNet} & 42,17 & Transformer & 43,88 & 3,90\% \\
+1 mês & \textbf{Transformer} & 13,12 & TimesNet & 13,86 & 5,32\% \\
+6 meses & \textbf{TimesNet} & 14,20 & Transformer & 14,43 & 1,61\% \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+O Transformer ficou em segundo lugar nas três tarefas em que a TimesNet
+liderou. A vantagem da TimesNet em MAE foi de 5,29~W/m$^2$ em 72 horas,
+1,71~W/m$^2$ em 30 dias e 0,23~W/m$^2$ em seis meses. Na tarefa
+exploratória de seis meses, a estimativa se baseia em sete origens de
+teste por localidade. Para prever apenas a média do mês seguinte,
+ajustamos cada rede separadamente e a avaliamos em 12 origens por
+localidade. Nessa tarefa, a TimesNet ficou em segundo lugar, com MAE
+0,74~W/m$^2$ maior que o do Transformer.
+
+A Tabela~\ref{tab:terminal_five} compara os cinco modelos. Na tarefa de 72
+horas, o MAE da TimesNet foi 17,54\% menor que o da persistência do perfil
+diário, a melhor referência determinística nessa tarefa. Nas demais
+tarefas, a melhor referência determinística foi o método sazonal ingênuo
+anual. Em relação a esse método, a TimesNet reduziu o MAE em 28,25\% na
+tarefa de 30 dias, 18,22\% na de um mês e 21,13\% na de seis meses.
+
+\input{tables/five_model_full_horizon}
+
+O RMSE dá mais peso aos erros grandes. A TimesNet obteve o menor RMSE em
+72 horas (102,98~W/m$^2$), e o Transformer, nas outras três tarefas. Em 30
+dias, o RMSE foi de 55,12~W/m$^2$ para o Transformer e de 56,02~W/m$^2$
+para a TimesNet. Em seis meses, os valores foram 17,69 e 18,11~W/m$^2$,
+respectivamente. A LSTM também teve RMSE menor que a TimesNet nas tarefas
+de 30 dias, um mês e seis meses. Em seis meses, a diferença foi de apenas
+0,0028~W/m$^2$.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.969\textwidth]{five_model_horizons.pdf}
+\caption{MAE cumulativo (W/m$^2$) no teste de 2024 sem quantização, com
+peso igual para as dez localidades. Cada ponto inclui todos os passos, do
+primeiro até o horizonte indicado. Os rótulos mostram o MAE ao fim de cada
+tarefa, com o menor valor em negrito. O painel (c) mostra a tarefa
+independente de um mês. Em (d), a quebra no eixo vertical facilita a
+comparação entre os quatro modelos de menor erro. Na tarefa horária,
+usamos a semente 42 para cada rede. Nas tarefas diárias e mensais,
+calculamos a média das previsões de cinco execuções de cada rede com
+sementes distintas.}
+\label{fig:horizons_five}
+\end{figure*}
+
+\subsection{Em quais horizontes avaliados a TimesNet lidera em MAE?}
+
+A TimesNet obteve o menor MAE cumulativo desde o primeiro horizonte
+avaliado em três tarefas (Figura~\ref{fig:horizons_five}). Esse resultado
+se manteve nos três horizontes horários (24, 48 e 72 horas), nos cinco
+diários (1, 3, 7, 14 e 30 dias) e nos três da tarefa exploratória (1, 3 e
+6 meses). O primeiro mês dessa última tarefa e a previsão independente do
+mês seguinte correspondem a ajustes e conjuntos de origens de teste
+distintos.
+
+Na tarefa horária, o MAE inclui as horas em que a máscara de elevação
+solar fixa as previsões em zero. No teste de 2024 da tarefa de seis meses,
+o primeiro passo cobre janeiro a julho e o sexto, junho a dezembro. A
+curva combina, portanto, variações de antecedência e de estação do ano.
+
+\subsection{A liderança em 72 horas se estendeu às dez localidades}
+
+Sem quantização, a TimesNet obteve o menor MAE entre os cinco modelos nas
+dez localidades em 72 horas e em nove delas em 30 dias. A LSTM liderou em
+30 dias na BMW San Luis Potosí. A TimesNet liderou em duas localidades na
+tarefa de um mês e em três na de seis meses. Nesta última, os ganhos
+locais foram grandes o suficiente para que a TimesNet obtivesse o menor
+MAE médio.
+
+Para cada tarefa da Figura~\ref{fig:local_heterogeneity}, selecionamos a
+referência determinística com o menor MAE médio e a usamos nas dez
+localidades. A TimesNet superou essa referência em todas elas nas tarefas
+horária e diária. Em 72 horas, a redução do MAE em relação à persistência
+do perfil diário variou de 5,51 a 14,85~W/m$^2$. Em 30 dias, a redução em
+relação ao método sazonal ingênuo anual variou de 7,75 a 20,44~W/m$^2$.
+
+A TimesNet superou o método sazonal ingênuo anual em sete localidades na
+tarefa de um mês e em nove na de seis meses. Em um mês, seu MAE foi
+7,29~W/m$^2$ menor na BYD Camaçari e 2,32~W/m$^2$ maior na Lucid AMP~1
+Casa Grande. Em seis meses, foi 8,50~W/m$^2$ menor na BMW San Luis Potosí
+e 6,28~W/m$^2$ maior na Lucid.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{five_model_site_variation.pdf}
+\caption{Diferença local de MAE (W/m$^2$) no teste de 2024 sem
+quantização, calculada como MAE da referência menos MAE da TimesNet. A
+referência de menor MAE médio foi a persistência do perfil diário em 72~h
+e o método sazonal ingênuo anual nas demais tarefas. Valores positivos
+favorecem a TimesNet e negativos favorecem a referência. A faixa central
+reúne diferenças no intervalo $[-1,+1)$ W/m$^2$. Os sinais indicam a
+direção da diferença mesmo nessa faixa.}
+\label{fig:local_heterogeneity}
+\end{figure*}
+
+A Figura~\ref{fig:geographic_context} situa as dez localidades pelas
+coordenadas das fábricas usadas para selecionar as células da NSRDB. As
+classes climáticas ajudam a contextualizar as diferenças locais.
+
+\subsection{Sensibilidade à quantização da entrada}
+
+Com as entradas dos cinco modelos quantizadas em 64, 128 ou 256 níveis, a
+TimesNet manteve o menor MAE cumulativo médio nas tarefas de 72 horas, 30
+dias e seis meses (Figura~\ref{fig:quantization_five}). Na tarefa de um
+mês, o Transformer ficou em primeiro e a TimesNet em segundo nas três
+condições. Entre as quatro condições de entrada, a maior variação do MAE
+da TimesNet em uma mesma tarefa ocorreu na previsão de um mês. O MAE
+variou de 13,79 a 13,94~W/m$^2$, uma amplitude de 0,15~W/m$^2$.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{five_model_quantization.pdf}
+\caption{Diferença de MAE cumulativo no teste de 2024 (W/m$^2$). Em cada
+tarefa, subtraímos o MAE médio da TimesNet do menor MAE médio entre os
+outros quatro modelos. Cada painel usa a mesma condição de entrada para os
+cinco modelos. Valores positivos, à direita de zero, favorecem a TimesNet.
+Valores negativos, à esquerda, favorecem o modelo indicado. Em 72~h, o
+concorrente mais próximo foi o Transformer sem quantização e com 64 ou 128
+níveis, e a LSTM com 256 níveis.}
+\label{fig:quantization_five}
+\end{figure*}
+
+Nas variantes quantizadas, os valores normalizados são limitados ao
+intervalo $[0,1]$ antes do arredondamento. A comparação com o controle sem
+quantização inclui, portanto, os efeitos da saturação e do arredondamento.
+Alvos, saídas e pesos permanecem contínuos em todas as condições.
+
+A Tabela~\ref{tab:terminal_five} apresenta o controle sem quantização. As
+Tabelas~\ref{tab:precision_q64}, \ref{tab:precision_q128}
+e~\ref{tab:precision_q256} mostram MAE, RMSE e $R^2$ com 64, 128 e 256
+níveis, respectivamente. Nos três níveis, o Transformer obteve o menor
+MAE, o menor RMSE e o maior $R^2$ em um mês. Em seis meses, o menor MAE
+foi da TimesNet e o menor RMSE, do Transformer.
+
+\input{tables/metrics_by_precision}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{hyundai_weekly_case.pdf}
+\caption{Irradiância na localidade da Hyundai Metaplant Georgia. (a) GHI
+horária da NSRDB e previsões reconstruídas por persistência e pelo método
+sazonal ingênuo anual, de 2 a 8 de agosto de 2024. Cada dia mostra as
+primeiras 24 horas da previsão emitida à meia-noite no horário fixo
+UTC$-5$. A faixa sombreada destaca 5 de agosto. (b) MAE cumulativo local
+dos cinco modelos até 72 horas, sem quantização, nas 363 origens de teste
+de 1 de janeiro a 28 de dezembro de 2024.}
+\label{fig:hyundai_week}
+\end{figure*}
+
+\input{sections/07_historical_comparison}
+
+\subsection{Como a vantagem em MAE varia entre tarefas?}
+
+Sem quantização, o MAE da TimesNet foi 9,95\% menor que o do Transformer
+em 72 horas e 3,90\% menor em 30 dias.
+
+O ciclo solar diário pode explicar parte da vantagem em 72 horas. Se o
+TimesBlock seleciona um período de 24 horas (Eq.~\ref{eq:timesnet_periods}),
+cada coluna reúne a GHI da mesma hora em 14 dias. As convoluções podem
+assim captar variações entre horas vizinhas e entre dias sucessivos.
+
+As médias diárias ocultam o perfil intradiário, mas a rede pode reconhecer
+padrões de vários dias que se repetem na janela de 365 dias. Diferenças
+de ajuste e validação impedem isolar o efeito da seleção de períodos.
+
+A TimesNet liderou em MAE ao prever seis médias mensais e o Transformer,
+ao prever a média do mês seguinte. Os ajustes e as origens de teste
+diferiram entre as duas tarefas.
+
+As entradas limitam a comparação com outros estudos. A GHI foi nossa
+única variável dinâmica. Zhu et al.\ \cite{zhu2024} testaram várias
+combinações de entradas e Zhao et al.\ \cite{zhao2024timesnet}
+combinaram a TimesNet com decomposição de sinais e dados meteorológicos.
+
+\subsection{Uma semana na Hyundai Metaplant Georgia}
+
+A semana foi escolhida pela precipitação estimada pelo NASA POWER para 5
+de agosto de 2024 (82,66~mm na célula que contém a fábrica), sem
+considerar os erros de previsão. O pico horário da GHI de referência
+passou de 441~W/m$^2$ em 4 de agosto para 125~W/m$^2$ no dia seguinte
+(Figura~\ref{fig:hyundai_week}a). Para 5 de agosto, a persistência repetiu
+o perfil da véspera, com pico de 441~W/m$^2$. O método sazonal ingênuo
+anual repetiu o perfil de 5 de agosto de 2023, com pico de 770,5~W/m$^2$.
+
+Para a semana selecionada, as séries disponíveis cobrem apenas a GHI de
+referência e as duas previsões determinísticas. A
+Figura~\ref{fig:hyundai_week}b compara os cinco modelos nessa localidade
+ao longo de todo o teste de 2024. O MAE cumulativo de 72 horas da TimesNet
+foi de 56,00~W/m$^2$, 10,2\% menor que o da LSTM, segunda colocada com
+62,38~W/m$^2$.
+
+\FloatBarrier

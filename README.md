@@ -7,14 +7,14 @@ School of Electrical and Computer Engineering, University of Campinas (Unicamp),
 
 **`ic` is the active research branch.** Its [commit history](https://github.com/enggusttavomn/solar-irradiance-forecasting/commits/ic/) is independent of [`main`](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/main), which preserves the earlier undergraduate thesis (TCC). Use `ic` for the five-model study and its supporting data.
 
-[Download the complete study (ZIP)](https://github.com/enggusttavomn/solar-irradiance-forecasting/archive/refs/heads/ic.zip) · [View all 16 comparisons](resultados/resumo.md) · [Verify the results](#how-to-verify-the-paper)
+[Project map](docs/project_map.md) · [Download the complete study (ZIP)](https://github.com/enggusttavomn/solar-irradiance-forecasting/archive/refs/heads/ic.zip) · [View all 16 comparisons](results/summary.md) · [Verify the results](#how-to-verify-the-paper)
 
 ## Paper and supplementary material
 
 | Language | Paper | Supplement | LaTeX sources |
 |---|---|---|---|
-| English | [Full paper](artigos/pdf/artigo_en.pdf) · [IEEE format](artigos/pdf/artigo_ieee.pdf) | [Supplement](artigos/pdf/suplemento_en.pdf) | [English sources](artigos/en/) |
-| Portuguese | [Full paper](artigos/pdf/artigo_pt.pdf) | [Supplement](artigos/pdf/suplemento_pt.pdf) | [Portuguese sources](artigos/pt/) |
+| English | [Full paper](papers/pdf/paper_en.pdf) · [IEEE format](papers/pdf/paper_ieee.pdf) | [Supplement](papers/pdf/supplement_en.pdf) | [English sources](papers/en/) |
+| Portuguese | [Full paper](papers/pdf/paper_pt.pdf) | [Supplement](papers/pdf/supplement_pt.pdf) | [Portuguese sources](papers/pt/) |
 
 To explore the results offline, extract the entire ZIP and open [index.html](index.html) in a browser. Choose an input precision and expand any task to compare the five models at all ten sites. No installation is required.
 
@@ -31,7 +31,7 @@ With unquantized inputs, TimesNet achieved the lowest mean absolute error (MAE) 
 
 The six-month task illustrates why site-level results matter. TimesNet had the lowest average MAE but ranked first at only three sites. With seven forecast origins per site, this result is exploratory. The comparison is retrospective because preliminary 2024 results informed further tuning of TimesNet.
 
-[![Cumulative MAE for the five models across forecast horizons with unquantized inputs](docs/horizontes.png)](artigos/en/figures/horizontes_cinco_modelos.pdf)
+[![Cumulative MAE for the five models across forecast horizons with unquantized inputs](docs/horizons.png)](papers/en/figures/five_model_horizons.pdf)
 
 *Figure 4. Each point includes all forecast steps through the indicated horizon. The one-month task uses separately trained models. Compare models within each panel.*
 
@@ -40,22 +40,22 @@ The six-month task illustrates why site-level results matter. TimesNet had the l
 To work with Git, clone the active branch.
 
 ```sh
-git clone --single-branch --branch ic https://github.com/enggusttavomn/solar-irradiance-forecasting.git irradiancia-ic
-cd irradiancia-ic
+git clone --single-branch --branch ic https://github.com/enggusttavomn/solar-irradiance-forecasting.git solar-research
+cd solar-research
 ```
 
 From the root of the clone or extracted ZIP, run the following commands with **Python 3.12**. All three run offline with the standard library and require no GPU.
 
 ```sh
-python -m verificacao
-python -m analise
+python -m verification
+python -m analysis
 python -m unittest discover -s tests -v
 ```
 
 | Command | What it checks |
 |---|---|
-| `python -m verificacao` | Checks [190 reference files](SHA256SUMS), 21,920 daily records and 526,080 hourly records. Verifies temporal cutoffs and scaling, reconstructs both CSVs in `build/recorte/` and checks 512 values across Tables 6–10 of the English and Portuguese LaTeX manuscripts. |
-| `python -m analise` | Recomputes site averages from 2,400 site-level rows, checks 240 aggregate rows and writes 16 comparisons to `build/analise/`. The repository includes the summaries in [Markdown](resultados/resumo.md) and [CSV](resultados/resumo.csv). |
+| `python -m verification` | Checks [192 reference files](SHA256SUMS), 21,920 daily records and 526,080 hourly records. Verifies temporal cutoffs and scaling, reconstructs both CSVs in `build/subset/` and checks 512 values across Tables 6–10 of the English and Portuguese LaTeX manuscripts. |
+| `python -m analysis` | Recomputes site averages from 2,400 site-level rows, checks 240 aggregate rows and writes 16 comparisons to `build/analysis/`. The repository includes the summaries in [Markdown](results/summary.md) and [CSV](results/summary.csv). |
 | `python -m unittest discover -s tests -v` | Runs the [test suite](tests/), including cases with missing observations, aggregation errors and discrepancies between languages. |
 
 ### Optional reproduction steps
@@ -64,22 +64,24 @@ To recalculate the two deterministic baselines from GHI or regenerate the figure
 
 | Goal | Install | Run |
 |---|---|---|
-| [Verify 5,280 values for persistence and the annual seasonal naïve method](docs/experimentos.md) | `python -m pip install -r requirements/experimentos.txt` | `python -m codigo_fonte.verificar_referencias` |
-| [Generate 12 figure PDFs across both languages](figuras/README.md) | `python -m pip install -r requirements/figuras.txt` | `python -m figuras` |
-| [Recompile all five documents and their TikZ diagrams](artigos/README.md) | Tectonic 0.17.0 | [Build commands](artigos/README.md#build-the-documents) |
+| [Verify 5,280 values for persistence and the annual seasonal naïve method](docs/experiments.md) | `python -m pip install -r requirements/experiments.txt` | `python -m solar_forecasting.verify_baselines` |
+| [Generate 12 figure PDFs across both languages](figures/README.md) | `python -m pip install -r requirements/figures.txt` | `python -m figures` |
+| [Recompile all five documents and their TikZ diagrams](papers/README.md) | Tectonic 0.17.0 | [Build commands](papers/README.md#build-the-documents) |
 
-**Neural network reproducibility.** This branch includes the implementations, configurations and metrics for TimesNet, Transformer and LSTM. The archived metrics support reconstruction of the tables. The archive contains only a subset of the model weights, individual predictions and training records. Reproducing the full training runs would require recovering the [missing artifacts](docs/experimentos.md#reproducibility-limits).
+**Neural network reproducibility.** This branch includes the implementations, configurations and metrics for TimesNet, Transformer and LSTM. The archived metrics support reconstruction of the tables. The archive contains only a subset of the model weights, individual predictions and training records. Reproducing the full training runs would require recovering the [missing artifacts](docs/experiments.md#reproducibility-limits).
 
 ## Repository guide
 
+[Start here for a file-by-file guide](docs/project_map.md) to the inputs, experiments, outputs and editable paper sources.
+
 | Directory | Contents |
 |---|---|
-| [dados/](dados/README.md) | NSRDB series, external sources, data dictionary and evidence for the tables |
-| [protocolo/](protocolo/README.md) | Dates, forecast windows, seeds, hyperparameters, scaling and provenance |
-| [codigo_fonte/](codigo_fonte/) | Original research code and the baseline verification program |
-| [verificacao/](verificacao/) | File integrity, time series coverage, CSV reconstruction and LaTeX table checks |
-| [analise/](analise/) | Model comparisons and offline report generation |
-| [resultados/](resultados/) | [Site-level metrics](resultados/metricas_locais.csv), [site averages](resultados/metricas_macro.csv) and summaries |
-| [figuras/](figuras/README.md) and [artigos/](artigos/README.md) | Plots, maps, manuscript sources and PDFs |
+| [data/](data/README.md) | NSRDB series, external sources, data dictionary and evidence for the tables |
+| [protocol/](protocol/README.md) | Dates, forecast windows, seeds, hyperparameters, scaling and provenance |
+| [solar_forecasting/](solar_forecasting/) | Original research code and the baseline verification program |
+| [verification/](verification/) | File integrity, time series coverage, CSV reconstruction and LaTeX table checks |
+| [analysis/](analysis/) | Model comparisons and offline report generation |
+| [results/](results/) | [Site-level metrics](results/site_metrics.csv), [site averages](results/macro_metrics.csv) and summaries |
+| [figures/](figures/README.md) and [papers/](papers/README.md) | Plots, maps, manuscript sources and PDFs |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the review process and [CITATION.cff](CITATION.cff) for citation metadata. Credit the [original data providers](dados/README.md) when sharing the results.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the review process and [CITATION.cff](CITATION.cff) for citation metadata. Credit the [original data providers](data/README.md) when sharing the results.

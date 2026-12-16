@@ -1,0 +1,153 @@
+\subsection{Data and Input Preparation}
+\label{sec:data}
+
+\subsubsection{GHI source and site selection}
+
+We forecast mean global horizontal irradiance (GHI) in W/m$^2$ at each
+temporal resolution. The National Solar Radiation Database (NSRDB) provides
+gridded GHI estimates from the GOES Aggregated Physical Solar Model v4,
+which uses satellite data~\cite{sengupta2018,nlr2026}. Each site
+corresponds to the grid point nearest a factory. The study uses no on-site
+sensor measurements.
+
+We obtained two separate NSRDB extracts for the ten sites in Brazil,
+Mexico, and the United States. We averaged 30-minute HDF5 records from the
+first extract to obtain hourly means. For the second, we requested
+60-minute records and exported them as daily means by calendar day. We
+calculated monthly GHI as the arithmetic mean of the daily values in each
+calendar month.
+
+Both extracts cover the same ten sites from 2019 to 2024. Differences in
+sampling interval and possible product revisions may affect the series. We
+therefore compare errors within each task. For the daily and both monthly
+tasks, the 2019 data provide the history for the first forecasts in 2020.
+
+Table~\ref{tab:variables} distinguishes model inputs from indexing and
+contextual fields. TimesNet, Transformer, and LSTM receive the same window
+of historical GHI and the site identifier. Their inputs exclude calendar
+variables, coordinates, climate classes, and weather data. Persistence
+repeats the last 24-hour profile or the most recent observed mean,
+depending on the task. For each target, the annual seasonal naïve method
+retrieves the corresponding period of the previous year, which may fall
+outside the neural models' input window. All five methods share forecast
+origins and targets. Section~\ref{sec:additional_baselines} details both
+rules.
+
+\begin{table}[!t]
+\centering
+\caption{Model inputs, indexing fields, and data used for processing and
+interpretation.}
+\label{tab:variables}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{0.20\linewidth}
+  >{\raggedright\arraybackslash}p{0.25\linewidth}
+  >{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
+\toprule
+\textbf{Role} & \textbf{Field} & \textbf{Use} \\
+\midrule
+Target and lagged input & GHI & Forecast target and observed history at the task resolution. \\
+Static neural input & Site identifier & Site embedding learned by TimesNet, Transformer, and LSTM. The deterministic baselines do not require it. \\
+Time index & Timestamp & Ordering, partition boundaries, and alignment of origins and targets. \\
+Spatial index & Factory latitude and longitude & NSRDB cell selection and map sampling. \\
+Scaling & Site minimum and maximum & Estimated before the validation or test cutoff. The control retains out-of-range values. \\
+Physical rule & Solar elevation & Sets nighttime hourly forecasts to zero after fitting. \\
+Context & Köppen--Geiger class and NASA POWER data & Geographic and weather interpretation after evaluation. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Data quality and leakage prevention}
+
+Before modeling, we parsed timestamps and GHI values for each source and
+sorted the records. We required a unique, increasing, regularly spaced time
+index shared by all sites. We rejected invalid timestamps, nonnumeric,
+nonfinite or negative GHI values, duplicate records, gaps, and inconsistent
+site identifiers. We retained product and retrieval metadata to document
+data provenance and excluded them from model inputs. We calculated monthly
+means after checking the daily series.
+
+At site $\ell$ and origin $t$, the three neural models receive the
+preceding $C$ GHI observations and the site identifier as
+\begin{equation}
+ \mathbf{x}_{\ell,t}
+ =
+ \left(y_{\ell,t-C},\ldots,y_{\ell,t-1};\,\ell\right),
+ \label{eq:matched_input}
+\end{equation}
+where the window length $C$ depends on the task, as in
+Eq.~\eqref{eq:forecast_map}.
+Every target vector starts at $t$ and must remain within its assigned
+partition. Each input window contains only observations preceding its
+forecast origin, while normalization parameters use only observations
+before the corresponding fitting cutoff.
+
+Hourly and daily timestamps mark the start of the target interval. Monthly
+timestamps identify the target month by its last day, regardless of when
+the forecast was issued. For example, 31 January labels the January mean.
+The forecast for that month uses only completed months through the previous
+December.
+
+At each site, we estimated minimum and maximum GHI using data through
+December 2022 for model selection and through December 2023 for refitting.
+At each stage, we used the same parameters to scale inputs and targets and
+to convert forecasts back to W/m$^2$. The unquantized control retains
+inputs outside the training range, so extrapolation remains visible. For
+sensitivity analysis, we apply the input transformation described in
+Section~\ref{sec:methodology}. GHI targets remain continuous in all
+variants.
+
+\subsubsection{Geographic and climatic context}
+
+Table~\ref{tab:locations} lists factory coordinates, IDs in
+Figure~\ref{fig:geographic_context}, and Köppen--Geiger classes for
+1980--2016. At each WGS84 point, we retrieved the class and confidence from
+the corresponding cell in the aligned 0.008333$^\circ$ grids of Beck et
+al.~\cite{beck2018} (approximately 1~km), without interpolation. The
+0.5$^\circ$ grid serves only as the background for the map of the Americas.
+
+\input{tables/locations}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{climate_map.pdf}
+\caption{Study sites and Köppen--Geiger classes for 1980--2016 from Beck et
+al.~\cite{beck2018}. Panels (a) and (b) use the 0.5$^\circ$ grid as a
+background. Colors highlight the seven classes represented at the study
+sites, with other classes in gray. Site classifications and confidence
+values come from the 1-km grid. Numbers correspond to
+Table~\ref{tab:locations}. Panel (c) separates the two Detroit sites.}
+\label{fig:geographic_context}
+\end{figure*}
+
+Confidence is the fraction of the 12 maps of Beck et al.~\cite{beck2018}
+that assign the most frequent class to a cell. All 12 agreed at nine sites
+(100\%). At BMW San Luis Potosí, only six assigned BSh (50\%), so we
+treated that classification as uncertain. The Supplementary Material
+describes the geographic sampling file, which records classes, confidence
+values, cell indices, and metadata, and reports file checksums.
+
+\subsubsection{Post-hoc meteorological context}
+
+To interpret errors, we used daily gridded NASA POWER
+data~\cite{nasapowerdaily} for all 366 days of 2024 at each site. The
+variables, reported in local solar time, include corrected precipitation,
+cloud cover, and both all-sky and clear-sky surface shortwave irradiation.
+
+After computing forecast errors, we assigned two weather flags
+independently of those errors. We flagged days with at least 1~mm of
+corrected precipitation and, separately, days with at least 80\% cloud
+cover. We classified a day as adverse if either flag was present.
+
+We excluded NASA POWER data from model inputs, training, validation,
+refitting, and model or metric selection. We matched local solar dates to
+the NSRDB calendar using fixed offsets based on factory coordinates.
+Because these coordinates differ from the grid cell centers and the match
+is at daily resolution, the alignment is approximate. It cannot establish
+hourly weather conditions or the causes of forecast errors.
+
+The available weather records lack matching neural forecast series from the
+quantization experiment. Selected events provide weather context only and
+cannot establish which model performed best.
