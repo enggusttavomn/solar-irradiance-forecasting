@@ -94,25 +94,101 @@ def tabela_sementes(macro):
     return "\n".join(linhas + [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
 
 
+MARCADOR_REUNIAO = "<!-- RESULTADOS_ADICIONAIS_INICIO -->"
+TITULO_REUNIAO = "## 9. Results of the experimental extension"
+NOMES_MARKDOWN = {**NOMES, "Sazonal ingenuo": "Seasonal naïve"}
+
+
 def nota_reuniao(base, macro):
-    linhas = ["## 9. Resultados da extensão experimental", "", "Execuções completas e consolidação verificadas. A tentativa ARIMA inicial que falhou foi preservada; a versão final aplica L-BFGS e, somente em caso de não convergência, Powell, sem escolher otimizador por erro de validação ou teste.", "",
-        "Macro-MAE cumulativo terminal (W/m²):", "", "| Modelo | 72 h | 30 d | 1 mês | 6 meses |", "|---|---:|---:|---:|---:|"]
-    grupos = {s: base.loc[(base.tarefa == s) & (base.horizonte == TAREFAS[s].pred_len)].set_index("modelo") for s in SLUGS}
+    """Render the meeting note from the same full-horizon estimates as the LaTeX tables."""
+    grupos = {
+        slug: base.loc[
+            (base.tarefa == slug) & (base.horizonte == TAREFAS[slug].pred_len)
+        ].set_index("modelo")["MAE_wm2"]
+        for slug in SLUGS
+    }
+    linhas = [
+        TITULO_REUNIAO,
+        "",
+        "The full runs and consolidation were verified. The initial failed ARIMA",
+        "attempt was preserved. The final version used L-BFGS and switched to Powell",
+        "only if L-BFGS failed to converge. Validation and test errors played no role",
+        "in optimizer selection.",
+        "",
+        "### Cumulative macro-MAE at the full horizon (W/m²)",
+        "",
+        "| Model | 72 h | 30 d | 1 month | 6 months |",
+        "|---|---:|---:|---:|---:|",
+    ]
     for modelo in ORDEM:
-        valores = [f"{grupos[s].loc[modelo, 'MAE_wm2']:.2f}".replace(".", ",") if modelo in grupos[s].index else "Não avaliada" for s in SLUGS]
-        linhas.append("| " + modelo + " | " + " | ".join(valores) + " |")
-    linhas += ["", "Menor macro-MAE terminal por tarefa:", ""]
-    for s in SLUGS:
-        g = grupos[s]
-        vencedor = g.MAE_wm2.idxmin()
-        linhas.append(f"- {s}: {vencedor}, {g.loc[vencedor, 'MAE_wm2']:.4f} W/m².")
-    linhas += ["", "Os valores são do protocolo local, não uma comparação de números publicados em datasets diferentes. A interpretação deve considerar também RMSE, MSE, nRMSE, R², sementes e diferenças por localidade.", "",
-        "Rastreabilidade da extensão:", "", "- `resultados/avaliacao_baselines_revisao_20260912/consolidado/metricas_macro.csv`: todas as métricas e checkpoints, cumulativos e leads exatos.",
-        "- `consolidado/metricas_por_localidade.csv`: dez localidades, modelos, checkpoints e estimativas individuais/ensemble.",
-        "- `consolidado/variabilidade_sementes.csv`: média e desvio padrão amostral por métrica e checkpoint; uma semente não recebe desvio padrão zero artificial.",
-        "- Pastas por tarefa/modelo: contratos, hashes, modelos reajustados, históricos, previsões brutas/pós-processadas e status.",
-        "- `consolidado/auditoria_consolidacao.json`: preservação dos resultados anteriores e definição da nova coluna MSE.", ""]
+        valores = [
+            f"{serie.loc[modelo]:.2f}" if modelo in serie.index else "Not evaluated"
+            for serie in grupos.values()
+        ]
+        nome = NOMES_MARKDOWN.get(modelo, modelo)
+        linhas.append(f"| {nome} | " + " | ".join(valores) + " |")
+
+    linhas.extend([
+        "",
+        "### Lowest full-horizon macro-MAE by task",
+        "",
+        "| Task | Leading method | Macro-MAE (W/m²) |",
+        "| --- | --- | ---: |",
+    ])
+    for slug, serie in grupos.items():
+        vencedor = serie.idxmin()
+        nome = NOMES_MARKDOWN.get(vencedor, vencedor)
+        linhas.append(f"| `{slug}` | {nome} | {serie.loc[vencedor]:.4f} |")
+
+    linhas.extend([
+        "",
+        "All values come from the local protocol. Numbers published for other",
+        "datasets are outside this comparison. Interpretation should also consider",
+        "RMSE, MSE, nRMSE, R², variation across seeds, and site-level differences.",
+        "",
+        "### Extension records",
+        "",
+        "The full path to the macro-level metrics was",
+        "`resultados/avaliacao_baselines_revisao_20260912/consolidado/metricas_macro.csv`.",
+        "The table lists paths relative to the extension directory.",
+        "",
+        "| Path within the extension | Contents |",
+        "| --- | --- |",
+        "| `consolidado/metricas_macro.csv` | All metrics and evaluation horizons, "
+        "both cumulative and at exact leads |",
+        "| `consolidado/metricas_por_localidade.csv` | Ten sites, models, evaluation horizons, "
+        "and individual and ensemble estimates |",
+        "| `consolidado/variabilidade_sementes.csv` | Mean and sample standard deviation by "
+        "metric and horizon. A single seed has no artificial zero standard deviation. |",
+        "| Task and model directories | Run specifications, hashes, refitted models, "
+        "training histories, raw and postprocessed forecasts, and run status |",
+        "| `consolidado/auditoria_consolidacao.json` | Checks on the preservation of "
+        "earlier results and the definition of the new MSE column |",
+        "",
+    ])
     return "\n".join(linhas)
+
+
+def substituir_secao_reuniao(texto: str, nota: str) -> str:
+    """Replace only the marked section, preserving the rest of the document verbatim."""
+    linhas = texto.splitlines(keepends=True)
+    marcadores = [i for i, linha in enumerate(linhas) if linha.strip() == MARCADOR_REUNIAO]
+    if len(marcadores) != 1:
+        raise ValueError("Expected exactly one results marker in the meeting notes.")
+    inicio = marcadores[0] + 1
+    while inicio < len(linhas) and not linhas[inicio].strip():
+        inicio += 1
+    titulos = {TITULO_REUNIAO, "## 9. Resultados da extensão experimental"}
+    if inicio == len(linhas) or linhas[inicio].strip() not in titulos:
+        raise ValueError("Expected the section 9 results heading after the marker.")
+
+    fim = inicio + 1
+    while fim < len(linhas) and not linhas[fim].startswith(("# ", "## ")):
+        fim += 1
+    while fim > inicio and not linhas[fim - 1].strip():
+        fim -= 1
+    quebra = "\r\n" if linhas[inicio].endswith("\r\n") else "\n"
+    return "".join(linhas[:inicio]) + nota.replace("\n", quebra) + "".join(linhas[fim:])
 
 
 def main():
@@ -125,13 +201,13 @@ def main():
     pasta = RAIZ / "artigos/revista_unificado/tables"
     produtos = {"benchmark_adicional_mae.tex": tabela_mae(base),
         "benchmark_adicional_completo.tex": tabelas_completas(base), "benchmark_adicional_sementes.tex": tabela_sementes(macro)}
+    reuniao = RAIZ / "documentacao/REVISAO_BIBLIOGRAFICA_REUNIAO_ORIENTADOR.md"
+    original = reuniao.read_bytes().decode("utf-8")
+    atualizado = substituir_secao_reuniao(original, nota_reuniao(base, macro))
     for nome, texto in produtos.items():
         (pasta / nome).write_text(texto, encoding="utf-8")
-    reuniao = RAIZ / "documentacao/REVISAO_BIBLIOGRAFICA_REUNIAO_ORIENTADOR.md"
-    texto = reuniao.read_text(encoding="utf-8")
-    marcador = "<!-- RESULTADOS_ADICIONAIS_INICIO -->"
-    prefixo = texto.split(marcador)[0].rstrip()
-    reuniao.write_text(prefixo + "\n\n" + marcador + "\n\n" + nota_reuniao(base, macro), encoding="utf-8")
+    if atualizado != original:
+        reuniao.write_bytes(atualizado.encode("utf-8"))
     m.salvar_json_atomico({"gerador": str(Path(__file__).resolve()), "sha256_gerador": m.sha256_arquivo(__file__),
         "fonte_metricas": str(fonte / "metricas_macro.csv"), "sha256_metricas": m.sha256_arquivo(fonte / "metricas_macro.csv"),
         "tabelas": [{"arquivo": str(pasta / n), "sha256": m.sha256_arquivo(pasta / n)} for n in produtos]},

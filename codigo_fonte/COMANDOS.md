@@ -1,79 +1,82 @@
-# Comandos do projeto
+# Command reference
 
-Execute os módulos a partir da raiz com o Python do ambiente virtual.
-A forma geral é `python -m codigo_fonte.<area>.<modulo>`.
-No PowerShell, use `.\.venv\Scripts\python.exe` no lugar de `python`.
+Run modules from the repository root using the virtual environment's
+Python interpreter. The general syntax is `python -m codigo_fonte.<area>.<module>`.
+In PowerShell, replace `python` with `.\.venv\Scripts\python.exe`.
 
-## Consultar a ajuda
+## Command-line help
 
-Acrescente `--help` para consultar argumentos antes de iniciar uma execução.
+Append `--help` to any module in this table to review its options before
+you run it.
 
-| Tarefa | Módulo depois de `python -m` |
-|---|---|
-| Coletar dados horários NSRDB | `codigo_fonte.coleta_e_preparacao.coletar_dados_horarios_nsrdb` |
-| Coletar contexto meteorológico | `codigo_fonte.coleta_e_preparacao.coletar_contexto_meteorologico` |
-| Avaliar as quatro tarefas | `codigo_fonte.experimentos.experimento_multirresolucao` |
-| Avaliar o protocolo mensal | `codigo_fonte.experimentos.experimento_mensal_canonico` |
-| Avaliar a TimesNet horária | `codigo_fonte.experimentos.experimento_horario_timesnet` |
-| Buscar hiperparâmetros mensais | `codigo_fonte.experimentos.otimizacao_timesnet_mensal` |
-| Quantizar tarefas horária e diária | `codigo_fonte.experimentos.rodar_quantizacao_resolucoes` |
-| Quantizar os modelos concorrentes | `codigo_fonte.experimentos.rodar_quantizacao_todos_modelos` |
-| Auditar a quantização mensal | `codigo_fonte.analises_e_relatorios.auditar_quantizacao_timesnet` |
-| Auditar a quantização horária e diária | `codigo_fonte.analises_e_relatorios.auditar_quantizacao_resolucoes` |
-| Auditar os modelos concorrentes | `codigo_fonte.analises_e_relatorios.auditar_quantizacao_todos_modelos` |
-| Auditar o pareamento dos históricos | `codigo_fonte.analises_e_relatorios.auditar_pareamento_historicos` |
-| Gerar figuras da avaliação mensal | `codigo_fonte.analises_e_relatorios.gerar_figuras_avaliacao_canonica` |
-| Gerar PDF das quatro tarefas | `codigo_fonte.analises_e_relatorios.gerar_pdf_quantizacao_quatro_casos` |
-| Gerar PDF dos modelos concorrentes | `codigo_fonte.analises_e_relatorios.gerar_pdf_quantizacao_todos_modelos` |
-| Gerar artefatos do artigo principal | `codigo_fonte.publicacoes.gerar_artefatos_artigo_unificado` |
-| Consultar o painel de progresso | `codigo_fonte.acompanhamento.painel_progresso_quantizacao` |
-| Corrigir imagens de uma apresentação | `codigo_fonte.publicacoes.corrigir_apresentacao_imagens` |
+| Task | Module after `python -m` |
+| --- | --- |
+| Collect hourly NSRDB data | `codigo_fonte.coleta_e_preparacao.coletar_dados_horarios_nsrdb` |
+| Collect meteorological context data | `codigo_fonte.coleta_e_preparacao.coletar_contexto_meteorologico` |
+| Evaluate all four forecasting tasks | `codigo_fonte.experimentos.experimento_multirresolucao` |
+| Evaluate the monthly protocol | `codigo_fonte.experimentos.experimento_mensal_canonico` |
+| Evaluate hourly TimesNet forecasts | `codigo_fonte.experimentos.experimento_horario_timesnet` |
+| Tune monthly hyperparameters | `codigo_fonte.experimentos.otimizacao_timesnet_mensal` |
+| Quantize hourly and daily inputs | `codigo_fonte.experimentos.rodar_quantizacao_resolucoes` |
+| Run quantization experiments for the comparison models | `codigo_fonte.experimentos.rodar_quantizacao_todos_modelos` |
+| Audit monthly quantization | `codigo_fonte.analises_e_relatorios.auditar_quantizacao_timesnet` |
+| Audit hourly and daily quantization | `codigo_fonte.analises_e_relatorios.auditar_quantizacao_resolucoes` |
+| Audit the comparison models | `codigo_fonte.analises_e_relatorios.auditar_quantizacao_todos_modelos` |
+| Check whether input histories match across runs | `codigo_fonte.analises_e_relatorios.auditar_pareamento_historicos` |
+| Generate figures for the monthly evaluation | `codigo_fonte.analises_e_relatorios.gerar_figuras_avaliacao_canonica` |
+| Build the PDF for all four tasks | `codigo_fonte.analises_e_relatorios.gerar_pdf_quantizacao_quatro_casos` |
+| Build the PDF for the comparison models | `codigo_fonte.analises_e_relatorios.gerar_pdf_quantizacao_todos_modelos` |
+| Generate manuscript files | `codigo_fonte.publicacoes.gerar_artefatos_artigo_unificado` |
+| Open the progress dashboard | `codigo_fonte.acompanhamento.painel_progresso_quantizacao` |
+| Fix images in a presentation | `codigo_fonte.publicacoes.corrigir_apresentacao_imagens` |
 
-Exemplo:
+For example, inspect the options for the model comparison.
 
 ```powershell
 .\.venv\Scripts\python.exe -m codigo_fonte.experimentos.rodar_quantizacao_todos_modelos --help
 ```
 
-## Ferramentas especializadas
+## Specialized tools
 
-Leia os argumentos e caminhos no arquivo antes de executar estas ferramentas:
-algumas iniciam o trabalho imediatamente, sem implementar `--help`.
+Review the arguments and paths in each script before running it. Some tools
+start immediately and do not support `--help`.
 
-| Módulo ou arquivo | Uso |
-|---|---|
-| [`coleta_e_preparacao/preparar_historico_nsrdb_1998_2022.py`](coleta_e_preparacao/preparar_historico_nsrdb_1998_2022.py) | prepara o histórico NSRDB |
-| [`acompanhamento/finalizar_sequencia_recuperacao.py`](acompanhamento/finalizar_sequencia_recuperacao.py) | finaliza a recuperação local e confere as filas; inicia a operação imediatamente, sem `--help` |
-| [`publicacoes/gerar_apresentacao_modelos_ml.py`](publicacoes/gerar_apresentacao_modelos_ml.py) | gera apresentação dos modelos |
-| [`publicacoes/gerar_figura_dilatedrnn_btsym.py`](publicacoes/gerar_figura_dilatedrnn_btsym.py) | recria a figura mensal do artigo BTSym a partir dos CSVs canônicos |
-| [`publicacoes/gerar_apresentacao_modelos_ml_template_sidi.py`](publicacoes/gerar_apresentacao_modelos_ml_template_sidi.py) | requer o template SiDi configurado |
-| [`publicacoes/corrigir_ppt_share_knowledge.py`](publicacoes/corrigir_ppt_share_knowledge.py) | requer a apresentação original configurada |
-| [`publicacoes/renderizar_preview_pptx.py`](publicacoes/renderizar_preview_pptx.py) | recebe o PPTX como argumento posicional |
+| Module or file | Purpose or requirement |
+| --- | --- |
+| [`coleta_e_preparacao/preparar_historico_nsrdb_1998_2022.py`](coleta_e_preparacao/preparar_historico_nsrdb_1998_2022.py) | Prepare historical NSRDB data |
+| [`acompanhamento/finalizar_sequencia_recuperacao.py`](acompanhamento/finalizar_sequencia_recuperacao.py) | Finish local recovery and check queues. Runs immediately, even with `--help` |
+| [`publicacoes/gerar_apresentacao_modelos_ml.py`](publicacoes/gerar_apresentacao_modelos_ml.py) | Generate the model presentation |
+| [`publicacoes/gerar_figura_dilatedrnn_btsym.py`](publicacoes/gerar_figura_dilatedrnn_btsym.py) | Recreate the monthly BTSym figure from the reference CSV files |
+| [`publicacoes/gerar_apresentacao_modelos_ml_template_sidi.py`](publicacoes/gerar_apresentacao_modelos_ml_template_sidi.py) | Requires a configured SiDi template |
+| [`publicacoes/corrigir_ppt_share_knowledge.py`](publicacoes/corrigir_ppt_share_knowledge.py) | Requires the configured original presentation |
+| [`publicacoes/renderizar_preview_pptx.py`](publicacoes/renderizar_preview_pptx.py) | Takes a PPTX file as a positional argument |
 
-Alguns arquivos de apresentação usados por essas ferramentas não integram o
-checkout. Os geradores PPTX usam `python-pptx`; imagens também usam Pillow.
+Some original presentation files are absent from the checkout. The PPTX
+generators use `python-pptx` and rely on Pillow for image processing.
 
-## Painel e sincronização
+## Dashboard and synchronization
 
+- [`Abrir painel de progresso.cmd`](../Abrir%20painel%20de%20progresso.cmd)
+  starts the local dashboard using an available Python environment.
+  [`acompanhamento/abrir_painel_progresso.ps1`](acompanhamento/abrir_painel_progresso.ps1)
+  implements the shortcut.
 - [`publicacoes/configurar_sincronizacao_automatica.ps1`](publicacoes/configurar_sincronizacao_automatica.ps1)
-  instala a tarefa do Windows que cria commits e envia as alterações salvas ao
-  GitHub a cada minuto. Consulte o [guia de sincronização automática](../documentacao/sincronizacao_automatica.md)
-  para ver o status, desativar ou configurar outro computador.
-- O atalho [`Abrir painel de progresso.cmd`](../Abrir%20painel%20de%20progresso.cmd)
-  inicia o painel local pelo ambiente Python disponível.
-- [`acompanhamento/abrir_painel_progresso.ps1`](acompanhamento/abrir_painel_progresso.ps1)
-  implementa esse atalho.
-- [`publicacoes/sincronizar_projeto.cmd`](publicacoes/sincronizar_projeto.cmd) e
-  [`publicacoes/sincronizar_projeto.sh`](publicacoes/sincronizar_projeto.sh)
-  sincronizam a branch após revisão, testes e commit.
+  installs a Windows task that commits and pushes saved changes to GitHub
+  every minute. The [automatic sync guide](../documentacao/sincronizacao_automatica.md)
+  explains how to check its status, disable it, or configure another computer.
+- [`publicacoes/sincronizar_projeto.cmd`](publicacoes/sincronizar_projeto.cmd)
+  and [`publicacoes/sincronizar_projeto.sh`](publicacoes/sincronizar_projeto.sh)
+  synchronize the current branch after you review, test, and commit the changes.
 - [`publicacoes/sincronizar_overleaf.cmd`](publicacoes/sincronizar_overleaf.cmd)
-  sincroniza o manuscrito configurado com o Overleaf.
+  synchronizes the configured manuscript with Overleaf.
 - [`publicacoes/configurar_monitor_overleaf.ps1`](publicacoes/configurar_monitor_overleaf.ps1)
-  configura o monitor de publicações no Windows.
+  configures the publication monitor on Windows.
 
-O monitor e os sincronizadores usam as configurações e credenciais locais já
-estabelecidas. Consulte cada arquivo antes de alterar o fluxo de publicação.
+The monitor and synchronization scripts use existing local settings and
+credentials. Review each script before changing the publication workflow.
 
-As saídas são salvas em [`../resultados/`](../resultados/): PDFs em `pdf/`,
-auditorias e painéis em `relatorios/`, experimentos em suas pastas identificadas.
-O [mapa do projeto](../MAPA_DO_PROJETO.md) explica todos os destinos.
+## Outputs
+
+[`../resultados/`](../resultados/) holds PDFs in `pdf/`, audits and dashboards
+in `relatorios/`, and experiments in their respective directories. The
+[project map](../MAPA_DO_PROJETO.md) lists all output locations.

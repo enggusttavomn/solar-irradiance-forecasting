@@ -1,88 +1,93 @@
-# Mapa do projeto de previsão solar
+# Solar forecasting project map
 
-O projeto tem um lugar para o código e um lugar para tudo o que ele gera.
-Abra o [panorama visual](resultados/relatorios/panorama_projeto_ghi.html) para navegar.
+The `main` branch contains the undergraduate thesis (TCC). For the current
+undergraduate research study and its manuscripts in English and Portuguese,
+see the [`ic` branch](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic).
+The [visual overview](resultados/relatorios/panorama_projeto_ghi.html)
+summarizes the thesis results.
 
-| Pasta | O que guardar aqui | Exemplo |
+| Directory | Purpose | Examples |
 |---|---|---|
-| [codigo_fonte/](codigo_fonte/) | programas, modelos e comandos, agrupados pela tarefa | coletar dados, treinar TimesNet, gerar PDF |
-| [dados/](dados/) | entradas usadas na pesquisa | séries de irradiância e dados meteorológicos |
-| [resultados/](resultados/) | tudo o que uma execução produziu | previsões, modelos treinados, métricas, gráficos, PDFs e auditorias |
-| [artigos/](artigos/) | textos científicos e materiais da publicação | manuscrito, tabelas, figuras e suplemento |
-| [documentacao/](documentacao/) | instruções, protocolos e materiais do TCC | guia de execução, plano de trabalho, referências e entregas |
-| [testes/](testes/) | verificações automáticas do programa | testes de modelos, métricas, arquivos e retomadas |
-| `tmp/` | trabalho provisório e estados locais de recuperação | prévias e testes rápidos |
+| [codigo_fonte/](codigo_fonte/) | Programs, models, and commands grouped by task | Data collection, TimesNet training, PDF generation |
+| [dados/](dados/) | Research inputs | Irradiance series and weather data |
+| [resultados/](resultados/) | Outputs from each run | Forecasts, trained models, metrics, figures, PDFs, and audits |
+| [artigos/](artigos/) | Manuscripts and publication materials | Articles, tables, figures, and supplements |
+| [documentacao/](documentacao/) | Instructions, protocols, and thesis materials | Run guides, work plans, references, and deliverables |
+| [testes/](testes/) | Automated checks | Tests for models, metrics, file integrity, and recovery |
+| `tmp/` | Local previews and recovery state | Drafts, short test runs, and files needed to resume work |
 
-## Código: cada tarefa fica junta
+## Find code by task
 
 ```text
 codigo_fonte/
-  coleta_e_preparacao/      obter dados, limpar e montar as bases
-  modelos/                 implementar os modelos de previsão
-  experimentos/            treinar, avaliar, otimizar e quantizar
-  analises_e_relatorios/   calcular métricas, auditar, gerar gráficos e PDFs
-  acompanhamento/         acompanhar filas, processos e retomadas
-  publicacoes/            preparar artigos, apresentações e sincronização
-  utilitarios/            configurações e funções comuns
+  coleta_e_preparacao/     Collect, clean, and assemble datasets
+  modelos/                 Implement forecasting models
+  experimentos/            Train, evaluate, optimize, and quantize models
+  analises_e_relatorios/   Calculate metrics, audit results, and generate figures and PDFs
+  acompanhamento/          Monitor queues, track processes, and resume runs
+  publicacoes/             Prepare manuscripts, presentations, and synchronization
+  utilitarios/             Share settings and utility functions
 ```
 
-Funções e comandos da mesma tarefa ficam na mesma área. O catálogo de
-[comandos](codigo_fonte/COMANDOS.md) mostra o módulo a executar. Por exemplo:
+Each directory groups commands with the functions they use. Look up the
+module in the [command catalog](codigo_fonte/COMANDOS.md). For example, run
+the following command from the repository root to view quantization options.
 
 ```powershell
 .\.venv\Scripts\python.exe -m codigo_fonte.experimentos.rodar_quantizacao_todos_modelos --help
 ```
 
-## Resultados: arquivos gerados ficam juntos
+## Locate experiment outputs
 
 ```text
 resultados/
-  <nome_do_experimento>/    previsões, métricas, configurações e manifestos
-  modelos/                 modelos treinados já preservados no projeto
-  relatorios/              análises, auditorias e painéis por assunto/data
-  pdf/                     PDFs exportados para leitura e entrega
+  <experiment_name>/       Forecasts, metrics, settings, and manifests
+  modelos/                 Archived trained models
+  relatorios/              Analyses, audits, and dashboards by topic and date
+  pdf/                     Exported PDFs for reading and distribution
 ```
 
-A diferença agora é simples: o programa que gera um PDF fica em
-`codigo_fonte/analises_e_relatorios/`; o PDF pronto fica em `resultados/pdf/`.
-Uma instrução para repetir esse trabalho fica em `documentacao/`.
+Keep each experiment's files together. For a PDF report, the generator
+belongs in `codigo_fonte/analises_e_relatorios/`, the exported document in
+`resultados/pdf/`, and the reproduction instructions in `documentacao/`.
 
-A fonte atual local do artigo principal é
-[`resultados/avaliacao_multirresolucao_corrigida_v2/`](resultados/avaliacao_multirresolucao_corrigida_v2/).
-O [índice de resultados](resultados/README.md) distingue essa fonte das
-execuções anteriores. Mantenha os arquivos de cada experimento juntos.
+The thesis manuscript draws on the local run in
+`resultados/avaliacao_multirresolucao_corrigida_v2/`. The public repository
+omits the full set of individual forecasts for this run. The
+[results index](resultados/README.md) identifies the source of the reported
+numbers and distinguishes it from earlier runs.
 
-## Documentos e pesquisa
+## Research materials
 
-- [Artigo principal](artigos/revista_unificado/): manuscrito e suplemento.
-- [Plano do TCC](documentacao/plano_de_trabalho/): plano EA019.
-- [Entregas aos orientadores](documentacao/entregas_aos_orientadores/): pacotes por data.
-- [Materiais de referência](documentacao/materiais_de_referencia/): artigos, imagens e modelos de consulta.
-- [Guias e protocolos](documentacao/README.md): como executar e interpretar o projeto.
+- [Thesis manuscript and supplement](artigos/revista_unificado/)
+- [EA019 thesis work plan](documentacao/plano_de_trabalho/)
+- [Dated packages for the supervisors](documentacao/entregas_aos_orientadores/)
+- [Reference papers, images, and templates](documentacao/materiais_de_referencia/)
+- [Guides and protocols for running and interpreting the study](documentacao/README.md)
 
-Os dados diários, horários e mensais de `dados/brutos/` representam resoluções
-ou períodos diferentes; não são cópias para apagar.
+Keep the hourly, daily, and monthly datasets in `dados/brutos/`. They cover
+different time resolutions or periods and serve distinct purposes.
 
-## O que foi unificado
+## Changes to the directory structure
 
-| Antes | Agora |
+| Previous location | Current location |
 |---|---|
-| `codigo_fonte/`, `scripts/`, `executaveis/` e programas soltos na raiz | `codigo_fonte/`, organizado pela tarefa |
+| `codigo_fonte/`, `scripts/`, `executaveis/`, and programs at the repository root | `codigo_fonte/`, grouped by task |
 | `relatorios/` | `resultados/relatorios/` |
 | `output/pdf/` | `resultados/pdf/` |
-| `testes/` e `tests/` | `testes/` |
+| `testes/` and `tests/` | `testes/` |
 
-O [registro da reorganização](documentacao/organizacao/reorganizacao_codigo_20261027.json)
-mapeia os caminhos antigos. As
-[fontes originais arquivadas](documentacao/organizacao/fontes_antes_reorganizacao_20261027.zip)
-preservam os bytes usados pelas auditorias anteriores. Os manifestos históricos
-continuam descrevendo a execução da época.
+The [migration record](documentacao/organizacao/reorganizacao_codigo_20261027.json)
+maps the original paths to the current structure. The
+[archived source files](documentacao/organizacao/fontes_antes_reorganizacao_20261027.zip)
+preserve the exact bytes used in earlier audits. Historical manifests describe
+the environment and paths in use at the time of each run.
 
-O [inventário de pastas](documentacao/organizacao/inventario_de_pastas.csv)
-mostra quantidade de arquivos e tamanho por pasta. As linhas das pastas maiores
-incluem suas subpastas; não some todas as linhas. Git, ambientes, ferramentas,
-caches e `tmp/` ficam fora do inventário.
+The [directory inventory](documentacao/organizacao/inventario_de_pastas.csv)
+lists file counts and disk usage. Parent directories include their
+subdirectories, so summing all rows would count some files more than once.
+The inventory excludes Git metadata, environments, tools, caches, and `tmp/`.
 
-`.venv/`, `.tools/` e `.git/` são pastas técnicas do ambiente e do histórico.
-`tmp/` ainda contém estados importantes de recuperação; a limpeza deve considerar
-o conteúdo de cada arquivo.
+The `.venv/`, `.tools/`, and `.git/` directories hold the local environment,
+tools, and version history. Inspect files in `tmp/` individually before
+removing them. Some contain recovery state for unfinished runs.

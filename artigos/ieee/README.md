@@ -1,54 +1,62 @@
-# Artigo IEEE — previsão horária com TimesNet
+# IEEE paper — Hourly forecasting with TimesNet
 
-O manuscrito autoritativo é `artigo.tex`. Ele não pertence ao MCSM e usa
-exclusivamente os artefatos de:
+[`artigo.tex`](artigo.tex) is the source of record for the IEEE manuscript.
+It is independent of the MCSM paper and uses only the results in
 
 ```text
 ../../resultados/avaliacao_horaria_timesnet/
 ```
 
-As duas imagens usadas pelo manuscrito ficam exclusivamente em `figuras/`:
-`previsao_horaria_timesnet_72h.png`, com o exemplo temporal, e
-`comparacao_rmse_modelos.png`, com a evolução do RMSE e a comparação por
-localidade. As figuras do MCSM permanecem em `../MCSM/figuras/`.
+The [figures directory](figuras/) contains both images used in the manuscript.
+`previsao_horaria_timesnet_72h.png` shows a forecast over time.
+`comparacao_rmse_modelos.png` shows how RMSE changes with the forecast
+horizon and compares the sites. The [MCSM figures](../mcsm/figuras/) are
+maintained separately.
 
-`artigoexemplo1.pdf`, `artigoexemplo2.pdf` e `artigoexemplo3.pdf` são
-referências editoriais de estrutura, densidade, argumentação e paginação
-fornecidas pelo orientador e devem ser preservadas nesta pasta. O terceiro
-exemplo também é citado como trabalho complementar de previsão de GHI em longo
-prazo, sem transferir seus dados, modelos ou resultados para este experimento
-horário. Os PDFs de exemplo não são dependências da compilação: para enviar ao
-Overleaf, bastam `artigo.tex` e a pasta `figuras/`.
+The supervisor supplied `artigoexemplo1.pdf`, `artigoexemplo2.pdf`, and
+`artigoexemplo3.pdf` as editorial references for structure, information
+density, argumentation, and pagination. Preserve these files in any local
+copy that contains them. The paper cites the third example as complementary
+work on long-term GHI forecasting. Its data, models, and results remain
+separate from this hourly experiment. The examples are absent from this
+checkout. Only `artigo.tex` and `figuras/` are needed for Overleaf.
 
-O manuscrito compara quatro métodos: persistência diária, sazonal ingênuo
-anual, LSTM e TimesNet. A entrada contém 336 horas, a saída contém 72 horas e
-os prefixos de 24, 48 e 72 horas são avaliados. A divisão
-cronológica é 2019–2022 para treino, 2023 para escolher o número de épocas das
-redes, 2019–2023 para reajuste e 2024 para teste. A execução canônica usa uma
-semente, 42.
+## Experimental design
 
-No recorte publicado, o TimesNet apresenta o menor RMSE macro nos três
-horizontes, seguido por LSTM, persistência e sazonal ingênuo. Em 72 horas, os
-RMSEs das duas redes são 101,04 e 104,68 W/m², respectivamente. O experimento
-bruto preserva comparadores adicionais para auditoria, mas o sincronizador do
-artigo filtra deliberadamente apenas os quatro métodos pertencentes ao escopo
-editorial e nunca reescreve os CSVs científicos.
+The paper compares daily persistence, an annual seasonal naïve baseline,
+LSTM, and TimesNet. Each model receives 336 hours of history and predicts
+72 hours. The evaluation uses the first 24, 48, and 72 hours of each
+forecast. The reference run uses a single random seed, 42.
 
-## Reprodução
+| Stage | Period |
+| --- | --- |
+| Initial training | 2019–2022 |
+| Epoch selection for the neural networks | 2023 |
+| Refitting | 2019–2023 |
+| Testing | 2024 |
 
-Instale a extensão de dependências do experimento horário:
+TimesNet has the lowest macro-average RMSE at all three horizons, followed
+by LSTM, persistence, and the seasonal naïve baseline. At 72 hours, the RMSE
+is 101.04 W/m² for TimesNet and 104.68 W/m² for LSTM. The raw results retain
+additional models for auditing. The manuscript update script selects the
+four models in scope and leaves the research CSV files untouched.
+
+## Reproducing the experiment
+
+Run the following commands from the repository root. Install the additional
+dependencies for the hourly experiment.
 
 ```bash
 pip install -r requirements_horario_timesnet.txt
 ```
 
-Na raiz do repositório, a coleta horária pode ser reproduzida com:
+To collect the hourly data again, run
 
 ```bash
 python -m codigo_fonte.coleta_e_preparacao.coletar_dados_horarios_nsrdb --inicio 2019 --fim 2024
 ```
 
-A avaliação completa é executada com:
+To run the full evaluation, use
 
 ```bash
 python -m codigo_fonte.experimentos.experimento_horario_timesnet \
@@ -57,29 +65,27 @@ python -m codigo_fonte.experimentos.experimento_horario_timesnet \
   --saida resultados/avaliacao_horaria_timesnet
 ```
 
-O experimento exporta métricas gerais e diurnas, previsões brutas e
-pós-processadas, checkpoints e manifesto. Para atualizar automaticamente os
-blocos numéricos do manuscrito e regenerar as duas figuras publicadas no pacote
-do Overleaf:
+The experiment exports overall and daytime metrics, raw and postprocessed
+forecasts, checkpoints, and a manifest. To update the numerical sections
+of the manuscript and regenerate the two figures for Overleaf, run
 
 ```bash
 python -m codigo_fonte.publicacoes.atualizar_artigo_ieee_timesnet
 ```
 
-Para apenas conferir se o artigo está sincronizado, sem escrever:
+To check the manuscript against the results without writing files, run
 
 ```bash
 python -m codigo_fonte.publicacoes.atualizar_artigo_ieee_timesnet --verificar
 ```
 
-Compile `artigo.tex` duas vezes com pdfLaTeX no Overleaf ou localmente com uma
-distribuição que contenha `IEEEtran.cls`.
+Compile `artigo.tex` twice with pdfLaTeX in Overleaf or in a local TeX
+distribution that includes `IEEEtran.cls`.
 
-## Cuidado com o gerador legado
+## Protecting the hourly manuscript
 
-`../../preencher_artigos_canonicos.py` e
-`../templates/IEEE/artigo_compacto_canonico.tex` ainda descrevem o
-experimento mensal antigo. Não execute esse gerador apontando para
-`artigos/ieee/artigo.tex`, pois ele sobrescreverá o manuscrito horário. Os
-arquivos do MCSM e suas figuras também são independentes e não devem ser
-alterados por este fluxo.
+The [legacy generator](../../codigo_fonte/publicacoes/preencher_artigos_canonicos.py)
+and [IEEE template](../templates/IEEE/artigo_compacto_canonico.tex) describe
+an earlier monthly experiment. Never direct that generator to
+`artigos/ieee/artigo.tex`. It would overwrite the hourly paper. Leave the
+MCSM manuscript and figures untouched during this workflow.

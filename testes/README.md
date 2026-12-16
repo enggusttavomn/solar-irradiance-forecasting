@@ -1,20 +1,18 @@
-# Testes do projeto
+# Test suite
 
-Todos os testes automatizados ficam nesta pasta. Execute a suíte a partir da
-raiz do repositório:
+Run all automated tests from the repository root.
 
 ```bash
 python -m pytest -q
 ```
 
-Os arquivos cobrem dados, modelos, métricas, previsões, geração de arquivos,
-integridade dos manuscritos, contratos de auditoria e retomadas. Os testes de
-acompanhamento e operação local ficam em [`operacao/`](operacao/).
+Tests cover data, models, metrics, forecasts, file generation, manuscript
+integrity, audit requirements, and recovery from interrupted runs. See
+[`operacao/`](operacao/) for monitoring and local operations tests.
 
-Os testes antes separados em `tests/` foram incorporados aqui. Quando dois
-arquivos tinham o mesmo nome, os testes foram preservados com nomes distintos
-ou reunidos conforme o assunto. O registro da reorganização identifica suas
-origens.
+This directory also includes the tests that previously lived in `tests/`.
+When filenames overlapped, the tests were either renamed or grouped by
+topic. The reorganization log records their original locations.
 
-Use dados sintéticos e diretórios temporários do pytest para novas verificações.
-Não grave resultados permanentes de testes rápidos entre as evidências científicas.
+Use synthetic data and temporary pytest directories for new tests. Keep
+test outputs separate from the research results.

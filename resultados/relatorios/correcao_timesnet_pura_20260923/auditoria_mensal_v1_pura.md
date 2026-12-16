@@ -1,21 +1,19 @@
-# Auditoria da TimesNet mensal pura (V1)
+# Audit of monthly TimesNet forecasts without a climatology component (V1)
 
-Sem novo treinamento. Dez checkpoints reproduzidos em CPU. A inferencia e a reconstrucao do ranking foram executadas com as funcoes de climatologia residual bloqueadas.
+The audit reproduced ten checkpoints on the CPU without retraining. Residual climatology functions were disabled during inference and ranking.
 
-| Tarefa | Validacao original | Validacao otimizada | Teste original | Teste otimizado | Reducao teste |
+| Task | Original validation | Optimized validation | Original test | Optimized test | Test reduction |
 |---|---:|---:|---:|---:|---:|
 | monthly_1 | 15.890690 | 15.436941 | 13.891528 | 13.856143 | 0.25% |
 | monthly_6 | 17.272139 | 17.053964 | 14.458230 | 14.197473 | 1.80% |
 
-MAE macro em W/m2; menor e melhor. O conjunto de teste e 2024. Ambos os vencedores tambem superam a TimesNet original em 2023, criterio de selecao.
+The table reports macro-MAE in W/m². Lower values indicate smaller errors. The selection used 2023 data and the test used 2024. Both configurations improved on the original TimesNet during validation as well as testing.
 
 ## monthly_1
 
-Vencedor: `mae_dim16_lr_0003`; alvo GHI bruto; contexto 12; perda mae; taxa 0.0003; d_model=16, d_ff=32, blocos=1, dropout=0.1.
+The selected configuration `mae_dim16_lr_0003` predicted raw GHI from 12 months of history. It used MAE loss, a learning rate of 0.0003, `d_model=16`, `d_ff=32`, one block and dropout of 0.1.
 
-Conferidos 119 hashes/tamanhos, 10 entradas, oito candidatos e quarenta caches/historicos de selecao. As epocas salvas correspondem aos minimos de MAE de 2023; o ranking e o vencedor foram recalculados. Contexto 36 foi descartado por insuficiencia de origens de ajuste.
-
-| Semente | Epocas refit | MAE teste | Erro maximo checkpoint/NPZ |
+| Seed | Refit epochs | Test MAE | Maximum absolute checkpoint vs. NPZ difference |
 |---:|---:|---:|---:|
 | 11 | 64 | 14.309490 | 0 |
 | 23 | 45 | 16.052050 | 0 |
@@ -23,15 +21,11 @@ Conferidos 119 hashes/tamanhos, 10 entradas, oito candidatos e quarenta caches/h
 | 67 | 65 | 14.662376 | 0 |
 | 89 | 94 | 13.777333 | 0 |
 
-A previsao e a inversao min-max da saida TimesNet; as cinco sementes sao promediadas e aplica-se somente piso zero. Climatologia aparece nos CSVs como comparador independente, sem compor essas previsoes.
-
 ## monthly_6
 
-Vencedor: `huber`; alvo GHI bruto; contexto 12; perda huber; taxa 0.001; d_model=8, d_ff=16, blocos=1, dropout=0.1.
+The selected configuration `huber` predicted raw GHI from 12 months of history. It used Huber loss, a learning rate of 0.001, `d_model=8`, `d_ff=16`, one block and dropout of 0.1.
 
-Conferidos 119 hashes/tamanhos, 10 entradas, oito candidatos e quarenta caches/historicos de selecao. As epocas salvas correspondem aos minimos de MAE de 2023; o ranking e o vencedor foram recalculados. Contexto 36 foi descartado por insuficiencia de origens de ajuste.
-
-| Semente | Epocas refit | MAE teste | Erro maximo checkpoint/NPZ |
+| Seed | Refit epochs | Test MAE | Maximum absolute checkpoint vs. NPZ difference |
 |---:|---:|---:|---:|
 | 11 | 77 | 13.457487 | 0 |
 | 23 | 20 | 15.323471 | 0 |
@@ -39,18 +33,17 @@ Conferidos 119 hashes/tamanhos, 10 entradas, oito candidatos e quarenta caches/h
 | 67 | 52 | 14.678077 | 0 |
 | 89 | 36 | 14.843083 | 0 |
 
-A previsao e a inversao min-max da saida TimesNet; as cinco sementes sao promediadas e aplica-se somente piso zero. Climatologia aparece nos CSVs como comparador independente, sem compor essas previsoes.
+## Checks for each task
 
-## Limites
+- The audit checked 119 artifact hashes and sizes, 10 inputs, eight candidates and 40 selection histories or caches. Saved epochs matched the 2023 MAE minima. Recomputing the rankings confirmed the selected configurations. Too few training origins remained with a 36-month window.
+- The pipeline inverted min–max scaling, averaged predictions across five seeds and applied a zero lower bound. The CSVs include climatology only as an independent benchmark.
 
-Os hashes atuais de modulos alterados podem divergir dos contratos historicos. A reproducao verifica pesos, entradas, escalas e saidas; nao reconstrui o treinamento nem comprova independentemente a ordem temporal original das gravacoes.
+## Limitations
 
-Checkpoints antigos nao incluem escalas; a reproducao depende das entradas originais verificadas por hash.
+The audit checked weights, inputs, scales and outputs. Changes to code can make current module hashes differ from the historical contracts. The audit cannot reconstruct training or independently establish the original write order. Older checkpoints lack scale parameters and require the original inputs verified by hash.
 
-Os contratos de execucao canonicos divergem de seus manifestos historicos; a auditoria registra os hashes esperados e atuais. Previsoes e checkpoints canonicos permanecem conformes aos hashes dos manifestos. Nenhuma fonte foi alterada.
+Canonical run contracts differ from their historical manifests. The audit records both expected and current hashes. Forecast and checkpoint hashes still match the manifests. The review left all source checkpoints, contracts, manifests, CSVs and caches untouched.
 
-A TimesNet original selecionava epocas por MSE normalizado; a busca seleciona por macro-MAE fisico. Portanto o ganho inclui essa mudanca no criterio de selecao de epocas, alem dos hiperparametros e da perda de treino; nao e uma ablacao isolada.
+The original TimesNet selected epochs by normalized MSE. The search used macro-MAE in physical units. The observed differences therefore combine the effects of epoch selection, hyperparameters and training loss.
 
-A busca foi motivada por resultados de 2024 ja vistos; portanto o teste nao constitui confirmacao externa inteiramente inedita. Epocas e hiperparametros compartilham 2023; ha risco de sobreajuste. Os seis passos mensais usam sete origens sobrepostas por localidade. Os ganhos sao descritivos, sem alegacao de significancia.
-
-Fontes historicas foram somente lidas. Nenhum checkpoint, contrato, manifesto, CSV ou cache original foi alterado.
+Preliminary 2024 results motivated the search, making the comparison retrospective. Selecting epochs and hyperparameters on the same 2023 data can overfit validation. Six-month forecasts have seven overlapping origins per site. The gains are descriptive.

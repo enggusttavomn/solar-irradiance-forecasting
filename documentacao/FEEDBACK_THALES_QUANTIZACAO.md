@@ -1,133 +1,133 @@
-# Feedback ao Thales: quantização e tamanho do histórico
+# Feedback for Thales on quantization and the length of the historical record
 
 
-> **Concluído em 08/10/2026:** os três conjuntos terminaram suas 44 seleções e 44 treinamentos finais, totalizando **264/264 etapas** e 132 pares de modelo/caso. As três auditorias completas, com recálculo de métricas e reprodução dos checkpoints novos, foram aprovadas. A auditoria do pareamento histórico também foi aprovada. Os dois PDFs foram conferidos e entregues após revisão visual; os arquivos mantêm os conteúdos auditados.
+> **Completed on 8 October 2026.** Each of the three datasets went through 44 selection runs and 44 final training runs. This completed **264/264 stages** across 132 model–task pairs. All three full audits passed, including independent metric recalculation and reproduction of forecasts from the new checkpoints. The audit of the matched historical datasets also passed. Both PDFs were checked and delivered after visual review. The files retain the audited content.
 
-- [PDF da base 2019-2024: 34 páginas](tabela_resultados_ghi_2024.pdf).
-- [PDF histórico 1998-2022 e comparação com o curto pareado: 73 páginas](tabela_resultados_ghi_1998_2022.pdf).
+- [Report for the 2019–2024 dataset (34 pages)](tabela_resultados_ghi_2024.pdf).
+- [Report for 1998–2022 and comparison with the matched shorter record (73 pages)](tabela_resultados_ghi_1998_2022.pdf).
 
-Os relatórios reúnem os 11 modelos nos quatro casos: horário, diário, mensal de um mês e mensal exploratório de seis meses. As tabelas estão separadas entre min-max sem quantização e 64, 128 e 256 níveis, com as escolhas de validação assinaladas. No histórico, os testes usam abril de 2019 a dezembro de 2022 e a validação usa abril de 2018 a março de 2019; o longo começa em janeiro de 1998 e o curto em abril de 2014.
+The reports cover 11 models across four forecasting tasks. These include hourly and daily forecasts, one-month forecasts, and exploratory six-month forecasts. Separate tables present the unquantized min–max control and the variants with 64, 128, and 256 levels. Each table marks the choices made during validation. Both historical datasets use April 2019 through December 2022 for testing and April 2018 through March 2019 for validation. The longer record starts in January 1998 and the shorter one in April 2014.
 
-## Mensagem pronta para acompanhar os dois PDFs
+## Draft message to accompany both PDFs
 
-> Thales, concluí os testes de quantização dos 11 modelos nos quatro casos, mantendo o min-max e comparando entradas sem quantização e com 64, 128 e 256 níveis. As tabelas estão nos dois PDFs, separadas por nível.
+> Thales, I finished testing quantization for all 11 models across the four tasks. I kept min–max scaling and compared unquantized inputs with inputs quantized to 64, 128, and 256 levels. Both PDFs have separate tables for each level.
 >
-> Na base 2019-2024, pelas escolhas da validação, 13 combinações de modelo e caso tiveram MAE menor no teste e 21 tiveram MAE maior. Em outras 10, a validação manteve a opção sem quantização. Não apareceu um ganho uniforme. A maior redução entre as escolhas quantizadas foi no ARIMA mensal de seis meses: 2,63%.
+> On the 2019–2024 dataset, the variants selected during validation had lower test MAE than the unquantized control in 13 model–task pairs and higher MAE in 21. Validation selected the unquantized control in the other 10. There was no consistent improvement. Among the selected quantized variants, ARIMA showed the largest reduction, 2.63% for six-month forecasts.
 >
-> Concluí também o histórico 1998-2022 e comparei com um histórico mais curto, começando em abril de 2014, mantendo as mesmas datas de validação e teste. Nos controles sem quantização, o histórico longo teve menor MAE em 34 das 44 combinações de modelo e caso, maior em 2 e diferença praticamente nula em 8. Os níveis de quantização também estão detalhados no PDF histórico.
+> I also finished the 1998–2022 analysis and compared it with a shorter record starting in April 2014, keeping the same validation and test dates. For the unquantized controls, the longer record yielded lower MAE in 34 of the 44 model–task pairs, higher MAE in 2, and almost no difference in 8. The historical report also breaks down the results by quantization level.
 >
-> São resultados descritivos, sem teste de significância. A comparação ajuda a avaliar o efeito do histórico, mas não demonstra causa climática nem reproduz integralmente o estudo do Luís, que usa outras localidades e um protocolo diferente.
+> These results are descriptive. I did not test for statistical significance. The comparison helps assess how much the length of the historical record matters, but it cannot establish a climatic cause or fully replicate Luís’s study, which used different sites and a different protocol.
 
-Os resultados completos estão nos [feedbacks da base atual](../resultados/relatorios/quantizacao_todos_modelos_20260929/feedback_resultados_atual.md) e [dos históricos pareados](../resultados/relatorios/quantizacao_todos_modelos_20260929/feedback_resultados_historicos.md). O empate numérico na comparação histórica usa diferença absoluta de MAE de até 0,0000001 W/m². A mensagem acima foi preparada localmente; nenhum envio externo foi feito.
+The full results are available in the summaries for the [original dataset](../resultados/relatorios/quantizacao_todos_modelos_20260929/feedback_resultados_atual.md) and the [matched historical datasets](../resultados/relatorios/quantizacao_todos_modelos_20260929/feedback_resultados_historicos.md). The historical comparison treats absolute MAE differences of at most 0.0000001 W/m² as numerical ties. The message above was drafted locally and has not been sent.
 
-## Registros históricos preservados
+## Archived progress reports
 
-Os andamentos abaixo documentam etapas anteriores e foram substituídos pela conclusão de 08/10. A análise antiga restrita à TimesNet permanece identificada como tal.
+The completion report dated 8 October supersedes the entries below. They document earlier stages of the project, including the original analysis of TimesNet alone.
 
 ---
 
-> **Painel de progresso:** [abrir acompanhamento ao vivo](http://127.0.0.1:8767). Atualiza a cada 10 segundos, com barras por etapa, modelos em execução e faixas de tempo estimado. A previsão informa quais treinos estão incluídos; o prazo de todo o estudo ainda depende de medições das próximas etapas. Depois de reiniciar o computador, abra `Abrir painel de progresso.cmd` na pasta do projeto para ligar o monitor. Esse atalho abre apenas o painel; a retomada dos treinos continua sendo feita separadamente.
+> **Progress dashboard.** The [local monitor](http://127.0.0.1:8767) refreshes every 10 seconds. It displays progress bars for each stage, active models, and estimated completion time ranges. Each estimate specifies which training runs it covers. An estimate for the entire study still depends on measurements from later stages. After restarting the computer, open `Abrir painel de progresso.cmd` in the project folder to start the monitor. This shortcut opens only the dashboard. Resume training separately.
 
-> **Andamento em 04/10, às 19h33:** a base 2019–2024 e seu PDF de 34 páginas permanecem concluídos e íntegros. No histórico longo, terminaram **44/44 seleções e 6/44 treinamentos finais**. Após o reinício do Windows às 18h14, conferimos 574 caches finais íntegros e retomamos somente a sequência histórica. A fila está ativa e revalida as seleções já congeladas antes de continuar os refits, sem escolher novos níveis. A contagem geral está em **138/264 etapas de seleção/refit (52,3%)**; esse percentual não representa tempo nem a conclusão dos PDFs. O histórico curto pareado, as auditorias finais e o PDF histórico continuam pendentes. [Registro de continuidade](../resultados/relatorios/quantizacao_todos_modelos_20260929/CONTINUACAO.md).
+> **4 October at 19:33.** The 2019–2024 runs and the 34-page PDF are complete and intact. The longer historical dataset has completed **44/44 selection runs and 6/44 final training runs**. After Windows restarted at 18:14, we verified 574 intact final training caches and resumed only the historical runs. The active queue rechecks the frozen selections before continuing the refits, keeping the previously selected levels. Overall progress stands at **138/264 selection and refit stages (52.3%)**. This percentage measures completed stages only. It gives no estimate of elapsed time or progress on the PDFs. The matched shorter record, final audits, and historical PDF are still pending. [Run log](../resultados/relatorios/quantizacao_todos_modelos_20260929/CONTINUACAO.md).
 
-> **Andamento em 03/10, às 11h01:** a base 2019–2024 permanece concluída e auditada, com o PDF de 34 páginas entregue e íntegro. As reinicializações do computador em 02/10 interromperam a sequência histórica. A conferência encontrou **7/44 seleções completas e 97 caches finais íntegros** no histórico longo; seus refits e o histórico curto pareado ainda estão pendentes. Somente a sequência histórica foi retomada: a verificação dos 70 arquivos de origem foi aprovada e a nova fila está revalidando os caches antes de continuar os treinamentos, sem falhas registradas. Os oito checkpoints parciais do ARIMA horário com 256 níveis foram preservados antes da retomada. O estudo completo e o PDF histórico continuam pendentes. [Registro de continuidade](../resultados/relatorios/quantizacao_todos_modelos_20260929/CONTINUACAO.md).
+> **3 October at 11:01.** The 2019–2024 runs are complete and audited. The 34-page PDF has been delivered and remains intact. Computer restarts on 2 October interrupted the historical runs. Checks on the longer record found **7/44 completed selection runs and 97 intact final training caches**. Refits for that dataset and runs for the matched shorter record are still pending. We resumed only the historical runs. All 70 source files passed verification. The new queue is rechecking the caches before continuing training, with no reported failures. We preserved eight partial checkpoints for hourly ARIMA with 256 levels before resuming. The full study and historical PDF are still pending. [Run log](../resultados/relatorios/quantizacao_todos_modelos_20260929/CONTINUACAO.md).
 
-> **Andamento em 02/10, às 05h19:** base atual concluída: **44/44 seleções e 44/44 treinamentos finais**, auditoria completa aprovada e [PDF atualizado com 34 páginas](tabela_resultados_ghi_2024.pdf) entregue após revisão visual de todas as páginas. As tabelas reúnem os 11 modelos por nível de quantização nos quatro casos. O histórico longo está em treinamento (6/44 seleções, 0/44 refits); o curto pareado ainda não concluiu (0/44 seleções, 0/44 refits). O estudo inteiro e o PDF histórico permanecem pendentes. [Registro de continuidade](../resultados/relatorios/quantizacao_todos_modelos_20260929/CONTINUACAO.md).
+> **2 October at 05:19.** The current dataset is complete, with **44/44 selection runs and 44/44 final training runs**. The full audit passed. The [updated 34-page PDF](tabela_resultados_ghi_2024.pdf) was delivered after a visual review of every page. The tables cover all 11 models by quantization level across the four tasks. Training continues on the longer historical dataset (6/44 selection runs, 0/44 refits). The matched shorter dataset is still pending (0/44 selection runs, 0/44 refits). The full study and historical PDF are unfinished. [Run log](../resultados/relatorios/quantizacao_todos_modelos_20260929/CONTINUACAO.md).
 
-> **Andamento em 30/09/2026:** os resultados abaixo pertencem ao estudo anterior da **TimesNet**. A extensão para os 11 modelos, com 64, 128 e 256 níveis nos quatro casos, está em treinamento. A coleta de 1998–2022 já foi concluída e auditada; os treinamentos históricos aguardam a conclusão da base atual. O feedback geral e os novos PDFs ainda não estão prontos. [Acompanhamento da extensão](QUANTIZACAO_TODOS_MODELOS.md).
+> **30 September 2026.** The results below come from the earlier **TimesNet** study. Training is underway to extend the analysis to all 11 models at 64, 128, and 256 levels across the four tasks. Data collection and auditing for 1998–2022 are complete. Historical training runs will begin once the current dataset is complete. The overall summary and new PDFs are still pending. [Progress on the extended study](QUANTIZACAO_TODOS_MODELOS.en.md).
 
-## Feedback atual: todos os modelos na base 2019-2024
+## Earlier feedback on all models for 2019–2024
 
-A auditoria completa aprovou os 44 pares de modelo/caso, com recálculo independente das 1.056 linhas de métricas de validação/teste e reprodução dos checkpoints novos. Os quatro casos da TimesNet já auditados foram reaproveitados; os 40 pares concorrentes foram concluídos nesta extensão. O PDF tem tabelas individuais por nível, incluindo o controle sem quantização, e marca as escolhas feitas na validação.
+All 44 model–task pairs passed the full audit. The audit independently recalculated all 1,056 rows of validation and test metrics and reproduced forecasts from the new checkpoints. This extension reused the four previously audited TimesNet tasks and completed the 40 pairs for the other models. The PDF has a separate table for each quantization level and the unquantized control. It marks the variants selected during validation.
 
-> Bom dia Thales, finalizei os testes de todos os modelos na base 2019-2024, mantendo o min-max e comparando 64, 128 e 256 níveis. As tabelas estão no PDF atualizado, separadas por nível.
+> Good morning, Thales. I finished testing all models on the 2019–2024 dataset. I kept min–max scaling and compared 64, 128, and 256 levels. The updated PDF has separate tables for each level.
 >
-> Pelas escolhas da validação, 13 combinações de modelo e caso tiveram MAE menor no teste e 21 tiveram MAE maior. Em outras 10, a validação manteve a opção sem quantização. Não apareceu um ganho uniforme. A maior redução entre as escolhas quantizadas foi no ARIMA mensal de seis meses: 2,63%. Esses são resultados observados, sem teste de significância.
+> Compared with the unquantized control, the validation choices gave lower test MAE for 13 model–task pairs and higher MAE for 21. Validation retained the unquantized option in the other 10. I found no consistent improvement. Among the selected quantized variants, ARIMA had the largest reduction, 2.63% for six-month forecasts. These are descriptive results. I did not test for statistical significance.
 >
-> Os treinamentos de 1998-2022 e a comparação com o histórico curto ainda estão em andamento; mando essa parte depois que terminar.
+> Training on the 1998–2022 dataset and the comparison with the shorter record are still underway. I’ll send those results once the runs are complete.
 
-O [resumo auditado completo](../resultados/relatorios/quantizacao_todos_modelos_20260929/feedback_resultados_atual.md) traz os 44 pares, os MAEs e os deltas. O XGBoost horário usa o novo controle de refit repetido integralmente e auditado; a divergência com a execução antiga permanece documentada com causa não identificada. Nenhuma diferença entre ambientes ou controles antigos é atribuída à quantização.
+The [full audited summary](../resultados/relatorios/quantizacao_todos_modelos_20260929/feedback_resultados_atual.md) lists all 44 pairs, their MAEs, and the differences from the controls. For hourly XGBoost, the control was refitted from scratch and audited. The discrepancy with the earlier run remains documented and unexplained. The analysis does not attribute differences between environments or earlier controls to quantization.
 
-Os registros abaixo preservam a análise anterior, restrita à TimesNet; não representam o resultado geral dos 11 modelos.
+The remaining entries describe the earlier TimesNet analysis alone. The findings apply only to TimesNet and do not cover all 11 models.
 
-## Observação preservada sobre o histórico
+## Original note on the length of the historical record
 
-O projeto utiliza dados de 2019–2024. Na escolha dos modelos, os dados anteriores a 2023 alimentam o ajuste e 2023 é a validação. Depois, o treinamento final usa dados até 2023 e a avaliação usa 2024. Os primeiros registros também compõem as janelas de entrada.
+The project uses data from 2019–2024. During model selection, training uses observations before 2023 and validation uses 2023. Final training then uses data through 2023, with 2024 reserved for testing. The earliest observations also provide context for the input windows.
 
-Na análise anterior da TimesNet, esse recorte veio da coleta existente. A ampliação para 1998-2022 foi coletada e auditada depois; seus treinamentos estão em andamento. Não foi encontrada uma justificativa técnica que obrigue a TimesNet a começar em 2019. No mensal, seis anos correspondem a aproximadamente 72 valores por localidade antes de separar treino, validação, teste e contexto.
+In the earlier TimesNet analysis, the available data determined this date range. Data collection and auditing for 1998–2022 followed later, and training on the extended dataset was underway at the time of this note. We found no technical reason for TimesNet to start in 2019. At monthly resolution, six years provide about 72 values per site before allocating observations to training, validation, testing, and input history.
 
-O artigo do Luís enviado como `1692342.pdf` usa 1998–2022, totalizando 25 anos, em 16 estádios, com divisão cronológica 85%/15%. O nosso conjunto contém dez outras localidades. O artigo relata MAE médio de 12,76 W/m² e descreve min-max, mas não informa uso nem níveis de quantização. O PDF tampouco permite confirmar uma previsão direta de 60 meses.
+Luís’s paper, shared as `1692342.pdf`, covers 1998–2022, a total of 25 years, for 16 stadiums. It uses a chronological 85%/15% split. Our dataset covers ten different sites. The paper reports an average MAE of 12.76 W/m² and describes min–max scaling. It does not specify whether the authors used quantization or how many levels they used. The PDF also provides insufficient detail to confirm a direct 60-month forecast.
 
-O histórico curto pode limitar o aprendizado da variação entre anos, mas essa hipótese ainda não foi testada. Mais épocas ou quantização não acrescentam anos de informação. Para comparar o efeito do histórico, é necessário verificar cobertura e compatibilidade dos dados antigos, ampliar a coleta e definir um novo experimento. Mesmo períodos iguais não tornam os estudos idênticos, pois as localidades e os protocolos diferem. Não é possível atribuir a diferença de MAE ao histórico sem esse experimento, nem garantir que ampliar a base melhorará o resultado.
+A short historical record may limit how well a model learns year-to-year variation. At the time of this note, that hypothesis remained untested. Training for more epochs or quantizing the inputs adds no years of observations. Assessing the effect of record length requires checking the coverage and compatibility of earlier data, extending the dataset, and designing a separate experiment. Matching the time periods alone would still leave differences in sites and protocols. Without this experiment, we cannot attribute the MAE difference to record length or guarantee that a longer record would improve performance.
 
-## Complementação concluída: quatro casos
+## Completion of all four TimesNet tasks
 
-Os treinamentos de quantização dos casos horário (até 72 horas) e diário (até 30 dias) foram concluídos, complementando os mensais de um e seis meses. A [auditoria independente](../resultados/relatorios/quantizacao_timesnet_quatro_casos_20260927/auditoria_quantizacao_resolucoes.json) foi aprovada: 48 de 48 checkpoints novos de horário/diário reproduziram exatamente as previsões em CUDA, inclusive com alvos substituídos por NaN. Foram verificados 788 arquivos anteriores, com os resultados históricos preservados; a única atualização autorizada nesse conjunto foi o PDF, cuja [versão anterior de seis páginas está preservada em backup](../resultados/relatorios/quantizacao_timesnet_quatro_casos_20260927/fonte_6_paginas.pdf). O [PDF atualizado foi entregue com oito páginas](tabela_resultados_ghi_2024.pdf), após a aprovação da verificação visual.
+The hourly (up to 72 hours) and daily (up to 30 days) quantization runs are complete, complementing the one-month and six-month runs. The [independent audit](../resultados/relatorios/quantizacao_timesnet_quatro_casos_20260927/auditoria_quantizacao_resolucoes.json) verified 48 of 48 new hourly and daily checkpoints. Each reproduced its forecasts exactly on CUDA, even with the targets replaced by NaN. The audit checked 788 existing files and confirmed that the historical results were intact. The only authorized change to that set was the PDF update. The [original six-page version](../resultados/relatorios/quantizacao_timesnet_quatro_casos_20260927/fonte_6_paginas.pdf) remains available as a backup. The [updated eight-page report](tabela_resultados_ghi_2024.pdf) was delivered after a visual review.
 
-Em cada caso foram comparadas entradas sem quantização e com 64, 128 e 256 níveis, mantendo min-max e as configurações da TimesNet pura selecionadas anteriormente. A quantização foi aplicada somente a X, depois do min-max, no treino e na inferência. Alvos, pesos e previsões continuam contínuos. As épocas foram novamente escolhidas pela validação de 2023.
+Each task compared unquantized inputs with inputs quantized to 64, 128, and 256 levels. All variants retained min–max scaling and the previously selected standard TimesNet configurations. Only X was quantized, after min–max scaling, during both training and inference. Targets, weights, and predictions remained continuous. Epoch counts were selected again on the 2023 validation set.
 
-O horário preservou uma semente, 42. Diário e mensais usaram cinco sementes, 11/23/42/67/89, com média das previsões brutas antes do piso zero. O horário também mantém a máscara solar no pós-processamento. Na complementação, os controles horário e diário reproduziram exatamente as previsões anteriores: diferença máxima zero, tanto na validação quanto no teste.
+The hourly task retained a single seed, 42. The daily and monthly tasks used five seeds (11/23/42/67/89) and averaged raw predictions before applying a zero floor. The hourly task also retained the solar elevation mask during postprocessing. The hourly and daily controls reproduced earlier forecasts exactly, with a maximum difference of zero on both the validation and test sets.
 
-As escolhas de níveis foram feitas em 2023, antes dos novos refits e da avaliação de 2024. A coleta de 2019–2024 permanece nesta comparação. A ampliação do histórico é uma investigação posterior.
+Validation on 2023 data determined the quantization levels before the new refits and the 2024 evaluation. This comparison uses the 2019–2024 dataset. The longer historical record was the subject of a later investigation.
 
-## Resultados após a quantização
+## Quantization results
 
-Macro-MAE em W/m², no teste de 2024 e no horizonte cumulativo completo de cada caso:
+The table reports macro-MAE in W/m² on the 2024 test set across all forecast steps up to the full horizon for each task.
 
-| Caso | Sem quantização | 64 níveis | 128 níveis | 256 níveis | Escolha pela validação de 2023 |
+| Task | Unquantized | 64 levels | 128 levels | 256 levels | 2023 validation selection |
 |---|---:|---:|---:|---:|---|
-| Horário — 72 horas | 47,9144620 | 47,9255831 | 47,9044259 | 47,9178679 | 256 níveis |
-| Diário — 30 dias | 42,1707689 | 42,1655261 | 42,1674680 | 42,1742573 | 64 níveis |
-| Mensal — 1 mês | 13,8561432 | 13,7922178 | 13,9435512 | 13,9215176 | 256 níveis |
-| Mensal — 6 meses | 14,1974734 | 14,0761808 | 14,2175925 | 14,2058211 | 128 níveis |
+| Hourly — 72 hours | 47.9144620 | 47.9255831 | 47.9044259 | 47.9178679 | 256 levels |
+| Daily — 30 days | 42.1707689 | 42.1655261 | 42.1674680 | 42.1742573 | 64 levels |
+| Monthly — 1 month | 13.8561432 | 13.7922178 | 13.9435512 | 13.9215176 | 256 levels |
+| Monthly — 6 months | 14.1974734 | 14.0761808 | 14.2175925 | 14.2058211 | 128 levels |
 
-As casas adicionais tornam as pequenas diferenças visíveis; não representam uma afirmação de precisão estatística. Os deltas abaixo foram calculados com os valores completos dos arquivos.
+The extra decimal places make small differences visible without implying statistical precision. The differences below use the full-precision values from the source files.
 
-| Caso | Delta em 2024 da escolha feita em 2023 | Menor MAE observado entre as variantes em 2024 | Redução observada contra o controle |
+| Task | Change in 2024 test MAE for the 2023 selection | Lowest observed MAE in 2024 (W/m²) | Reduction vs. control at the observed minimum |
 |---|---:|---|---:|
-| Horário | +0,0034058 W/m² (+0,00711%) | 128 níveis: 47,9044259 | 0,0100361 W/m² (0,02095%) |
-| Diário | −0,0052427 W/m² (−0,01243%) | 64 níveis: 42,1655261 | 0,0052427 W/m² (0,01243%) |
-| Mensal 1 | +0,0653744 W/m² (+0,47181%) | 64 níveis: 13,7922178 | 0,0639254 W/m² (0,46135%) |
-| Mensal 6 | +0,0201191 W/m² (+0,14171%) | 64 níveis: 14,0761808 | 0,1212926 W/m² (0,85433%) |
+| Hourly | +0.0034058 W/m² (+0.00711%) | 47.9044259 (128 levels) | 0.0100361 W/m² (0.02095%) |
+| Daily | −0.0052427 W/m² (−0.01243%) | 42.1655261 (64 levels) | 0.0052427 W/m² (0.01243%) |
+| Monthly (1 month) | +0.0653744 W/m² (+0.47181%) | 13.7922178 (64 levels) | 0.0639254 W/m² (0.46135%) |
+| Monthly (6 months) | +0.0201191 W/m² (+0.14171%) | 14.0761808 (64 levels) | 0.1212926 W/m² (0.85433%) |
 
-Delta positivo significa aumento do erro. A coluna com o menor MAE observado no teste é descritiva e não redefine a escolha de 2023. Somente no diário a escolha feita na validação também foi a melhor observada no teste; nos outros três casos, a opção selecionada ficou ligeiramente pior que o controle em 2024.
+A positive change means the error increased. The lowest observed test MAE is descriptive and does not override the 2023 selection. Only the daily task had the same best variant in validation and testing. For the other three tasks, the selected variant performed slightly worse than the control in 2024.
 
-A quantização produziu alterações pequenas no horário e no diário, e ganhos abaixo de 1% mesmo nas melhores variantes mensais observadas retrospectivamente. Não houve ganho consistente entre as escolhas de validação e o teste. Não foi feito teste estatístico de significância, e os resultados não demonstram que a quantização removeu ruído ou que o histórico curto causou as diferenças.
+Quantization had little effect on hourly and daily forecasts. Even the best monthly variants identified retrospectively reduced MAE by less than 1%. Improvements on the validation set did not consistently carry over to the test set. The study did not test for statistical significance. These results do not establish that quantization removed noise or that the short historical record caused the differences.
 
-## Clipping e outros limites da comparação
+## Clipping and other limitations
 
-As entradas quantizadas são limitadas à faixa `[0, 1]`, enquanto o controle sem quantização preserva valores fora dessa faixa. A comparação inclui arredondamento e clipping. A saturação foi a mesma nos três números de níveis:
+Quantized inputs are clipped to `[0, 1]`. The unquantized control preserves values outside this range. The comparison therefore includes the effects of both rounding and clipping. The number of clipped input positions was identical across the three quantization settings.
 
-| Caso | Entradas saturadas na validação | Entradas saturadas no teste |
+| Task | Clipped inputs during validation | Clipped inputs during testing |
 |---|---:|---:|
-| Horário | 14/1.219.680 (0,001148%) | 14/1.219.680 (0,001148%) |
-| Diário | 0/1.226.400 | 328/1.230.050 (0,026666%) |
-| Mensal 1 | 24/1.440 (1,666667%) | 0/1.440 |
-| Mensal 6 | 9/840 (1,071429%) | 0/840 |
+| Hourly | 14/1,219,680 (0.001148%) | 14/1,219,680 (0.001148%) |
+| Daily | 0/1,226,400 | 328/1,230,050 (0.026666%) |
+| Monthly (1 month) | 24/1,440 (1.666667%) | 0/1,440 |
+| Monthly (6 months) | 9/840 (1.071429%) | 0/840 |
 
-Nos quatro casos, os diagnósticos indicam saturação zero nas entradas do ajuste e do refit. As contagens se referem a posições nas janelas sobrepostas, não a observações independentes. Sem uma variante adicional com apenas clipping, não se pode separar completamente seus efeitos dos efeitos do arredondamento na avaliação.
+Diagnostics showed no clipping during initial training or refitting for any of the four tasks. The counts refer to positions in overlapping windows, so they include repeated observations. Without an additional variant that applies only clipping, the evaluation cannot fully separate its effects from those of rounding.
 
-O ano de 2024 já havia sido observado antes destes novos experimentos, portanto a análise permanece retrospectiva. As localidades e os protocolos do artigo do Luís diferem dos nossos. Seu MAE não é uma meta diretamente comparável sob condições idênticas, e o artigo não documenta quantização nem confirma um horizonte direto de 60 meses.
+The 2024 results had already been examined before these experiments, making this a retrospective analysis. Luís’s paper uses different sites and protocols, so its MAE does not provide a benchmark under identical conditions. The paper neither documents quantization nor confirms a direct 60-month forecast horizon.
 
-## Mensagem anterior sobre a TimesNet — ainda não enviada
+## Earlier draft message about TimesNet (unsent)
 
-> Thales, terminei os testes de quantização da TimesNet nos quatro casos, com 64, 128 e 256 níveis, mantendo o min-max. No geral, o MAE mudou muito pouco.
+> Thales, I finished the TimesNet quantization tests for all four tasks. I kept min–max scaling and tested 64, 128, and 256 levels. Overall, MAE changed very little.
 >
-> No teste de 2024, o menor MAE no horário foi com 128 níveis: passou de 47,9145 pra 47,9044. No diário, foi com 64: de 42,1708 pra 42,1655. Nos mensais, 64 também teve o menor erro: 13,7922 no de um mês e 14,0762 no de seis meses, com reduções de 0,46% e 0,85%.
+> On the 2024 test set, the lowest hourly MAE came from 128 levels, down from 47.9145 to 47.9044. For daily forecasts, 64 levels gave the lowest MAE, down from 42.1708 to 42.1655. For monthly forecasts, 64 levels also gave the lowest errors, 13.7922 at one month and 14.0762 at six months, reductions of 0.46% and 0.85%, respectively.
 >
-> Só que esses são os melhores valores observados no teste. Os níveis foram escolhidos pela validação de 2023, e só no diário essa escolha também foi a melhor em 2024. Nos outros três casos, a configuração escolhida ficou um pouco pior que sem quantização. Então não apareceu uma melhora consistente.
+> Those are the best results observed on the test set. I selected the levels using the 2023 validation set. Only the daily selection also performed best in 2024. For the other three tasks, the selected configuration performed slightly worse than the unquantized control. I found no consistent improvement.
 >
-> Também conferi o histórico: nossa base vai de 2019 a 2024, com 2024 reservado pro teste, enquanto o artigo do Luís usa 1998–2022. É uma diferença pra investigar, mas os locais e a divisão dos dados também mudam. Ainda não dá pra afirmar que o histórico mais curto explica a diferença no MAE.
+> I also checked the date ranges. Our dataset covers 2019 to 2024, with 2024 reserved for testing. Luís’s paper covers 1998–2022. That difference is worth investigating, but the sites and the data split also differ. We can’t yet say whether the shorter record explains the difference in MAE.
 
-## Referências locais
+## Local references
 
-- `Downloads/1692342.pdf`: artigo do Luís, páginas 2–4 (método, dados e métricas).
-- `documentacao/OTIMIZACAO_TIMESNET_QUATRO_CASOS.md`: otimização anterior, sem quantização.
-- `documentacao/QUANTIZACAO_TIMESNET_MENSAL.md`: resultados mensais de quantização.
-- `codigo_fonte/coleta_e_preparacao/coletar_dados_horarios_nsrdb.py`: período padrão da coleta.
-- [Protocolo e resultados de horário/diário](QUANTIZACAO_TIMESNET_HORARIO_DIARIO.md).
-- [Comparação horária](../resultados/quantizacao_timesnet_resolucoes_20260927/hourly_72_extension/comparacao.csv).
-- [Comparação diária](../resultados/quantizacao_timesnet_resolucoes_20260927/daily_30/comparacao.csv).
-- [Comparação mensal de um mês](../resultados/quantizacao_timesnet_mensal_20260923/monthly_1/comparacao.csv).
-- [Comparação mensal de seis meses](../resultados/quantizacao_timesnet_mensal_20260923/monthly_6/comparacao.csv).
-- Os rankings, épocas e escolhas estão em `selecao_congelada.json` de cada uma das pastas acima. Os diagnósticos são `variantes/q64/diagnostico_selecao.json` e `diagnostico_refit.json`, com correspondentes arquivos em `q128` e `q256`.
+- Luís’s paper, `Downloads/1692342.pdf`, pages 2–4 (methods, data, and metrics).
+- Earlier optimization without quantization in `documentacao/OTIMIZACAO_TIMESNET_QUATRO_CASOS.md`.
+- Monthly quantization results in `documentacao/QUANTIZACAO_TIMESNET_MENSAL.md`.
+- Default collection period in `codigo_fonte/coleta_e_preparacao/coletar_dados_horarios_nsrdb.py`.
+- [Hourly and daily protocol and results](QUANTIZACAO_TIMESNET_HORARIO_DIARIO.md).
+- [Hourly comparison](../resultados/quantizacao_timesnet_resolucoes_20260927/hourly_72_extension/comparacao.csv).
+- [Daily comparison](../resultados/quantizacao_timesnet_resolucoes_20260927/daily_30/comparacao.csv).
+- [One-month comparison](../resultados/quantizacao_timesnet_mensal_20260923/monthly_1/comparacao.csv).
+- [Six-month comparison](../resultados/quantizacao_timesnet_mensal_20260923/monthly_6/comparacao.csv).
+- Each results directory above stores rankings, epoch counts, and selections in `selecao_congelada.json`. The diagnostic files are `variantes/q64/diagnostico_selecao.json` and `diagnostico_refit.json`, with corresponding files under `q128` and `q256`.

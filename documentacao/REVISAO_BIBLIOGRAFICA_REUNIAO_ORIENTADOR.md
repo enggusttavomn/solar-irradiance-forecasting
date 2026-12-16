@@ -1,411 +1,682 @@
-# Revisão bibliográfica e posicionamento do TCC
-
-## 1. Parecer sobre o mérito científico
-
-**O projeto tem uma base defensável para um TCC empírico, mas a evidência atual não basta para classificá-lo como uma nova solução superior à literatura.** Este é um julgamento técnico, não uma garantia de aprovação ou publicação. A principal força é a comparação rastreável entre configurações sob informação restrita; as principais fragilidades são a novidade ainda limitada, a pequena amostra mensal e a ausência de vantagem sobre os melhores baselines em parte importante dos casos.
-
-A pesquisa bibliográfica deve responder se a pergunta vale ser investigada, e não apenas fornecer citações para um vencedor escolhido. GHI-only e avaliação em diversas localidades já têm precedentes. O texto completo de Cabral et al. confirma, inclusive, previsão direta de 60 médias mensais, cinco anos à frente, em 40 localidades. Portanto, nem a ausência de meteorologia nem o longo horizonte mensal, isoladamente, distinguem o projeto.[^R6][^R9]
-
-**Recomendação: manter DilatedRNN como modelo focal a ser defendido pela relação entre erro e tamanho da configuração, com TimesNet como comparador principal e os demais modelos como controles indispensáveis.** A pergunta relevante é:
-
-> Uma rede recorrente dilatada compacta pode oferecer uma alternativa competitiva à modelagem periódica da TimesNet para previsão de GHI sem meteorologia auxiliar, e em quais resoluções e horizontes essa escolha é sustentada?
-
-O resultado favorável já observado é específico: DilatedRNN supera TimesNet no macro-MAE cumulativo terminal de três das quatro tarefas, usando menos parâmetros em todas as configurações. O contraste mensal de um passo é o mais convincente dentro desse par; as vantagens diária e de seis meses são inferiores a 1%. Isso sustenta uma preferência delimitada, não uma vitória geral nem uma explicação causal de que as dilatações produziram os ganhos.
-
-Os controles acrescentam uma restrição decisiva. Nas tarefas mensais concluídas, Informer obtém menor MAE que DilatedRNN, e a climatologia supera ambas. A conclusão sobre o conjunto completo ainda depende das execuções diária e horária dos novos modelos. Não se deve retirar esses concorrentes, trocar a métrica ou redefinir os quatro casos para preservar uma maioria favorável. A seção 6 reúne a avaliação crítica e as condições para fortalecer ou restringir a defesa.
-
-Nesta formulação, GHI é a única variável dinâmica preditora dos modelos neurais, mas permanecem o identificador estático de localidade e o pós-processamento astronômico horário. A simplicidade das entradas é uma característica do cenário de uso; ainda não demonstra menor custo operacional, transferência para localidades novas ou independência do dataset.
-
-## 2. Como a revisão foi feita e seus limites
-
-Data de consulta e atualização deste parecer: 12 de setembro de 2026.
-
-A busca dirigida combinou nomes das arquiteturas com `solar irradiance`, `GHI`, `solar radiation`, `solar forecasting`, `photovoltaic`, `short-term`, `long-term`, `univariate` e `GHI only`. Foram pesquisados os títulos exatos dos três trabalhos indicados pelo orientador e consultados registros de editoras, artigos originais e repositórios de autores. Buscas com variantes `DilatedRNN`, `Dilated RNN` e `dilated recurrent neural network` permitiram separar recorrência dilatada de convoluções dilatadas e de trabalhos que apenas citam a arquitetura.
-
-Na primeira rodada, pela manhã de 12/09, o acesso direto ao **Google Acadêmico não funcionou**: a abertura pelo navegador falhou e a consulta direta pelo mecanismo de pesquisa não pôde ser aberta. Essas buscas foram feitas pela pesquisa web e pelas fontes primárias listadas abaixo.
-
-Na segunda rodada, à tarde de 12/09, o Google Acadêmico respondeu às consultas por palavra-chave. As consultas, o número de resultados e os trabalhos incorporados estão na seção 4.1. A navegação por "Citado por" não funcionou no acesso automatizado, porque as entradas principais da DilatedRNN e da TimesNet não apareceram e surgiram versões duplicadas. A busca de citações foi feita, então, pelo grafo de citações da Semantic Scholar.
-
-Assim, este documento continua sendo uma **revisão dirigida e rastreável, não uma revisão sistemática exaustiva**. A ausência de um resultado nas consultas realizadas não comprova inexistência de literatura.
-
-Critérios de inclusão: relação experimental com irradiância/GHI ou potência solar; artigos originais das arquiteturas; estudos autoregressivos comparáveis; descrição suficiente para identificar alvo e informação disponível. Potência fotovoltaica foi mantida como evidência adjacente, nunca confundida com GHI. Trabalhos de carga elétrica, simples citações a DilatedRNN e convoluções dilatadas sem recorrência dilatada não contam como aplicação direta.
-
-Convenções da matriz:
-
-- **P**: registro oficial, resumo e/ou trechos de seções disponíveis; **FULL TEXT PENDENTE** para os detalhes não examinados.
-- **A**: texto aberto com seções metodológicas consultadas; não significa auditoria de reprodução do artigo.
-- **M**: somente metadados primários confirmados; **FULL TEXT PENDENTE**.
-- **NC**: não confirmado no material consultado. Não significa que o artigo não informa o campo.
-- Curto, médio e longo prazo são descrições contextuais. Os números de horas, dias ou meses têm prioridade sobre esses rótulos.
-
-## 3. Diagnóstico do repositório antes das alterações
-
-### 3.1 Fonte de verdade e preservação
-
-O manuscrito atual está em `artigos/revista_unificado/`, com `main.tex` e `supplementary_material.tex`. A base experimental canônica é `resultados/avaliacao_multirresolucao_corrigida_v2/`; a extensão horária referencia, em modo somente leitura, `resultados/avaliacao_horaria_timesnet_corrigida_retomavel/`.
-
-A inspeção encontrou as quatro tarefas concluídas. A tarefa diária já possui os vinte caches de quatro modelos × cinco sementes: não precisa ser repetida simplesmente porque um texto anterior a descrevia como pendente. Os hashes dos arquivos de entrada referenciados nos contratos das quatro tarefas foram conferidos e coincidem. O commit observado no diagnóstico foi `936d6970aece9175ac0d072456652ef05f531e8f`. Há alterações preexistentes e uma reorganização ampla preparada no índice; elas não pertencem a esta revisão e devem ser preservadas.
-
-A compilação atual confirma que a **Figura 6** é o painel de sete dias: rótulo `fig:seven_day_profiles` e arquivo `figures/perfis_sete_dias.png`. Uma compilação antiga numerava como Figura 6 os casos contrastantes, hoje Figura 5: rótulo `fig:contrasting_cases` e arquivo `figures/previsoes_casos_contrastantes.png`. Os dois arquivos foram preservados, evitando redesenhar a figura elogiada por causa de uma divergência de numeração entre versões. O plano antigo aberto na IDE trata de publicação no Overleaf e não substitui o pedido atual de pesquisa e desenvolvimento local. Nenhum comando de commit ou push foi executado nesta revisão; uma automação preexistente foi observada criando commits do artigo durante as edições.
-
-### 3.2 Matriz experimental encontrada
-
-| Tarefa | Alvo e resolução | Histórico | Saída e checkpoints | Sementes de modelos aprendidos |
-|---|---|---:|---|---|
-| `hourly_72_extension` | GHI horário | 336 horas | 72 horas; 24, 48 e 72 h | 42 |
-| `daily_30` | Média diária de GHI | 365 dias | 30 dias; 1, 3, 7, 14 e 30 d | 11, 23, 42, 67 e 89 |
-| `monthly_1` | Média mensal de GHI | 12 meses | 1 mês | 11, 23, 42, 67 e 89 |
-| `monthly_6` | Média mensal de GHI | 12 meses | 6 meses; checkpoints em 1, 3 e 6 meses | 11, 23, 42, 67 e 89 |
-
-Dez localidades aparecem em todas as tarefas: BYD Camaçari; Tesla Gigafactory Nevada; Tesla Gigafactory Texas; Hyundai Metaplant Georgia; Rivian Normal; Tesla Fremont Factory; Lucid AMP 1 Casa Grande; GM Factory Zero; Ford Rouge Electric Vehicle Center; BMW San Luis Potosí. São pontos NSRDB associados geograficamente a instalações industriais, não medições de sensores das fábricas, consumo industrial ou potência fotovoltaica.
-
-O treino horário usa origens de 2019–2022; as tarefas agregadas usam origens de 2020–2022, com histórico anterior para formar as janelas. A validação é 2023. Após a seleção, há refit com os dados admissíveis até 2023 e teste em 2024. As origens são cortadas para não deixar alvos atravessarem a fronteira de cada partição. Por localidade, o teste tem 363 origens horárias, 337 diárias, 12 mensais de um passo e sete mensais de seis passos. Estas últimas geram 42 previsões por localidade com alvos sobrepostos, e não 42 meses independentes.
-
-A normalização min–max é ajustada por localidade somente nos dados anteriores ao corte pertinente. Não há clipping superior na saída física; aplica-se piso zero. O horário também usa máscara noturna astronômica. Meteorologia independente adicionada aos casos ilustrativos é descritiva e posterior à seleção dos casos; não é entrada do preditor.
-
-### 3.3 Resultados já disponíveis
-
-Macro-MAE cumulativo no horizonte completo, em W/m². Horário: semente 42; demais: média das previsões das cinco sementes para modelos aprendidos. A média das métricas entre sementes é outra estatística e não deve ser confundida com o erro do ensemble.
-
-| Modelo | 72 horas | 30 dias | 1 mês | 6 meses |
-|---|---:|---:|---:|---:|
-| TimesNet | 52,48 | 44,08 | 13,89 | 14,46 |
-| DilatedRNN | 52,96 | 43,85 | 13,01 | 14,37 |
-| LSTM | 53,39 | 44,18 | 14,27 | 14,76 |
-| XGBoost | 50,50 | 43,93 | 14,82 | 14,72 |
-| Climatologia | Não consta na extensão horária | 45,51 | 12,57 | 13,03 |
-| Persistência | 58,11 | 60,28 | 35,09 | 91,89 |
-| Sazonal ingênuo | 65,90 | 58,78 | 16,94 | 18,00 |
-
-Rastreabilidade: cada coluna corresponde a `<tarefa>/metricas_macro.csv`, filtrando `particao=teste_2024`, `tipo_horizonte=cumulativo` e o horizonte terminal. O detalhamento está em `metricas_por_localidade.csv`; previsões são preservadas em `previsoes_teste.csv.gz`. Os valores não apresentados nesta síntese não estão ausentes do experimento.
-
-DilatedRNN vence TimesNet em três das quatro tarefas terminais por macro-MAE. O ganho relativo de um mês é 6,38%. Esse placar é descritivo, não um teste estatístico nem uma média de desempenho de problemas equivalentes. XGBoost vence o horizonte horário completo; a climatologia vence os dois horizontes mensais completos. A classificação também depende da métrica: no diário, XGBoost tem RMSE ligeiramente menor que DilatedRNN, apesar de MAE ligeiramente maior.
-
-As métricas canônicas atuais são MAE, RMSE, nRMSE = RMSE/média observada e R², calculadas por localidade e depois promediadas com pesos iguais. MSE deverá ser calculado das mesmas previsões e registrado em (W/m²)², sem redefinir as demais métricas. **Média dos RMSEs ao quadrado não é o macro-MSE**. Nos leads horários exatos 24, 48 e 72, o alinhamento atual seleciona horários noturnos; erro zero ali não demonstra habilidade meteorológica, e nRMSE/R² permanecem indefinidos quando seus denominadores são nulos.
-
-## 4. Matriz bibliográfica: alvo, tempo e informação
-
-Os identificadores levam às referências completas na seção 8. A tabela deve ser lida junto das pendências da seção 5; NC nunca foi preenchido por inferência.
-
-| ID / estudo | Modelo e alvo | Horizonte / resolução | GHI-only e variáveis externas | Imagens / decomposição | Abrangência e acesso |
-|---|---|---|---|---|---|
-| R1 Chang, 2017 | DilatedRNN; tarefas gerais | Não é estudo solar | Não aplicável | Não aplicável | Artigo fundador; P |
-| R2 Wu, 2023 | TimesNet; tarefas gerais | Curto/longo nas bases do artigo; não equivale a horizonte solar | Depende da tarefa | Representação 2D periódica interna; não é por si uma decomposição ICEEMDAN | Artigo fundador; P |
-| R3 Li, 2025 | TimesNet + T2T-ViT + fusão; GHI | Seis passos de 10 min, até 1 h | Não: histórico de irradiância + imagens | Sim / decomposição externa NC | Número de locais NC; P |
-| R4 Zhao, 2024 | ICEEMDAN–TimesNet; irradiância solar | 24, 48, 96 e 168 h; horário; histórico de 48 h | Não: sequências decompostas + meteorologia | Imagens NC / ICEEMDAN | Denver, Clark e Folsom; P |
-| R5 Gong, 2024 | TimesNet; GHI | 4 dias à frente; dados horários | Não: GHI mais temperatura, umidade, pressão atmosférica, velocidade do vento e cobertura de nuvens | NC / NC | Locais NC; P (resumo) |
-| R6 Guariso, 2020 | FF e LSTM; irradiância global | 1–12 h; horário; histórico de 24 h | Sim, formulação puramente autoregressiva | Não / não na formulação consultada | Como e transferência a outras estações; A |
-| R7 Cheng, 2021 | Convolução 1D + LSTM; irradiância | Dia seguinte até uma semana; horário diurno | Não: irradiância e meteorologia, inclusive previsões | Imagens NC / NC | Taiwan; número de estações NC; P |
-| R8 Zhu, 2024 | TimesNet, Informer, Transformer, Pyraformer; fatores ITI, IDA, STA e WC | Nove horizontes entre 10 min e 24 h; coleta nativa a cada minuto | Não no desenho multiparâmetro: 18 fatores ambientais/solares e combinações de entradas | NC / NC | Base experimental em Kunming, para estufa fotovoltaica; A, detalhes ainda pendentes |
-| R9 Cabral, 2026 | GPT-Neo e competidores; GHI | Histórico de 60 médias mensais → 60 meses, cinco anos, em saída direta | Sim, GHI quantizado em 128 níveis e normalizado; condicionamento da tarefa no LLM | Não no pipeline proposto / quantização, não decomposição empírica | 40 localidades; A, PDF publicado conferido |
-| R10 Smyl, 2026 | AQ-RNN com células recorrentes dilatadas; geração FV normalizada | 48 h; horário | Não é GHI: histórico FV + semana do ano + contexto entre regiões; sem meteorologia externa | Não / não na formulação descrita | 259 regiões europeias; preprint A |
-| R11 Yu, 2025 | TimesNet modificada; potência FV | 1, 3, 6 e 12 h; resolução NC | Não: parâmetros meteorológicos | NC / extração modificada, não equiparar a ICEEMDAN | Três datasets; P |
-| R12 Shi, 2026 | 2DTFM; irradiância | Modelagem multiescala; horizontes numéricos NC | Lista completa de entradas NC | NC / funções B-spline, não equiparar a decomposição empírica | Locais NC; P |
-
-### Matriz complementar: avaliação e relação com o TCC
-
-| ID | Partição, métricas e baselines confirmados | Contribuição / diferença relevante |
-|---|---|---|
-| R3 | Detalhamento de split, métricas e baselines: pendente | Combina duas modalidades para o intra-horário; não isola TimesNet sob a nossa entrada restrita. |
-| R4 | Comparações incluem Autoformer, DLinear e Informer; split e valores exatos pendentes | Demonstra uso solar anterior de TimesNet, mas acopla decomposição e meteorologia. |
-| R5 | O resumo informa MSE 0,198, MAE 0,259, RMSE 0,445 e R² 0,787, sem indicar a escala, e comparação com três modelos de longo prazo não nomeados; split pendente | Precedente de TimesNet para GHI em vários dias, com meteorologia. Não comparar esses erros com os nossos em W/m². |
-| R6 | Treino 2014–2017, validação 2018, teste 2019; persistência, persistência de 24 h e céu claro; lista completa de métricas NC | Precedente GHI-only e de transferência sem retreino. Impede novidade baseada apenas em entrada univariada ou múltiplos locais. |
-| R7 | Split e métricas completos pendentes | Semana à frente não é equivalente à média mensal; previsões meteorológicas mudam a informação disponível. |
-| R8 | MAE, MSE, RMSE, R²; cinco volumes de treino e quatro estações; coleta de 17/08/2021 a 16/08/2023; split e escala dos erros ainda não esclarecidos nos trechos examinados | Compara as quatro arquiteturas e condições sazonais. ITI é descrito como combinação de componentes de irradiância; não o equiparar automaticamente a GHI nem reutilizar os erros como ranking no nosso NSRDB. |
-| R9 | Algoritmo 5: sequência de 240 médias mensais, 120 treino + 60 validação + 60 teste. Tabela 6: contexto 60, saída 60, SMAPE/Adam, 500 épocas, seed 1. MAE, RMSE, R², JSD, OVC; inclui persistência, smart persistence, SARIMA e redes | Precedente muito próximo de GHI-only, NSRDB e longo prazo. GPT-Neo lidera MAE/RMSE/R² agregados; outro modelo lidera JSD/OVC. Não comparar esses erros numericamente com nossos horizontes de 1/6 meses. |
-| R10 | Treino anterior a 2010; validação 2010–2012; teste 2013–2015; CRPS e medidas quantílicas; ARIMA e Transformer entre baselines | Evidência solar de recorrência dilatada, mas célula, alvo probabilístico, dados e contexto diferem da DilatedRNN clássica usada aqui. |
-| R11 | RMSE e MAPE no material consultado; comparação com TimesNet original; split pendente | Avalia uma modificação em potência FV, não TimesNet compacta para GHI mensal. |
-| R12 | Split, métricas e protocolos detalhados pendentes | Já existe investigação explícita multiescala em irradiância. Não afirmar que multirresolução, genericamente, nunca foi estudada. |
-
-### 4.1 Busca complementar no Google Acadêmico (12/09/2026, tarde)
-
-| Consulta no Google Acadêmico | Filtro | Resultados | O que se aproveitou |
-|---|---|---:|---|
-| `"dilated recurrent" OR "dilated RNN" solar irradiance forecasting` | desde 2017 | 20 | Só R10 é previsão solar com recorrência dilatada |
-| `"dilated RNN" OR "DilatedRNN" photovoltaic OR GHI forecasting` | desde 2017 | 3 | Nenhuma aplicação direta; um caso descartado (seção 5) |
-| `"dilated LSTM" OR "dilated GRU" OR "dilated recurrent neural network" solar OR photovoltaic forecasting` | desde 2017 | cerca de 36 | Nenhuma aplicação direta à irradiância |
-| `"Attention-Dilated LSTM"` | sem filtro | 4 | Leva a Molu et al. (2024), que usa convolução dilatada |
-| `TimesNet "solar irradiance" OR "global horizontal irradiance" forecasting` | desde 2023 | cerca de 123 | Confirma R4 e R5; acrescenta R13 |
-| `TimesNet photovoltaic power forecasting` | desde 2023 | cerca de 511 | Maioria em potência FV, com decomposição ou fusão |
-| `univariate "global horizontal irradiance" deep learning forecasting "without meteorological"` | desde 2020 | 6 | Nenhum precedente GHI-only novo com desenho comparável |
-
-Busca de citações na Semantic Scholar, 12/09:
-
-- **Chang et al. (2017), R1:** 355 citações indexadas. Só dois títulos tratam de potência FV. Izadi et al. (2026, Energy and AI, DOI 10.1016/j.egyai.2026.100890) usam CNN–GRU com imagens do céu, sem recorrência dilatada no resumo. Julaiti et al. (2026, ICCMS, DOI 10.1109/ICCMS69991.2026.11642670) não têm resumo indexado; o título descreve fusão XGBoost–Transformer.
-- **Zhao et al. (2024), R4:** 62 citações, das quais 28 com solar ou FV no título. Daí vieram R14 a R18.
-- **Li et al. (2025), R3:** 6 citações, entre elas Cabral et al. (R9). Nenhum novo trabalho de TimesNet em GHI.
-- **Gong et al. (2024), R5:** 3 citações, nenhuma sobre irradiância.
-
-Novos trabalhos incorporados, nas mesmas colunas da matriz principal:
-
-| ID / estudo | Modelo e alvo | Horizonte / resolução | GHI-only e variáveis externas | Imagens / decomposição | Abrangência e acesso |
-|---|---|---|---|---|---|
-| R13 Wei, 2026 | Fusão multimodal em dois ramos; GHI | Curto prazo; valores NC | Não: GHI histórico, imagens de satélite e camada de irradiância extraterrestre | Sim / NC | Locais NC; P (resumo via Google Acadêmico). Apareceu na busca por TimesNet, mas o resumo não cita TimesNet |
-| R14 Umar, 2026 | CSI-DECOB-Ensemble, com 15 submodelos e atenção cruzada com céu claro; irradiância | 1 a 15 dias; diária | NC: o resumo cita dinâmica atmosférica histórica e potencial futuro de céu claro | Não / não | Abu Dhabi, Aswan, Islamabad e Longreach; comparação com boosting e PatchTST; P (periódico aberto, texto não examinado) |
-| R15 Li, 2026 | Árvore de decisão, RF, GBRT, Naive Bayes, regressão linear e média do conjunto; GHI | Mensal; antecedência NC | Não: previsões do modelo climático JMA/MRI-CPS3 e reanálise ERA5 | Não / EOF para escolher preditores | Estações na China; validação de 02/2022 a 01/2024; P |
-| R16 Ayata, 2026 | ARIMA, SARIMA, SES e Holt-Winters; irradiação global horizontal | Resolução e horizonte NC | NC: o resumo cita parâmetros meteorológicos históricos e sazonais | Não / não | Hakkâri, Türkiye, 2019–2022; grid search e validação K-fold; P |
-| R17 Chen, 2025 | Informer modificado e interpretável; GHI | NC | NC | NC / NC | M; FULL TEXT PENDENTE |
-| R18 Yu W., 2025 | TimesNet e AT-Informer-AT em paralelo; potência FV | Curto prazo; valores NC | NC | NC / NC | M; FULL TEXT PENDENTE |
-| R19 Zhang, 2026 | Cross-Unet, Transformer codificador–decodificador; potência FV | 4 h a 7 dias; 15 min | Não: histórico de geração com NWP, irradiância de satélite ou previsão de modelo meteorológico de IA | Não / não | Cinco usinas no norte da China e na Austrália central; dez redes e referências operacionais como baselines; P |
-
-**Consequências para o TCC:**
-
-- **DilatedRNN:** depois das duas rodadas, continua sem registro de aplicação da DilatedRNN clássica à previsão de GHI. A comparação DilatedRNN × TimesNet com entrada restrita ao GHI não foi encontrada no material examinado. Deve ser descrita como "não encontrada nas buscas", nunca como inédita.
-- **TimesNet:** é precedente solar consolidado, quase sempre com meteorologia, decomposição, imagens ou combinada a Informer (R4, R5, R18). Usá-la como comparadora compacta, só com GHI, é diferença de desenho, não novidade de aplicação.
-- **GHI-only:** não surgiram precedentes além de R6 e R9. R19 funde o histórico de geração FV com previsões meteorológicas numéricas, de satélite ou de modelo de IA e supera dez redes de referência, mas o resumo não isola quanto do ganho vem das previsões. Isso reforça tratar o GHI-only como cenário de uso com menos dados, e não como vantagem de acurácia.
-- **Baselines:** R16 mostra ARIMA e SARIMA ainda em uso para irradiação, o que apoia incluir ARIMA. R14 e R15 são precedentes diário e mensal, ambos com entradas externas e comparados com modelos mais simples.
-
-## 5. O que já podemos afirmar — e o que falta ler
-
-### TimesNet e os três artigos do orientador
-
-Os três registros foram localizados com DOI. R3 comprova fusão com imagens; R4 confirma que as sequências de irradiância decompostas são combinadas com meteorologia. **R4 não deve ser descrito como GHI-only.** Em R5, o resumo indexado na Semantic Scholar (CorpusId 271246471), consultado em 12/09, confirma previsão de GHI quatro dias à frente a partir de dados horários. As entradas incluem temperatura, umidade, pressão atmosférica, velocidade do vento e cobertura de nuvens, e há comparação com três modelos. O horizonte de quatro dias e a lista de variáveis, antes não adotados, passam a ter fonte. Localidades, split e nomes dos modelos comparados continuam dependentes do texto completo. [R3](https://www.sciencedirect.com/science/article/pii/S0960148124022602), [R4](https://www.sciencedirect.com/science/article/pii/S096014812301621X), [anais de R5](https://www.proceedings.com/content/075/075354webtoc.pdf).
-
-Esses precedentes descartam a narrativa de primeira aplicação solar da TimesNet. A busca de 12/09 à tarde ampliou esse quadro com TimesNet combinada a Informer em potência FV e com Informer modificado para GHI (seção 4.1). Ainda permitem investigar a comparação controlada com recorrência dilatada sem acrescentar os módulos e entradas utilizados nesses estudos. Trata-se de uma diferença de desenho experimental; não é uma demonstração de que entradas restritas sejam mais precisas.
-
-### DilatedRNN: resposta por tipo de aplicação
-
-Não foi confirmado, nas buscas realizadas, um artigo experimental que aplique inequivocamente a **DilatedRNN clássica de Chang** à previsão direta de GHI e cubra o nosso conjunto de tarefas. A resposta para curto, médio, longo prazo, multi-step e múltiplos locais permanece “não confirmado nesta busca”, e não “não existe”. Na rodada de 12/09 à tarde, os 20 resultados do Google Acadêmico para recorrência dilatada e irradiância solar e os 36 para LSTM/GRU dilatadas em solar ou FV não trouxeram aplicação direta além de R10. Na Semantic Scholar, as 355 citações indexadas do artigo de Chang incluem só dois trabalhos de potência FV. O resumo disponível de um deles não usa recorrência dilatada, e o do outro não está indexado (seção 4.1). [Artigo original R1](https://proceedings.neurips.cc/paper_files/paper/2017/hash/32bb90e8976aab5298d5da10fe66f21d-Abstract.html).
-
-Há, entretanto, evidência próxima e importante em R10: recorrência dilatada para previsões probabilísticas de geração fotovoltaica em múltiplas regiões, 48 horas à frente. O trabalho é um **preprint**, não uma publicação de periódico confirmada. A célula modificada, o contexto entre regiões e o alvo FV impedem classificá-lo como uma reprodução da nossa DilatedRNN, mas tornam incorreto dizer que recorrência dilatada nunca foi utilizada em energia solar. A lista do autor o identifica como submetido; o nome de periódico no template não comprova aceite. [Preprint R10](https://arxiv.org/html/2602.05660v1), [lista do autor](https://gdudek.el.pcz.pl/publications).
-
-Dois controles negativos ilustram a triagem: o artigo de Castillo-Rojas et al. sobre previsão FV com redes recorrentes e rasas cita DilatedRNN, mas a formulação experimental consultada usa LSTM/GRU e MLP; o trabalho de Choi sobre redes de atenção recorrente dilatada prevê **carga elétrica**, não GHI. Não contam como aplicações diretas. [Castillo-Rojas et al., DOI 10.3390/en16135093](https://www.mdpi.com/1996-1073/16/13/5093), [Choi, DOI 10.7557/18.5136](https://septentrio.uit.no/index.php/nldl/article/view/5136).
-
-A rodada de 12/09 à tarde acrescentou três casos da mesma natureza. Molu et al. (2024) chamam o modelo de "Attention-Dilated LSTM", mas o resumo descreve LSTM com atenção e **convoluções** dilatadas para irradiância em Douala. Um artigo da Applied Sciences sobre detecção de ataques em comunicação FV aparece na busca por Dilated RNN, mas propõe um Transformer. Chen et al. (2024) combinam LSTM e CNN–BiLSTM com atenção para potência FV. Nenhum deles aplica recorrência dilatada à previsão de irradiância. [Molu et al., DOI 10.1016/j.rineng.2024.102461](https://doi.org/10.1016/j.rineng.2024.102461), [Applied Sciences, DOI 10.3390/app14219820](https://doi.org/10.3390/app14219820), [Chen et al., DOI 10.11930/j.issn.1004-9649.202406005](https://doi.org/10.11930/j.issn.1004-9649.202406005).
-
-### GHI-only já tem precedentes
-
-Guariso et al. declaram uma abordagem autoregressiva e avaliam transferência para outras estações. Cabral et al. apresentam uma abordagem GHI-only em diversas localidades. Logo, menor necessidade de sensores e covariáveis é uma característica de implantação a estudar, **não uma novidade exclusiva deste projeto**. [R6](https://www.mdpi.com/1996-1073/13/15/3987), [R9](https://www.sciencedirect.com/science/article/pii/S0038092X26006535).
-
-Redação adequada: “menor dependência de variáveis meteorológicas auxiliares”. Evitar “independente do dataset”, “dispensa dados externos em qualquer etapa”, “generaliza automaticamente” e “mais robusto por ser univariado”. O modelo continua dependente da qualidade e representatividade do histórico, da resolução, dos locais de treinamento e do regime climático.
-
-### Pendências para consulta pela biblioteca/VPN
-
-| Prioridade | Texto | O que confirmar antes de acrescentar detalhes ao artigo |
-|---|---|---|
-| Alta | R5 Gong — FULL TEXT PENDENTE | Horizonte de 4 dias, resolução horária, variáveis e métricas já confirmados pelo resumo. Faltam histórico, localidades, se as variáveis são observadas ou previstas, split, nomes dos três modelos comparados e escala dos erros. |
-| Alta | R3 Li — FULL TEXT PENDENTE | Dataset/localidades, alinhamento GHI–imagens, demais entradas, split e comparação isolando os módulos. |
-| Alta | R4 Zhao — FULL TEXT PENDENTE | Lista de covariáveis; observadas versus previstas; execução causal da decomposição; fronteiras do split; métricas e comparação sem ICEEMDAN. |
-| Esclarecimento, não falta de PDF | R9 Cabral — texto publicado disponível localmente | Confirmados cinco anos, resolução mensal e split 120/60/60. Confirmar com os autores os extremos do período descrito como 1998–2018 versus 240 meses e o ajuste de normalização por partição antes de uma reprodução. |
-| Esclarecimento, não falta de PDF | R8 Zhu — cópia completa disponível em repositório institucional de autor | Confirmados Kunming, coleta minuto a minuto e período 2021–2023. Ainda esclarecer split por tarefa, escala/normalização dos erros, definição operacional de ITI e disponibilidade temporal de cada covariável. |
-| Média | R11 e R12 — FULL TEXT PENDENTE | Entradas, cortes temporais, horizontes/resoluções, papel exato da TimesNet e disponibilidade de dados/código. |
-
-Em R10, confirmar a convenção de corte do refit antes de reproduzir o experimento; a redação é ambígua, não prova vazamento.
-
-### Textos completos que refinaram a comparação
-
-Em R9, a cópia de `documentacao/materiais_de_referencia/article_thales.pdf` contém título, autores, DOI, identificação do periódico e aceite em 26/07/2026 compatíveis com o registro publicado. As páginas 9–10 e o Algoritmo 5 confirmam horizonte de **cinco anos**, não cinco dias, e amostragem mensal. A Tabela 6 informa contexto e saída de 60 meses; a Tabela 9 compara os resultados em 40 localidades. Trata-se de um precedente próximo o suficiente para exigir uma contribuição além de GHI-only e longo prazo. A aparente diferença entre o intervalo civil citado e a contagem de meses permanece como dúvida de reprodução, não como acusação de erro experimental.[^R9]
-
-Em R8, as seções 2.1–2.2, páginas 4–5, confirmam uma base experimental em Kunming, com coleta a cada minuto por dois anos. O estudo mistura variáveis ambientais e fatores solares e não equivale a nossa previsão direta de GHI. O texto está disponível, mas acesso ao PDF não significa que todas as ambiguidades metodológicas estejam resolvidas. As unidades e a escala dos erros precisam ser esclarecidas antes de qualquer comparação quantitativa.[^R8]
-
-## 6. Comparação científica e escolha do foco
-
-| Dimensão | DilatedRNN neste projeto | TimesNet neste projeto |
-|---|---|---|
-| Ideia central | Recorrência com ligações dilatadas | Periodicidade e transformação temporal 2D |
-| Literatura solar | Aplicação clássica direta não confirmada nesta busca; há recorrência dilatada FV adjacente | Aplicações solares confirmadas, inclusive multimodais e com decomposição |
-| Evidência atual | Menor MAE terminal diário e mensal que TimesNet; destaque em um mês | Menor MAE terminal horário que DilatedRNN; também vence alguns checkpoints intermediários |
-| Limitação da preferência | Climatologia melhor no mensal; diferenças pequenas em duas tarefas | XGBoost melhor no horário; não há vantagem geral do backbone |
-| Complexidade | Menos parâmetros nas configurações atuais | Mais parâmetros nas configurações atuais; implementação compacta, não reprodução literal de todos os detalhes oficiais |
-| Custo computacional | Menos parâmetros não prova menor tempo/energia | FFT e convoluções não provam maior ou menor custo sem medição |
-| Dependência de entrada | Histórico GHI + identidade estática de localidade | Mesmo conjunto informacional admissível |
-| Novidade defensável | Evidência comparativa no desenho específico, não invenção da arquitetura | Avaliação sob restrição informacional e comparação comum, não primeira aplicação solar |
-
-A hipótese de trabalho é que **uma configuração recorrente dilatada compacta pode preservar ou melhorar o desempenho frente à TimesNet sem ampliar as entradas dinâmicas**. Essa hipótese dá um modelo focal à investigação, mas admite refutação. Os resultados não isolam causalmente o efeito da dilatação: resolução, horizonte, tamanho amostral, normalização e capacidade variam entre tarefas ou configurações.
-
-### 6.1 Avaliação do projeto diante da literatura
-
-As avaliações abaixo são juízos técnicos apoiados nos artigos citados e no protocolo auditado, não notas de uma banca nem previsões de aceite editorial.
-
-| Critério | Evidência relevante | Parecer e consequência |
-|---|---|---|
-| Relevância da pergunta | Previsão autoregressiva e seleção entre alternativas simples e complexas já são problemas tratados por Guariso; entradas adicionais aparecem nos trabalhos TimesNet indicados.[^R6][^R3][^R4][^R5] | Pergunta pertinente: esclarecer quando uma configuração compacta é suficiente em um cenário sem meteorologia auxiliar. Não demonstramos benefício econômico industrial. |
-| Novidade de entrada | Guariso e Cabral já utilizam histórico de irradiância sem outras variáveis meteorológicas.[^R6][^R9] | GHI-only não é novidade isolada. Sua relevância é delimitar disponibilidade de informação, não estabelecer superioridade. |
-| Novidade de horizonte e geografia | Cabral já avalia 60 passos mensais em 40 localidades; Shi investiga explicitamente modelagem multiescala.[^R9][^R12] | Dez localidades e quatro tarefas não bastam como lacuna. Nossos horizontes não são mais longos que todos os precedentes. |
-| Novidade da arquitetura | Chang já propõe DilatedRNN; Smyl usa recorrência dilatada modificada em FV.[^R1][^R10] | Arquitetura não é nova. A aplicação clássica direta ao GHI ainda não foi confirmada nesta busca, mas isso não autoriza ineditismo. |
-| Qualidade da comparação | Mesmas chaves de origem/alvo, cortes, pós-processamento e métricas; cinco sementes diárias/mensais e controles simples preservados. | Ponto forte do trabalho. A auditabilidade torna diferenças verificáveis; a busca de hiperparâmetros e a capacidade não foram equalizadas. |
-| Tamanho e estabilidade do ganho | Três vitórias terminais contra TimesNet, mas duas margens menores que 1%; vantagem mensal de um passo mais consistente entre sementes. | Há evidência para uma preferência específica. A maioria numérica não prova uma vantagem ampla ou estatisticamente estabelecida. |
-| Utilidade frente às melhores alternativas | Climatologia lidera os casos mensais; Informer tem menor MAE mensal que DilatedRNN. | Impede recomendar DilatedRNN como melhor opção geral por acurácia. A relação erro–tamanho precisa ser discutida contra esses controles, não somente contra TimesNet. |
-| Validade externa | Um ano de teste, mesmos locais no treino/teste, alvos NSRDB, poucas origens mensais e sobreposição de alvos. | Não demonstramos desempenho em sensores, anos futuros ou localidades inéditas. Essas limitações afetam a força da contribuição. |
-
-**Síntese:** o mérito mais sólido é empírico e incremental. Há um problema pertinente e um protocolo aproveitável; ainda não há comprovação de avanço de estado da arte. O resultado pode sustentar um TCC consistente e motivar um artigo, mas a suficiência para um periódico depende do recorte, da evidência adicional e da avaliação editorial.
-
-### 6.2 O que os trabalhos mais próximos deixam em aberto
-
-Não encontrar a combinação exata de dois nomes de modelos, dez cidades e quatro horizontes não é, por si só, uma lacuna relevante. O contraste com a literatura deve mostrar qual decisão fica mais bem informada.
-
-| Precedente | Sobreposição com o projeto | Diferença que merece investigar, sem transformar diferença em prova de novidade |
-|---|---|---|
-| Guariso, R6 | Histórico de irradiância, múltiplos passos, redes recorrentes e baselines; há transferência entre estações. | Avaliar se outra estrutura de memória oferece vantagem nas nossas tarefas agregadas e configurações compactas. Não reivindicar primeiro estudo autoregressivo ou multissítio. |
-| Li, Zhao e Gong, R3–R5 | TimesNet em previsão solar. | Investigar o comparador TimesNet sob entrada restrita, sem atribuir ao backbone isolado ganhos publicados com fusão, meteorologia ou decomposição. Não concluímos que a restrição de entrada melhora o erro. |
-| Zhu, R8 | Comparação TimesNet, Informer e Transformer; horizontes e condições variadas. | Verificar robustez em outros locais e tarefas diárias/mensais, distinguindo nosso GHI dos fatores ITI/IDA/STA/WC do estudo. Comparar vários modelos já é precedente, não contribuição suficiente por si só. |
-| Cabral, R9 | GHI-only, NSRDB, múltiplos climas, concorrentes fortes e previsão mensal. | Examinar uma alternativa com configuração pequena e uma comparação focada em recorrência versus periodicidade. Não usar menor contagem de parâmetros entre artigos como prova de menor tempo ou de melhor compromisso global. |
-| Smyl, R10 | Recorrência dilatada sem meteorologia externa em um problema solar. | Avaliar a versão clássica compacta em GHI determinístico, distinguindo-a do alvo FV probabilístico e da arquitetura com contexto regional. |
-| Shi, R12 | Estrutura temporal multiescala e representação de padrões. | Separar uma comparação empírica de configurações de uma proposta arquitetural com representação funcional. Quatro tarefas não demonstram, sozinhas, um mecanismo multiescala melhor. |
-
-### 6.3 Força real da defesa da DilatedRNN
-
-O critério mantido é o macro-MAE cumulativo no horizonte completo de cada tarefa, sem média de erros entre resoluções. Os percentuais são calculados a partir dos valores não arredondados em `metricas_macro.csv`; a contagem de parâmetros está em `artigos/revista_unificado/tables/model_capacity.tex`.
-
-| Tarefa terminal | TimesNet / DilatedRNN, MAE em W/m² | Vantagem relativa da DilatedRNN frente à TimesNet | Parâmetros TimesNet / DilatedRNN | Interpretação |
-|---|---:|---:|---:|---|
-| 72 horas | 52,48 / 52,96 | −0,91% | 27.009 / 3.096 | A configuração dilatada é menor, mas perde por MAE. Horário tem só uma semente. |
-| 30 dias | 44,08 / 43,85 | +0,51% | 13.725 / 2.382 | Vantagem pequena; vence três de cinco pares de sementes. TimesNet vence os checkpoints diários anteriores. |
-| 1 mês | 13,89 / 13,01 | +6,38% | 2.758 / 1.889 | Evidência mais forte dentro do par: quatro de cinco sementes e seis de dez locais favoráveis. |
-| 6 meses | 14,46 / 14,37 | +0,62% | 2.823 / 1.974 | Vantagem pequena e exploratória; quatro de cinco sementes e sete de dez locais favoráveis. |
-
-Os dois casos mensais usam a mesma família de dados agregados e alvos sobrepostos em 2024; não são duas demonstrações independentes de generalização. O resultado “três de quatro” é descritivo e não equivale a probabilidade de vitória de 75% em aplicações futuras.
-
-No mensal de um passo, a DilatedRNN tem aproximadamente 31,51% menos parâmetros treináveis que TimesNet. Esse é um argumento mensurado de tamanho, não de rapidez, energia ou memória de execução. Também não prova equivalência a modelos com outras capacidades ou resultados de outros datasets.
-
-Nos controles mensais concluídos, os macro-MAEs são:
-
-| Modelo | 1 mês | 6 meses |
-|---|---:|---:|
-| Climatologia | 12,57 | 13,03 |
-| Informer | 12,85 | 13,88 |
-| DilatedRNN | 13,01 | 14,37 |
-| TimesNet | 13,89 | 14,46 |
-
-Esses resultados são das previsões finais dos casos mensais, não de testes rápidos. Fonte: previsões canônicas e `resultados/avaliacao_baselines_revisao_20260912/{monthly_1,monthly_6}/informer/`, verificadas por contratos, manifestos e igualdade dos alvos. A superioridade do Informer aqui é por **MAE**; no mensal de um passo, DilatedRNN ainda apresenta RMSE menor que Informer. Nenhum dos dois supera a climatologia nesse resumo mensal.
-
-**Conclusão defendível hoje:** entre as duas configurações focais, a DilatedRNN é preferível pelo macro-MAE terminal diário/mensal e pelo menor número de parâmetros, sobretudo no mensal de um passo. **Conclusão não defendível hoje:** a DilatedRNN é o melhor modelo do estudo ou a solução mais eficiente disponível para GHI.
-
-### 6.4 O que falta para fortalecer a contribuição
-
-| Prioridade | Evidência necessária | Por que altera o julgamento | Situação |
-|---|---|---|---|
-| Imediata | Completar e consolidar os modelos já solicitados em todas as tarefas. | Verifica se o vencedor focal continua competitivo com alternativas reais. | ARIMA completo; novas redes mensais completas; redes diária/horária ainda não consolidadas. |
-| Imediata | Apresentar magnitude dos ganhos, locais, sementes e baselines no texto principal. | Evita transformar margens pequenas ou um subconjunto de comparadores em superioridade geral. | Resultados focais disponíveis; extensão em andamento. |
-| Bibliográfica | Conferir Li, Zhao e principalmente Gong em texto completo. | Fecha a comparação de informação disponível e protocolo; delimita a possível novidade de aplicação. | FULL TEXT PENDENTE. Não impede os juízos já sustentados pelos demais precedentes. |
-| Alta para uma alegação de eficiência | Medir treino, inferência e pico de memória em condições comparáveis. | Permite testar o compromisso erro–custo além do número de parâmetros. | Ainda não medido de forma comum. Não usar duração de execuções concorrentes como ranking justo. |
-| Alta para robustez | Avaliar outros períodos por backtesting temporal e, idealmente, um teste futuro ainda não utilizado nas decisões. | Verifica se a vantagem persiste fora de 2024. | Extensão proposta, não executada. Um backtest retrospectivo não se torna teste cego novo. |
-| Alta para explicar o mecanismo | Ablação com e sem dilatação, controlando capacidade, normalização e seleção na validação. | Testa se as conexões dilatadas contribuem, em vez de apenas o nome da rede. | Extensão proposta, não executada; manter o experimento atual intacto. |
-| Condicional à alegação | GHI-only versus covariáveis disponíveis na emissão; avaliação em locais não vistos; desempenho diurno. | Necessários para alegar vantagem de entradas, transferência ou qualidade durante horas de geração. | Não demonstrados pelo protocolo atual. |
-
-Não é necessário transformar todas essas extensões em requisitos para concluir o TCC. O texto deve corresponder ao nível de evidência: aplicação comparativa incremental pode ser defendida com limites claros; eficiência, superioridade robusta e mecanismo causal exigem verificações adicionais.
-
-### 6.5 Rumo recomendado e condições de revisão
-
-Manter o projeto e a DilatedRNN como foco científico **provisório**, com a pergunta erro–tamanho acima, sem alterar dados ou hiperparâmetros para produzir um vencedor. As quatro tarefas permanecem no relato; eventual ênfase no mensal de um passo será justificada como o resultado mais forte observado, não como um novo teste confirmatório escolhido depois de ver os erros.
-
-Se o conjunto completo confirmar que a DilatedRNN é competitiva e sua menor configuração for útil, a escrita poderá defender essa escolha nas condições delimitadas. Se outros modelos a dominarem nos critérios relevantes, a recomendação de uso precisa mudar: ela poderá continuar como objeto de estudo, mas não como vencedora principal. Nesse caso, o projeto ainda produz conhecimento sobre os limites da arquitetura e da previsão baseada somente no histórico.
-
-Essa avaliação combina novidade, literatura, desempenho, estabilidade, tamanho e relevância. Uma maioria favorável ajuda a defesa, mas não substitui a demonstração de que a pergunta acrescenta conhecimento.
-
-## 7. Continuação prática autorizada
-
-### Experimentos e rastreabilidade
-
-Persistência, sazonal ingênuo e LSTM já existem e serão mantidos; XGBoost e climatologia não serão retirados. Faltam **ARIMA, GRU, Transformer vanilla e Informer** na matriz canônica. A extensão deverá abranger dez localidades e todos os checkpoints das quatro tarefas; modelos neurais usarão a semente 42 no horário e as cinco sementes nas demais tarefas. ARIMA é determinístico para uma configuração e não receberá desvio padrão artificial de sementes.
-
-Os novos resultados deverão ficar em um diretório separado. As previsões antigas serão lidas e alinhadas pelas chaves, sem treinamento redundante ou sobrescrita dos arquivos canônicos. Contratos registrarão configurações, sementes, hashes de entradas/código, cortes, versões e seleção por validação. Testes rápidos serão marcados como não publicáveis. Informer deverá incluir atenção ProbSparse, distilação e decodificação em uma passagem; um Transformer com outro nome não atende ao pedido.
-
-O protocolo de dados e avaliação permanece igual. Hiperparâmetros novos deverão ser declarados antes de examinar seus erros de teste. Seleção e early stopping usarão somente 2023; refit usará o número de épocas selecionado. Nenhuma previsão meteorológica ou alvo futuro será acrescentado às entradas. Falhas de ajuste serão registradas, não substituídas silenciosamente por resultados de outro método.
-
-### Escrita do artigo
-
-Depois deste diagnóstico, atualizar `sections/01_introduction.tex`, `sections/02_related_work.tex`, `references.bib` e a matriz em `tables/literature_review.tex`, com as alegações limitadas ao material efetivamente confirmado. Ajustar a pergunta de pesquisa e as contribuições para a comparação sob informação restrita. Não utilizar resultados de outros artigos como se fossem ensaios neste dataset.
-
-Depois das execuções verificadas, atualizar protocolo, modelos, métricas, tabelas, resumo, resultados, limitações e conclusão. Incluir melhores e segundos melhores apenas entre valores realmente comparáveis. A Figura 6 será preservada; eventuais novas tabelas não exigem redesenhá-la. Compilar o artigo e o suplemento e inspecionar a diagramação. Não mexer no material EA019/da disciplina, excluído do escopo pelo pedido posterior do usuário.
-
-Trabalhos futuros que continuam pertinentes: teste em anos adicionais e localidades não vistas; maior diversidade climática e bases independentes; comparação controlada GHI-only versus meteorologia disponível na emissão; medição de tempo e memória; ablações de capacidade e normalização; análise diurna. Não chamar de “futuro” um baseline já executado nesta continuação.
-
-## 8. Referências rastreáveis
-
-**R1.** Chang, S.; Zhang, Y.; Han, W.; Yu, M.; Guo, X.; Tan, W.; Cui, X.; Witbrock, M.; Hasegawa-Johnson, M.; Huang, T. S. (2017). *Dilated Recurrent Neural Networks*. Advances in Neural Information Processing Systems 30. DOI não identificado; [anais oficiais](https://proceedings.neurips.cc/paper_files/paper/2017/hash/32bb90e8976aab5298d5da10fe66f21d-Abstract.html); [versão dos autores](https://arxiv.org/abs/1710.02224).
-
-**R2.** Wu, H.; Hu, T.; Liu, Y.; Zhou, H.; Wang, J.; Long, M. (2023). *TimesNet: Temporal 2D-Variation Modeling for General Time Series Analysis*. ICLR. DOI da conferência não identificado; [registro oficial](https://openreview.net/forum?id=ju_Uqw384Oq); [texto dos autores](https://arxiv.org/abs/2210.02186).
-
-**R3.** Li, H.; Ma, G.; Wang, B.; Wang, S.; Li, W.; Meng, Y. (2025). *Multi-modal feature fusion model based on TimesNet and T2T-ViT for ultra-short-term solar irradiance forecasting*. Renewable Energy 240, 122192. DOI [10.1016/j.renene.2024.122192](https://doi.org/10.1016/j.renene.2024.122192). [Editora](https://www.sciencedirect.com/science/article/pii/S0960148124022602). FULL TEXT PENDENTE.
-
-**R4.** Zhao, H.; Huang, X.; Xiao, Z.; Shi, H.; Li, C.; Tai, Y. (2024). *Week-ahead hourly solar irradiation forecasting method based on ICEEMDAN and TimesNet networks*. Renewable Energy 220, 119706. DOI [10.1016/j.renene.2023.119706](https://doi.org/10.1016/j.renene.2023.119706). [Editora](https://www.sciencedirect.com/science/article/pii/S096014812301621X). FULL TEXT PENDENTE.
-
-**R5.** Gong, F.; Shan, S.; Wei, H.; Zhang, K. (2024). *Long-term Solar Irradiance Forecasting Based on TimesNet with Multiple Weather Parameters*. 36th Chinese Control and Decision Conference, pp. 6286–6291. DOI [10.1109/CCDC62350.2024.10587733](https://doi.org/10.1109/CCDC62350.2024.10587733). [IEEE](https://ieeexplore.ieee.org/document/10587733); [sumário dos anais](https://www.proceedings.com/content/075/075354webtoc.pdf). FULL TEXT PENDENTE.
-
-**R6.** Guariso, G.; Nunnari, G.; Sangiorgio, M. (2020). *Multi-Step Solar Irradiance Forecasting and Domain Adaptation of Deep Neural Networks*. Energies 13(15), 3987. DOI [10.3390/en13153987](https://doi.org/10.3390/en13153987). [Texto da editora](https://www.mdpi.com/1996-1073/13/15/3987).
-
-**R7.** Cheng, H.-Y.; Yu, C.-C.; Lin, C.-L. (2021). *Day-ahead to week-ahead solar irradiance prediction using convolutional long short-term memory networks*. Renewable Energy 179, 2300–2308. DOI [10.1016/j.renene.2021.08.038](https://doi.org/10.1016/j.renene.2021.08.038). [Editora](https://www.sciencedirect.com/science/article/abs/pii/S096014812101199X). FULL TEXT PENDENTE.
-
-**R8.** Zhu, Y.; Li, M.; Ma, X.; Wang, Y.; Li, G.; Zhang, Y.; Liu, Y.; Hassanien, R. H. E. (2024). *Solar irradiance prediction with variable time lengths and multi-parameters in full climate conditions based on photovoltaic greenhouse*. Energy Conversion and Management 315, 118758. DOI [10.1016/j.enconman.2024.118758](https://doi.org/10.1016/j.enconman.2024.118758). [Editora](https://www.sciencedirect.com/science/article/abs/pii/S019689042400699X); [preprint dos autores](https://ssrn.com/abstract=4823038); [PDF em página institucional de autor](https://scholar.cu.edu.eg/sites/default/files/redagreen/files/energy_conversion_and_management__q1_single_solar_irradiance_prediction_with_variable_time_lengths_and_multi-parameters_in_full_climate_conditions_based_on_photovoltaic_greenhouse.pdf). Texto completo disponível; seções 2.1–2.2 e tabelas de avaliação examinadas, com pendências específicas na seção 5.
-
-**R9.** Cabral, T. W.; Fraidenraich, G.; Capretz, M. A. M. (2026). *Can large language models predict solar irradiance in the long term?* Solar Energy 317, 114964. DOI [10.1016/j.solener.2026.114964](https://doi.org/10.1016/j.solener.2026.114964). [Editora](https://www.sciencedirect.com/science/article/pii/S0038092X26006535). Registro online consultado; fascículo datado de outubro de 2026. Texto publicado em `documentacao/materiais_de_referencia/article_thales.pdf`; páginas 5–11, Algoritmos 2–5 e Tabelas 6 e 9–12 consultados. Horizonte de cinco anos e split mensal confirmados; dúvidas específicas de reprodução estão na seção 5.
-
-**R10.** Smyl, S.; Pełka, P.; Dudek, G. (2026). *Probabilistic Multi-Regional Solar Power Forecasting with Any-Quantile Recurrent Neural Networks*. Preprint arXiv:2602.05660, v1, 5 de fevereiro. DOI [10.48550/arXiv.2602.05660](https://doi.org/10.48550/arXiv.2602.05660). [Texto completo](https://arxiv.org/html/2602.05660v1). Não atribuir DOI nem aceite de periódico.
-
-**R11.** Yu, S.; He, B.; Fang, L. (2025). *Multi-step short-term forecasting of photovoltaic power utilizing TimesNet with enhanced feature extraction and a novel loss function*. Applied Energy 388, 125645. DOI [10.1016/j.apenergy.2025.125645](https://doi.org/10.1016/j.apenergy.2025.125645). [Editora](https://www.sciencedirect.com/science/article/pii/S0306261925003757). FULL TEXT PENDENTE.
-
-**R12.** Shi, C.; Zhao, W.; Zeng, X.-J.; Tseng, C.-H.; Chang, Y. (2026). *2D Time-varying functional modeling framework for multi-scale solar irradiance forecasting*. Neural Networks 196, 108443. DOI [10.1016/j.neunet.2025.108443](https://doi.org/10.1016/j.neunet.2025.108443). [Editora](https://www.sciencedirect.com/science/article/pii/S0893608025013243). FULL TEXT PENDENTE.
-
-**R13.** Wei, X.; Yue, D.; Teng, X.; Hancke, G. P.; Chen, J. (2026). *Multimodal Fusion for Short-Term Solar Irradiance Forecast With Satellite and Extraterrestrial Irradiance Data*. IEEE Transactions on Industrial Informatics. DOI [10.1109/TII.2026.3722536](https://doi.org/10.1109/TII.2026.3722536). [IEEE](https://ieeexplore.ieee.org/abstract/document/11664903/). Resumo via Google Acadêmico; FULL TEXT PENDENTE.
-
-**R14.** Umar, S.; El-Fouly, T. H. M.; Al-Durra, A. (2026). *Multi-horizon daily solar irradiance forecasting with clear-sky cross attention and decorrelated bagging*. Energy Conversion and Management: X 30, 101861. DOI [10.1016/j.ecmx.2026.101861](https://doi.org/10.1016/j.ecmx.2026.101861). Resumo via OpenAlex; periódico aberto, texto não examinado.
-
-**R15.** Li, M.; Wang, C.; Li, J.; Yang, W.; Shen, Y. (2026). *An enhanced monthly GHI prediction framework for China using a hybrid dynamical—machine learning approach*. Theoretical and Applied Climatology. DOI [10.1007/s00704-026-06060-x](https://doi.org/10.1007/s00704-026-06060-x). Resumo da editora.
-
-**R16.** Ayata, F.; Seyyarer, E.; Yüzer, E. Ö. (2026). *Solar Irradiation Prediction Using Time Series Models: Performance Evaluation with Hyperparameter Optimization and K-Fold Cross-Validation*. Journal of Electrical Engineering & Technology. DOI [10.1007/s42835-026-02687-y](https://doi.org/10.1007/s42835-026-02687-y). Resumo da editora.
-
-**R17.** Chen, W.; Zhou, G. (2025). *An interpretable prediction model for global horizontal irradiance based on Improved-Informer*. Measurement 258, 119449. DOI [10.1016/j.measurement.2025.119449](https://doi.org/10.1016/j.measurement.2025.119449). Somente metadados; FULL TEXT PENDENTE.
-
-**R18.** Yu, W.; Dai, Y.; Wang, W.; Ren, T.; Leng, M. (2025). *Short-term photovoltaic forecasting: A parallel TimesNet and AT-Informer-AT method*. Renewable Energy 258, 125012. DOI [10.1016/j.renene.2025.125012](https://doi.org/10.1016/j.renene.2025.125012). Somente metadados; FULL TEXT PENDENTE.
-
-**R19.** Zhang, Y.; Zhang, Y.; Dai, Z.; Zhang, R. (2026). *Rethinking the use of deep learning methods for photovoltaic power forecasting*. Nature Communications. DOI [10.1038/s41467-026-73817-3](https://doi.org/10.1038/s41467-026-73817-3). Resumo registrado na Crossref.
-
-### Roteiro curto para a próxima reunião
-
-1. Discutir o parecer: base defensável para TCC empírico; novidade e vantagem prática ainda precisam ser delimitadas.
-2. Mostrar por que GHI-only, longo prazo e várias localidades já têm precedentes, principalmente Guariso e Cabral.
-3. Apresentar a hipótese da DilatedRNN compacta, os três resultados terminais favoráveis contra TimesNet e o tamanho real dos ganhos.
-4. Mostrar os controles desfavoráveis: Informer e climatologia nos casos mensais, sem esconder vencedores.
-5. Definir com o orientador se a contribuição incremental é suficiente ou se a publicação requer custo medido, ablação e validação temporal adicional; solicitar os textos pendentes de Gong, Li e Zhao.
-
-### Notas de fonte do parecer
-
-[^R1]: Chang et al. (2017), *Dilated Recurrent Neural Networks*, [anais oficiais](https://proceedings.neurips.cc/paper_files/paper/2017/hash/32bb90e8976aab5298d5da10fe66f21d-Abstract.html). Arquitetura geral, não um experimento solar.
-[^R3]: Li et al. (2025), *Multi-modal feature fusion model based on TimesNet and T2T-ViT for ultra-short-term solar irradiance forecasting*, [DOI](https://doi.org/10.1016/j.renene.2024.122192). Resumo e trechos da editora; texto integral pendente.
-[^R4]: Zhao et al. (2024), *Week-ahead hourly solar irradiation forecasting method based on ICEEMDAN and TimesNet networks*, [DOI](https://doi.org/10.1016/j.renene.2023.119706). Resumo e trechos da editora; texto integral pendente.
-[^R5]: Gong et al. (2024), *Long-term Solar Irradiance Forecasting Based on TimesNet with Multiple Weather Parameters*, [DOI](https://doi.org/10.1109/CCDC62350.2024.10587733) e [anais](https://www.proceedings.com/content/075/075354webtoc.pdf). Metadados, não protocolo completo.
-[^R6]: Guariso et al. (2020), *Multi-Step Solar Irradiance Forecasting and Domain Adaptation of Deep Neural Networks*, [texto primário](https://www.mdpi.com/1996-1073/13/15/3987), seções 2, 3 e 5.
-[^R8]: Zhu et al. (2024), *Solar irradiance prediction with variable time lengths and multi-parameters in full climate conditions based on photovoltaic greenhouse*, [DOI](https://doi.org/10.1016/j.enconman.2024.118758), seções 2.1–2.2, páginas 4–5. PDF institucional indicado na referência R8.
-[^R9]: Cabral et al. (2026), *Can large language models predict solar irradiance in the long term?*, [DOI](https://doi.org/10.1016/j.solener.2026.114964), páginas 9–11, Algoritmo 5 e Tabelas 6 e 9–12. Cópia publicada local: `documentacao/materiais_de_referencia/article_thales.pdf`.
-[^R10]: Smyl et al. (2026), *Probabilistic Multi-Regional Solar Power Forecasting with Any-Quantile Recurrent Neural Networks*, [preprint v1](https://arxiv.org/html/2602.05660v1), seções 2–4. Alvo FV e célula modificada, não DilatedRNN clássica em GHI.
-[^R12]: Shi et al. (2026), *2D Time-varying functional modeling framework for multi-scale solar irradiance forecasting*, [DOI](https://doi.org/10.1016/j.neunet.2025.108443). Resumo e trechos metodológicos primários; protocolo completo pendente.
+# Literature review and research focus for the undergraduate thesis
+
+> **Historical review for the advisor meeting, 12 September 2026.**
+> This document records the evidence, recommendations, and open questions
+> for an earlier undergraduate thesis (TCC) comparing DilatedRNN and TimesNet.
+> Sections 1–7 reflect the assessment while additional runs were underway.
+> Section 9 records the completed extension. Paths, commit IDs, and access
+> notes refer to that period. The current five-model study is on the
+> [`ic` branch](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic).
+
+## 1. Scientific assessment
+
+**The project had a defensible empirical basis for an undergraduate thesis.**
+The evidence did not establish an advance over the state of the art.
+Its main strength was an auditable comparison under a common restriction
+on the available information. Its weaknesses were limited novelty, a small
+monthly sample, and several tasks on which the strongest baselines had
+lower error. This technical assessment carried no guarantee of approval
+or publication.
+
+The review asked whether the scientific question was worth investigating.
+Prior studies already used global horizontal irradiance (GHI) alone and
+evaluated multiple locations. Cabral et al. directly forecast 60 monthly
+means, extending five years ahead, at 40 sites. Neither the absence of
+auxiliary weather data nor a long monthly horizon distinguishes the
+project on its own.[^R6][^R9]
+
+The initial recommendation was to focus on **DilatedRNN's forecast error
+and model size**, with TimesNet as the primary comparator and all other
+methods retained as controls.
+
+> Can a compact dilated recurrent network compete with TimesNet's periodic
+> modeling for GHI forecasting without auxiliary meteorological inputs?
+> At which resolutions and horizons does the evidence support that choice?
+
+DilatedRNN had lower cumulative mean absolute error averaged across sites
+(macro-MAE) at the full horizon in three of four tasks. It used fewer
+parameters in every configuration. The one-month result was the strongest
+within this pair. The daily and six-month advantages were below 1%.
+The results support a limited preference without establishing a causal
+effect of dilation.
+
+In the completed monthly tasks, Informer had lower MAE than DilatedRNN,
+and climatology outperformed both. At the time of the initial assessment,
+the daily and hourly runs for the additional models were pending. Keeping
+all competitors, the original metric, and the four tasks fixed prevented
+selective reporting. Section 6 sets out the evidence that would strengthen
+or narrow the claim.
+
+GHI was the only time-varying predictor for the neural models. They also
+used a static site identifier, and hourly forecasts included astronomical
+postprocessing. This input restriction defines a use case. Lower operating
+cost, transfer to new sites, and independence from the dataset remained
+unproven.
+
+## 2. Review methods and limitations
+
+The review was conducted and updated on 12 September 2026. Searches combined
+architecture names with `solar irradiance`, `GHI`, `solar radiation`,
+`solar forecasting`, `photovoltaic`, `short-term`, `long-term`, `univariate`,
+and `GHI only`. The exact titles of the three papers recommended by the
+advisor were checked against publisher records, original articles, and
+author repositories. Queries for `DilatedRNN`, `Dilated RNN`, and
+`dilated recurrent neural network` helped distinguish dilated recurrence
+from dilated convolutions and papers that merely cited the architecture.
+
+During the morning search on 12 September, Google Scholar was inaccessible
+through both the browser and direct search queries. That round used general
+web searches and the primary sources listed below. In the afternoon, Google
+Scholar returned keyword results. Section 4.1 lists the queries, result
+counts, and studies retained. Automated access to “Cited by” produced
+duplicates and omitted the main DilatedRNN and TimesNet records. Citation
+tracking therefore used the Semantic Scholar citation graph.
+
+This was a **targeted, documented review** with limited coverage. A missing
+search result cannot establish that no such study exists.
+
+The review included experiments on irradiance, GHI, or solar power,
+the original architecture papers, and comparable autoregressive studies
+with enough information to identify the target and inputs. Photovoltaic
+(PV) power studies supplied related evidence for a distinct target.
+Electricity load forecasting, citations without an implementation, and
+dilated convolutions alone did not qualify as direct applications of
+dilated recurrence.
+
+| Code | Evidence available at the time |
+| --- | --- |
+| **P** | Official record, abstract, or selected passages. Full-text review remained pending for unexamined details. |
+| **A** | Accessible text with methods sections examined. This level of review did not include a replication audit. |
+| **M** | Primary metadata only. Full-text review remained pending. |
+| **NC** | Unconfirmed in the material consulted. The full paper may report the information. |
+
+Numerical horizons in hours, days, or months take precedence over
+context-dependent terms such as short, medium, or long term.
+
+## 3. Repository snapshot before the review
+
+### 3.1 Sources and preservation
+
+The manuscript in `artigos/revista_unificado/` comprised `main.tex` and
+`supplementary_material.tex`. The reference experiment used
+`resultados/avaliacao_multirresolucao_corrigida_v2/`. Its hourly extension
+read `resultados/avaliacao_horaria_timesnet_corrigida_retomavel/` without
+modifying the files. These historical paths may differ from the present
+checkout.
+
+All four tasks had finished. The daily task already had 20 cached runs
+from four models and five seeds. An older note describing the task as
+pending did not justify rerunning it. The input hashes matched the records
+for all four tasks. The commit observed during the inspection was
+`936d6970aece9175ac0d072456652ef05f531e8f`. Existing edits and a large
+staged reorganization were outside the review's scope and were to be preserved.
+
+The build used for the review identified the seven-day panel as **Figure 6**
+(`fig:seven_day_profiles`, `figures/perfis_sete_dias.png`). An older build
+gave that number to the contrasting cases, now Figure 5
+(`fig:contrasting_cases`, `figures/previsoes_casos_contrastantes.png`).
+Both files were preserved to avoid redesigning a figure solely because its
+number changed. An older Overleaf publication plan in the editor was separate
+from the local research work. No manual commit or push ran as part of this
+review. Existing automation created manuscript commits during editing.
+
+### 3.2 Experimental design
+
+| Task | Target | History | Output and evaluation horizons | Seeds for trained models |
+| --- | --- | ---: | --- | --- |
+| `hourly_72_extension` | Hourly GHI | 336 hours | 72 hours, evaluated at 24, 48, and 72 h | 42 |
+| `daily_30` | Daily mean GHI | 365 days | 30 days, evaluated at 1, 3, 7, 14, and 30 d | 11, 23, 42, 67, 89 |
+| `monthly_1` | Monthly mean GHI | 12 months | 1 month | 11, 23, 42, 67, 89 |
+| `monthly_6` | Monthly mean GHI | 12 months | 6 months, evaluated at 1, 3, and 6 months | 11, 23, 42, 67, 89 |
+
+The ten sites were BYD Camaçari, Tesla Gigafactory Nevada, Tesla Gigafactory
+Texas, Hyundai Metaplant Georgia, Rivian Normal, Tesla Fremont Factory,
+Lucid AMP 1 Casa Grande, GM Factory Zero, Ford Rouge Electric Vehicle Center,
+and BMW San Luis Potosí. Each site represents an NSRDB grid point near an
+industrial facility. The data contain no factory sensor readings, industrial
+consumption measurements, or PV power output.
+
+Hourly training used forecast origins from 2019–2022. The aggregated tasks
+used origins from 2020–2022 with earlier history to build the input windows.
+Validation used 2023. After selection, the models were refitted on eligible
+data through 2023 and tested in 2024. The origin cutoffs kept the targets
+within their respective partitions.
+
+Each site had 363 hourly test origins, 337 daily origins, 12 one-month
+origins, and seven six-month origins. The last task produced 42 forecasts
+per site with overlapping target months. These observations were dependent.
+
+Min–max scaling was fitted separately for each site using only observations
+before the relevant cutoff. Output in physical units had a lower bound of
+zero and no upper cap. Hourly forecasts also used an astronomical night
+mask. Independent weather information was added for descriptive purposes
+after selecting the illustrative cases. The models never received it as input.
+
+### 3.3 Results available at the initial assessment
+
+The table reports cumulative macro-MAE in W/m² at the full horizon.
+Hourly models used seed 42. For the other tasks, predictions from five seeds
+were averaged before scoring the trained models. Averaging scores across
+seeds measures a different quantity from scoring the ensemble.
+
+| Model | 72 hours | 30 days | 1 month | 6 months |
+| --- | ---: | ---: | ---: | ---: |
+| TimesNet | 52.48 | 44.08 | 13.89 | 14.46 |
+| DilatedRNN | 52.96 | 43.85 | 13.01 | 14.37 |
+| LSTM | 53.39 | 44.18 | 14.27 | 14.76 |
+| XGBoost | 50.50 | 43.93 | 14.82 | 14.72 |
+| Climatology | Outside the hourly extension | 45.51 | 12.57 | 13.03 |
+| Persistence | 58.11 | 60.28 | 35.09 | 91.89 |
+| Seasonal naïve | 65.90 | 58.78 | 16.94 | 18.00 |
+
+Each column comes from `<tarefa>/metricas_macro.csv`, filtered to
+`particao=teste_2024`, `tipo_horizonte=cumulativo`, and the final horizon.
+`metricas_por_localidade.csv` contains site-level values, and
+`previsoes_teste.csv.gz` preserves the forecasts. The table shows a subset
+of the experiment.
+
+DilatedRNN outperformed TimesNet in three of the four tasks by full-horizon
+macro-MAE. Its relative improvement at one month was 6.38%. The task count
+is descriptive. It provides neither a statistical test nor a pooled measure
+of performance on equivalent problems. XGBoost led at 72 hours and
+climatology led at both monthly horizons. Metric choice also mattered.
+XGBoost had slightly lower daily RMSE than DilatedRNN despite slightly
+higher daily MAE.
+
+The original evaluation calculated MAE, RMSE, nRMSE (RMSE divided by mean
+observed GHI), and R² at each site, then averaged across sites with equal
+weights. The proposed extension calculated MSE from the same forecasts in
+(W/m²)² while retaining the other metrics. **Squaring the average RMSE
+does not yield macro-MSE.** The exact hourly leads of 24, 48, and 72 hours
+fell at night under the chosen alignment. Zero error at those leads provides
+no evidence of weather forecasting skill. nRMSE and R² remain undefined
+when their denominators are zero.
+
+## 4. Literature comparison by target, time scale, and information
+
+Section 8 gives the complete references. Section 5 lists details that still
+needed verification. NC marks fields left unconfirmed.
+
+| ID and study | Model and target | Horizon and resolution | GHI only and additional inputs | Images and decomposition | Scope and access |
+| --- | --- | --- | --- | --- | --- |
+| R1 Chang, 2017 | DilatedRNN for general tasks | Outside solar forecasting | Not applicable | Not applicable | Original architecture paper, P |
+| R2 Wu, 2023 | TimesNet for general tasks | Short and long horizons on the paper's datasets, with no direct mapping to solar tasks | Task-dependent | Internal periodic 2D representation, distinct from ICEEMDAN | Original architecture paper, P |
+| R3 Li, 2025 | TimesNet and T2T-ViT fusion for GHI | Six 10-minute steps up to 1 h | Irradiance history and images | Images used, external decomposition NC | Site count NC, P |
+| R4 Zhao, 2024 | ICEEMDAN–TimesNet for solar irradiance | 24, 48, 96, and 168 h at hourly resolution with 48 h of history | Decomposed series and meteorological variables | Images NC, ICEEMDAN | Denver, Clark, and Folsom, P |
+| R5 Gong, 2024 | TimesNet for GHI | 4 days ahead using hourly data | GHI, temperature, humidity, atmospheric pressure, wind speed, and cloud cover | NC / NC | Sites NC, P (abstract) |
+| R6 Guariso, 2020 | Feedforward networks and LSTM for global irradiance | 1–12 h at hourly resolution with 24 h of history | GHI only, purely autoregressive | Neither in the formulation reviewed | Como and transfer to other stations, A |
+| R7 Cheng, 2021 | 1D convolution and LSTM for irradiance | Next day through one week, daytime hours | Irradiance and weather data including forecasts | Images NC, decomposition NC | Taiwan, station count NC, P |
+| R8 Zhu, 2024 | TimesNet, Informer, Transformer, and Pyraformer for ITI, IDA, STA, and WC | Nine horizons from 10 min to 24 h, sampled every minute | Multiparameter design with 18 environmental and solar factors and different input combinations | NC / NC | PV greenhouse experiment in Kunming, A with some details pending |
+| R9 Cabral, 2026 | GPT-Neo and competitors for GHI | 60 monthly means as input and a direct 60-month output spanning five years | GHI only, normalized and quantized into 128 levels, with task conditioning in the language model | No images in the proposed pipeline. Quantization differs from empirical decomposition. | 40 sites, A, published PDF examined |
+| R10 Smyl, 2026 | AQ-RNN with dilated recurrent cells for normalized PV generation | 48 h at hourly resolution | PV history, week of year, and cross-region context without external weather data | Neither in the formulation described | 259 European regions, preprint A |
+| R11 Yu, 2025 | Modified TimesNet for PV power | 1, 3, 6, and 12 h, resolution NC | Weather parameters | Images NC, modified feature extraction distinct from ICEEMDAN | Three datasets, P |
+| R12 Shi, 2026 | 2DTFM for irradiance | Multiscale modeling, numerical horizons NC | Complete input list NC | Images NC, B-splines distinct from empirical decomposition | Sites NC, P |
+
+### Evaluation protocols and relevance to the thesis
+
+| ID | Confirmed splits, metrics, and baselines | Implications |
+| --- | --- | --- |
+| R3 | Split, metrics, and baseline details pending | Combines two modalities for subhourly forecasting. It does not isolate TimesNet with the inputs used here. |
+| R4 | Includes Autoformer, DLinear, and Informer. Split and exact values pending. | Previous solar application of TimesNet with decomposition and weather variables. |
+| R5 | The abstract reports MSE 0.198, MAE 0.259, RMSE 0.445, and R² 0.787 without specifying scale. Three unnamed long-term models were compared. Split pending. | Multiday GHI forecasting with TimesNet and weather data. Direct numerical comparison with our W/m² errors would be inappropriate. |
+| R6 | Training 2014–2017, validation 2018, testing 2019. Persistence, 24 h persistence, and clear-sky baselines. Complete metric list NC. | Prior GHI-only forecasting and transfer without retraining limit novelty claims based solely on univariate inputs or multiple sites. |
+| R7 | Full split and metrics pending | A week-ahead forecast differs from a monthly mean. Weather forecasts also change the information available. |
+| R8 | MAE, MSE, RMSE, R², five training set sizes, and four seasons. Data collected from 17 August 2021 to 16 August 2023. Split and error scale unclear in the reviewed passages. | Compares four architectures across seasons. ITI combines irradiance components. Its equivalence to GHI remains unconfirmed, and the errors cannot rank models on our NSRDB data. |
+| R9 | Algorithm 5 splits 240 monthly means into 120 for training, 60 for validation, and 60 for testing. Table 6 reports context 60, output 60, SMAPE/Adam, 500 epochs, and seed 1. Metrics include MAE, RMSE, R², JSD, and OVC. Baselines include persistence, smart persistence, SARIMA, and neural networks. | A close precedent for GHI-only, NSRDB, and long-term forecasting. GPT-Neo leads aggregate MAE, RMSE, and R². Another model leads JSD and OVC. The errors cannot be directly compared with our 1- and 6-month horizons. |
+| R10 | Training before 2010, validation 2010–2012, testing 2013–2015. CRPS and quantile measures, with ARIMA and Transformer among the baselines. | Evidence for dilated recurrence in solar forecasting. The cell, probabilistic target, data, and context differ from the classical DilatedRNN implementation used here. |
+| R11 | RMSE and MAPE in the reviewed material. Comparison with the original TimesNet. Split pending. | Evaluates a modification for PV power. Our question concerns compact TimesNet for monthly GHI. |
+| R12 | Detailed splits, metrics, and protocols pending | Explicit multiscale irradiance research already exists, limiting broad claims of novelty. |
+
+### 4.1 Additional Google Scholar search on the afternoon of 12 September 2026
+
+| Google Scholar query | Filter | Results | Findings |
+| --- | --- | ---: | --- |
+| `"dilated recurrent" OR "dilated RNN" solar irradiance forecasting` | Since 2017 | 20 | Only R10 covered solar forecasting with dilated recurrence. |
+| `"dilated RNN" OR "DilatedRNN" photovoltaic OR GHI forecasting` | Since 2017 | 3 | No direct application. Section 5 discusses an excluded study. |
+| `"dilated LSTM" OR "dilated GRU" OR "dilated recurrent neural network" solar OR photovoltaic forecasting` | Since 2017 | About 36 | No direct application to irradiance. |
+| `"Attention-Dilated LSTM"` | None | 4 | Molu et al. (2024) used dilated convolution. |
+| `TimesNet "solar irradiance" OR "global horizontal irradiance" forecasting` | Since 2023 | About 123 | Confirmed R4 and R5 and added R13. |
+| `TimesNet photovoltaic power forecasting` | Since 2023 | About 511 | Most papers covered PV power with decomposition or fusion. |
+| `univariate "global horizontal irradiance" deep learning forecasting "without meteorological"` | Since 2020 | 6 | No additional GHI-only precedent with a comparable design. |
+
+#### Citation tracking in Semantic Scholar on 12 September
+
+- **Chang et al. (2017), R1.** Of 355 indexed citations, only two titles
+  concerned PV power. Izadi et al. (2026, *Energy and AI*, DOI
+  10.1016/j.egyai.2026.100890) used CNN–GRU with sky images. The abstract
+  mentioned no dilated recurrence. Julaiti et al. (2026, ICCMS, DOI
+  10.1109/ICCMS69991.2026.11642670) had no indexed abstract. The title
+  described XGBoost–Transformer fusion.
+- **Zhao et al. (2024), R4.** Of 62 citations, 28 mentioned solar or PV
+  in the title. These included R14 through R18.
+- **Li et al. (2025), R3.** Six citations included Cabral et al. (R9).
+  None added a new TimesNet application to GHI.
+- **Gong et al. (2024), R5.** None of the three citations concerned irradiance.
+
+#### Additional studies
+
+| ID and study | Model and target | Horizon and resolution | GHI only and additional inputs | Images and decomposition | Scope and access |
+| --- | --- | --- | --- | --- | --- |
+| R13 Wei, 2026 | Two-branch multimodal fusion for GHI | Short term, values NC | GHI history, satellite imagery, and an extraterrestrial irradiance layer | Images used, decomposition NC | Sites NC, P (Google Scholar abstract). A TimesNet query found the paper, but its abstract did not mention TimesNet. |
+| R14 Umar, 2026 | CSI-DECOB-Ensemble with 15 submodels and clear-sky cross-attention for irradiance | 1–15 days at daily resolution | NC. The abstract mentions historical atmospheric dynamics and future clear-sky potential. | Neither | Abu Dhabi, Aswan, Islamabad, and Longreach. Compared with boosting and PatchTST. P, open-access journal, full text unexamined. |
+| R15 Li, 2026 | Decision tree, RF, GBRT, naïve Bayes, linear regression, and ensemble mean for GHI | Monthly, lead time NC | JMA/MRI-CPS3 climate forecasts and ERA5 reanalysis | No images, EOF for predictor selection | Stations in China, validation from February 2022 through January 2024, P |
+| R16 Ayata, 2026 | ARIMA, SARIMA, SES, and Holt–Winters for global horizontal irradiation | Resolution and horizon NC | NC. The abstract mentions historical and seasonal meteorological parameters. | Neither | Hakkâri, Türkiye, 2019–2022. Grid search and K-fold validation, P |
+| R17 Chen, 2025 | Modified, interpretable Informer for GHI | NC | NC | NC / NC | M, full text pending |
+| R18 Yu W., 2025 | Parallel TimesNet and AT-Informer-AT for PV power | Short term, values NC | NC | NC / NC | M, full text pending |
+| R19 Zhang, 2026 | Cross-Unet, an encoder–decoder Transformer for PV power | 4 h to 7 days at 15-minute resolution | Generation history with numerical weather prediction, satellite irradiance, or AI weather forecasts | Neither | Five plants in northern China and central Australia. Ten neural networks and operational references as baselines, P |
+
+#### Implications for the thesis
+
+- **DilatedRNN.** Neither search identified a classical DilatedRNN application
+  to GHI forecasting or a direct DilatedRNN–TimesNet comparison with GHI as
+  the only dynamic input. These are search findings, insufficient to establish
+  priority.
+- **TimesNet.** Solar applications already used weather data, decomposition,
+  imagery, or combinations with Informer (R4, R5, R18). Evaluating a compact
+  GHI-only configuration changes the experimental design.
+- **GHI-only inputs.** The search found no additional comparable precedents
+  beyond R6 and R9. R19 combined PV history with numerical, satellite, or AI
+  weather forecasts and outperformed ten reference networks. The abstract
+  did not isolate the forecasts' contribution to this gain. Restricting the
+  input to GHI defines a lower-data scenario without guaranteeing better accuracy.
+- **Baselines.** R16 documents the continuing use of ARIMA and SARIMA for
+  irradiation. R14 and R15 offer daily and monthly examples with external
+  inputs and comparisons against simpler methods.
+
+## 5. Findings and remaining reading
+
+### TimesNet and the three papers recommended by the advisor
+
+All three records had DOIs. R3 documented fusion with images. R4 combined
+decomposed irradiance series with weather variables. **R4 used more than
+GHI alone.** The R5 abstract indexed by Semantic Scholar (CorpusId 271246471),
+consulted on 12 September, confirmed four-day GHI forecasts from hourly
+data. Its inputs included temperature, humidity, atmospheric pressure, wind
+speed, and cloud cover. It compared three models. The abstract resolved the
+horizon and variable list, but the sites, split, and model names still
+required the full text. See [R3](https://www.sciencedirect.com/science/article/pii/S0960148124022602), [R4](https://www.sciencedirect.com/science/article/pii/S096014812301621X), [R5 proceedings](https://www.proceedings.com/content/075/075354webtoc.pdf).
+
+These papers rule out a claim that the thesis introduced TimesNet to solar
+forecasting. The afternoon search added TimesNet combined with Informer for
+PV power and a modified Informer for GHI (Section 4.1). A controlled
+comparison against dilated recurrence without the extra modules or inputs
+remained relevant. The design alone cannot show that fewer inputs improve
+accuracy.
+
+### DilatedRNN across applications
+
+The searches did not confirm an experiment applying **Chang's classical
+DilatedRNN** directly to GHI across the tasks considered here. That finding
+also applies to short-, medium-, and long-term, multistep, and multisite
+forecasts. The 20 Google Scholar results for dilated recurrence and solar
+irradiance and approximately 36 results for dilated LSTM or GRU in solar
+or PV forecasting yielded only the related R10 study. Among the 355
+Semantic Scholar citations to Chang, two titles concerned PV power.
+One abstract described no dilated recurrence and the other was unavailable.
+See Section 4.1 and the [Original paper R1](https://proceedings.neurips.cc/paper_files/paper/2017/hash/32bb90e8976aab5298d5da10fe66f21d-Abstract.html).
+
+R10 used dilated recurrence for probabilistic PV generation forecasts
+48 hours ahead across multiple regions. This **preprint** established
+related solar use of dilated recurrence. Its modified cell, cross-region
+context, and PV target distinguish it from this implementation. The author's
+publication list reported a submission. A journal name in a template provides
+no evidence of acceptance. See [Preprint R10](https://arxiv.org/html/2602.05660v1), [author’s publication list](https://gdudek.el.pcz.pl/publications).
+
+Two exclusions illustrate the screening criteria. Castillo-Rojas et al.
+cited DilatedRNN in a PV paper, but their experimental formulation used
+LSTM/GRU and MLP. Choi's dilated recurrent attention network forecast
+**electricity load**. Neither study directly evaluated dilated recurrence
+for GHI. See [Castillo-Rojas et al., DOI 10.3390/en16135093](https://www.mdpi.com/1996-1073/16/13/5093), [Choi, DOI 10.7557/18.5136](https://septentrio.uit.no/index.php/nldl/article/view/5136).
+
+The afternoon search added three exclusions. Molu et al. (2024) called their
+model “Attention-Dilated LSTM,” but the abstract described attention and
+dilated **convolutions** for irradiance in Douala. An *Applied Sciences*
+paper on detecting attacks in PV communications appeared in the dilated RNN
+search and proposed a Transformer. Chen et al. (2024) combined LSTM and
+CNN–BiLSTM with attention for PV power. None applied dilated recurrence to
+irradiance forecasting. See [Molu et al., DOI 10.1016/j.rineng.2024.102461](https://doi.org/10.1016/j.rineng.2024.102461), [Applied Sciences, DOI 10.3390/app14219820](https://doi.org/10.3390/app14219820), [Chen et al., DOI 10.11930/j.issn.1004-9649.202406005](https://doi.org/10.11930/j.issn.1004-9649.202406005).
+
+### Prior work using GHI alone
+
+Guariso et al. explicitly described an autoregressive approach and evaluated
+transfer across stations. Cabral et al. used GHI alone at multiple sites.
+Reduced reliance on auxiliary measurements therefore remains a question
+for deployment. Other authors have studied the same restriction. See [R6](https://www.mdpi.com/1996-1073/13/15/3987), [R9](https://www.sciencedirect.com/science/article/pii/S0038092X26006535).
+
+The precise claim is “reduced dependence on auxiliary meteorological
+variables.” The evidence does not support dataset independence, complete
+independence from external data at every stage, automatic generalization,
+or inherent robustness from univariate inputs. Performance still depends
+on the quality and representativeness of the historical data, resolution,
+training sites, and climate regime.
+
+### Questions for library or VPN access
+
+| Priority | Source and status | Details to verify before adding claims |
+| --- | --- | --- |
+| High | R5 Gong, full text pending | The abstract confirms the 4-day horizon, hourly resolution, variables, and metrics. Verify history length, sites, observed versus forecast covariates, split, names of the three comparators, and error scale. |
+| High | R3 Li, full text pending | Dataset, sites, GHI and image alignment, other inputs, split, and comparisons isolating individual modules. |
+| High | R4 Zhao, full text pending | Covariate list, observed versus forecast inputs, whether decomposition used only past information, split boundaries, metrics, and results without ICEEMDAN. |
+| Clarification | R9 Cabral, published paper available locally at review time | The five-year horizon, monthly resolution, and 120/60/60 split were confirmed. Clarify with the authors how the 1998–2018 endpoints correspond to 240 months and how normalization was fitted in each partition before replication. |
+| Clarification | R8 Zhu, full copy in an author's institutional repository | Kunming, minute-level sampling, and 2021–2023 coverage were confirmed. Clarify task-specific splits, error scale and normalization, operational definition of ITI, and when each covariate became available. |
+| Medium | R11 and R12, full texts pending | Inputs, chronological cutoffs, horizons and resolutions, exact role of TimesNet, and data and code availability. |
+
+R10 also required clarification of the refitting cutoff before replication.
+Ambiguous wording alone does not demonstrate leakage.
+
+### Details established from full texts
+
+For R9, the copy at `documentacao/materiais_de_referencia/article_thales.pdf`
+matched the publication record in title, authors, DOI, journal, and acceptance
+date of 26 July 2026. Pages 9–10 and Algorithm 5 confirmed a **five-year**
+horizon with monthly sampling. Table 6 gave a 60-month context and 60-month
+output. Table 9 compared results at 40 sites. This close precedent calls for
+a contribution beyond GHI-only inputs and a long horizon. The relationship
+between the stated calendar period and the number of months remains a
+replication question.[^R9]
+
+For R8, Sections 2.1–2.2 on pages 4–5 confirmed an experimental site in
+Kunming with observations every minute for two years. The study combined
+environmental variables with solar factors, which distinguishes it from
+direct GHI forecasting. Even with the PDF available, the error units and
+scale still required clarification before quantitative comparisons.[^R8]
+
+## 6. Scientific comparison and choice of focus
+
+| Dimension | DilatedRNN in this project | TimesNet in this project |
+| --- | --- | --- |
+| Core idea | Recurrent connections across different lags | Periodicity and a two-dimensional temporal representation |
+| Solar literature | No direct classical application confirmed in this search. Related evidence for dilated recurrence in PV forecasting. | Confirmed solar applications including multimodal models and decomposition. |
+| Results | Lower full-horizon daily and monthly MAE than TimesNet, especially at one month | Lower full-horizon hourly MAE than DilatedRNN and lower error at some intermediate horizons |
+| Limits | Climatology leads monthly. Two margins are small. | XGBoost leads hourly. No general architectural advantage established. |
+| Complexity | Fewer parameters in the evaluated configurations | More parameters in the evaluated configurations. A compact adaptation of the official architecture. |
+| Computational cost | Fewer parameters alone cannot establish lower runtime or energy use. | FFT and convolution operations require measurement to establish cost. |
+| Available information | GHI history and a static site identifier | Same admissible information |
+| Defensible contribution | Comparative evidence for an existing architecture in this design | A controlled comparison under restricted input availability, building on prior solar applications |
+
+The working hypothesis was that **a compact dilated recurrent configuration
+could match or improve on TimesNet without adding dynamic inputs**. The
+hypothesis was open to refutation. Resolution, horizon, sample size,
+normalization, and capacity varied across tasks or configurations. The
+experiment could not isolate the causal effect of dilation.
+
+### 6.1 Assessment against the literature
+
+The following judgments reflect the cited papers and audited protocol.
+They do not predict an examining committee's assessment or editorial acceptance.
+
+| Criterion | Evidence | Assessment and consequence |
+| --- | --- | --- |
+| Relevance | Guariso examined autoregressive forecasting and selection among simple and complex methods. The recommended TimesNet studies used additional inputs.[^R6][^R3][^R4][^R5] | It is useful to identify when a compact model suffices without auxiliary meteorology. Industrial economic benefit remained unmeasured. |
+| Input novelty | Guariso and Cabral already used irradiance history without other meteorological variables.[^R6][^R9] | GHI-only inputs define available information. They confer no inherent claim of novelty or superiority. |
+| Horizon and geography | Cabral evaluated 60 monthly steps at 40 sites. Shi explicitly investigated multiscale modeling.[^R9][^R12] | Ten sites and four tasks alone do not identify a research gap. Some precedents cover longer horizons. |
+| Architecture | Chang proposed DilatedRNN, and Smyl applied modified dilated recurrence to PV forecasting.[^R1][^R10] | The architecture already exists. Failure to confirm a direct classical application to GHI in this search cannot establish priority. |
+| Comparison quality | Shared origin and target keys, cutoffs, postprocessing, metrics, five daily and monthly seeds, and simple controls | The design permits verification of differences. Hyperparameter search effort and capacity were unequal. |
+| Gain magnitude and stability | Three full-horizon wins over TimesNet, two below 1%, with the most consistent seed-level advantage at one month | The evidence supports a specific preference. The task count cannot establish broad or statistically significant superiority. |
+| Utility relative to alternatives | Climatology led both monthly tasks. Informer had lower monthly MAE than DilatedRNN. | Evaluate error and size against these controls too. Accuracy alone cannot justify a general recommendation for DilatedRNN. |
+| External validity | One test year, identical sites in training and testing, NSRDB targets, few monthly origins, and overlapping targets | Performance on ground sensors, future years, and unseen sites remained unverified. |
+
+The strongest contribution was empirical and incremental. The question and
+protocol could support an undergraduate thesis and motivate a paper. Journal
+suitability would depend on scope, further evidence, and editorial review.
+The available evidence did not demonstrate state-of-the-art performance.
+
+### 6.2 Questions left open by the closest studies
+
+An exact combination of two model names, ten cities, and four horizons
+may be uncommon. A more useful comparison asks which modeling decision
+the new evidence can inform.
+
+| Precedent | Overlap | Question worth examining |
+| --- | --- | --- |
+| Guariso, R6 | Irradiance history, multiple steps, recurrent models, baselines, and transfer across stations | Does a different memory structure help with these aggregated tasks and compact configurations? Autoregressive and multisite studies already exist. |
+| Li, Zhao, and Gong, R3–R5 | Solar forecasting with TimesNet | How does TimesNet perform under restricted inputs? Gains from fusion, weather, or decomposition cannot be attributed solely to TimesNet. Restricting inputs has no demonstrated accuracy benefit. |
+| Zhu, R8 | TimesNet, Informer, and Transformer comparisons across conditions and horizons | How robust are the findings at other sites and on daily and monthly GHI? The ITI, IDA, STA, and WC factors differ from our GHI target. A multimodel comparison alone adds limited novelty. |
+| Cabral, R9 | GHI-only NSRDB forecasts across climates with strong comparators and monthly targets | Can a compact configuration support a focused comparison of recurrence and periodicity? Cross-study parameter counts alone cannot establish runtime or overall efficiency. |
+| Smyl, R10 | Dilated recurrence in solar forecasting without external meteorology | How does a compact classical version perform for deterministic GHI? Smyl's task used probabilistic PV targets and regional context. |
+| Shi, R12 | Multiscale temporal structure and pattern representation | What do the empirical configurations reveal beyond an architectural proposal using functional representations? Four tasks alone cannot demonstrate a better multiscale mechanism. |
+
+### 6.3 How strong was the case for DilatedRNN?
+
+The criterion remained cumulative macro-MAE at each task's full horizon.
+No errors were averaged across resolutions. Percentages came from unrounded
+values in `metricas_macro.csv`, and parameter counts from
+`artigos/revista_unificado/tables/model_capacity.tex`.
+
+| Horizon | MAE in W/m², TimesNet / DilatedRNN | Relative advantage of DilatedRNN | Parameters, TimesNet / DilatedRNN | Interpretation |
+| --- | ---: | ---: | ---: | --- |
+| 72 hours | 52.48 / 52.96 | −0.91% | 27,009 / 3,096 | DilatedRNN is smaller but has higher MAE. The hourly task uses a single seed. |
+| 30 days | 44.08 / 43.85 | +0.51% | 13,725 / 2,382 | Small advantage with three of five seed pairs favoring DilatedRNN. TimesNet leads at the earlier daily horizons. |
+| 1 month | 13.89 / 13.01 | +6.38% | 2,758 / 1,889 | Strongest evidence within the pair. Four of five seeds and six of ten sites favor DilatedRNN. |
+| 6 months | 14.46 / 14.37 | +0.62% | 2,823 / 1,974 | Small exploratory advantage. Four of five seeds and seven of ten sites favor DilatedRNN. |
+
+The two monthly tasks use the same type of aggregated data and overlapping
+2024 targets. They provide dependent evidence. Three favorable tasks out of
+four cannot be read as a 75% probability of winning future applications.
+
+At one month, DilatedRNN used approximately 31.51% fewer trainable parameters
+than TimesNet. This measures size. Runtime, energy consumption, and peak
+memory require separate measurements. The result also cannot establish
+equivalence with other model capacities or datasets.
+
+#### Completed monthly controls
+
+| Model | 1 month, macro-MAE (W/m²) | 6 months, macro-MAE (W/m²) |
+| --- | ---: | ---: |
+| Climatology | 12.57 | 13.03 |
+| Informer | 12.85 | 13.88 |
+| DilatedRNN | 13.01 | 14.37 |
+| TimesNet | 13.89 | 14.46 |
+
+These values came from the final monthly forecasts. The checks covered
+the original forecasts and
+`resultados/avaliacao_baselines_revisao_20260912/{monthly_1,monthly_6}/informer/`
+using run specifications, manifests, and exact target matching. Informer
+led DilatedRNN on **MAE**, while DilatedRNN retained lower RMSE at one
+month. Neither outperformed climatology in the monthly MAE summary.
+
+Within the focal pair, DilatedRNN was preferable on daily and monthly
+full-horizon macro-MAE and parameter count, particularly at one month.
+The evidence could not support calling it the study's best model overall
+or the most efficient GHI forecasting solution available.
+
+### 6.4 Evidence needed to strengthen the contribution
+
+The status column records the initial assessment. Section 9 reports the
+subsequent extension.
+
+| Priority | Evidence needed | Purpose | Status at the initial review |
+| --- | --- | --- | --- |
+| Immediate | Complete and consolidate all requested models for each task | Check whether the leading focal model remains competitive against practical alternatives | ARIMA and new monthly networks complete. Daily and hourly networks awaiting consolidation. |
+| Immediate | Report effect sizes, sites, seeds, and baselines in the main text | Avoid overgeneralizing from small margins or selected competitors | Focal results available. Extension in progress. |
+| Literature | Review full texts of Li, Zhao, and particularly Gong | Clarify available inputs and protocols and delimit application novelty | Full texts pending. Other precedents already supported several conclusions. |
+| High for efficiency claims | Measure training time, inference time, and peak memory under comparable conditions | Assess error and cost beyond parameter count | No common measurement. Durations of concurrent jobs would yield an unfair ranking. |
+| High for robustness | Backtest across periods and, ideally, reserve a future window untouched by prior decisions | Check whether the advantage persists beyond 2024 | Proposed only. A retrospective backtest cannot provide fresh blind validation. |
+| High for mechanism claims | Compare models with and without dilation while controlling capacity, normalization, and validation selection | Isolate the contribution of dilated connections | Proposed only. Preserve the original experiment. |
+| Conditional on the claim | Compare GHI alone with covariates available at issuance, test unseen sites, and assess daylight performance | Support claims about input selection, transfer, or accuracy during generation hours | Outside the demonstrated protocol. |
+
+These extensions were not all prerequisites for completing the thesis.
+Clear limitations can support an incremental comparative study. Efficiency,
+robust superiority, and causal mechanisms require additional evidence.
+
+### 6.5 Recommended direction and conditions for revision
+
+The recommendation was to retain DilatedRNN as the **provisional focus**
+of the error–size question while preserving the data, hyperparameters,
+and all four tasks. The one-month result could receive emphasis as the
+strongest observed finding. Choosing it after inspecting errors would
+preclude treating it as a new confirmatory test.
+
+If the complete comparison supported a competitive and usefully compact
+DilatedRNN configuration, the manuscript could recommend it within those
+conditions. If other models dominated on the relevant criteria, the
+recommendation would need to change. Studying the limits of the architecture
+and of forecasting from historical GHI alone would still be informative.
+
+The assessment considered novelty, literature, performance, stability,
+size, and practical relevance. A favorable task count alone cannot
+demonstrate a contribution to knowledge.
+
+## 7. Follow-up plan recorded at the time
+
+### Experiments and traceability
+
+The plan retained persistence, seasonal naïve, LSTM, XGBoost, and climatology.
+The reference matrix still needed **ARIMA, GRU, a standard Transformer, and
+Informer**. The extension covered ten sites and all evaluation horizons in
+the four tasks. Neural models used seed 42 for the hourly task and the
+five seeds for the other tasks. A fixed ARIMA configuration is deterministic,
+so assigning an artificial standard deviation across seeds would be misleading.
+
+The plan specified a separate output directory for new results. Earlier
+forecasts would be read and aligned by key without redundant retraining or
+overwriting the original files. Run records would document settings, seeds,
+input and code hashes, cutoffs, versions, and validation choices. Quick
+test runs would be marked unsuitable for publication. The Informer
+implementation required ProbSparse attention, distillation, and single-pass
+decoding. Renaming a standard Transformer would not meet that specification.
+
+The data and evaluation protocol stayed fixed. New hyperparameters were
+to be declared before examining test errors. Model selection and early
+stopping would use 2023 only. Refitting would use the selected epoch count.
+No weather forecasts or future targets would enter the inputs. Failed fits
+would be recorded explicitly, without substituting another method's results.
+
+### Manuscript plan
+
+The planned literature update covered `sections/01_introduction.tex`,
+`sections/02_related_work.tex`, `references.bib`, and
+`tables/literature_review.tex`. Claims were limited to verified evidence.
+The research question and contributions centered on a comparison under
+restricted inputs. Results published on other datasets would remain distinct
+from the local experiments.
+
+After verification, the plan called for updating the protocol, models,
+metrics, tables, abstract, results, limitations, and conclusion. First and
+second place would be marked only among comparable results. Figure 6 would
+be preserved. The manuscript and supplement would be compiled and checked
+for layout issues. EA019 course materials were outside the scope of that
+revision.
+
+Potential future work included additional years, unseen sites, greater
+climate diversity, independent datasets, a controlled comparison of GHI
+alone against weather data available at issuance, time and memory
+measurements, capacity and normalization ablations, and daylight analysis.
+Baselines completed in the extension belong among the results.
+
+## 8. References
+
+**R1.** Chang, S.; Zhang, Y.; Han, W.; Yu, M.; Guo, X.; Tan, W.; Cui, X.; Witbrock, M.; Hasegawa-Johnson, M.; Huang, T. S. (2017). *Dilated Recurrent Neural Networks*. Advances in Neural Information Processing Systems 30. No DOI identified. [Official proceedings](https://proceedings.neurips.cc/paper_files/paper/2017/hash/32bb90e8976aab5298d5da10fe66f21d-Abstract.html). [Authors' version](https://arxiv.org/abs/1710.02224).
+
+**R2.** Wu, H.; Hu, T.; Liu, Y.; Zhou, H.; Wang, J.; Long, M. (2023). *TimesNet: Temporal 2D-Variation Modeling for General Time Series Analysis*. ICLR. No conference DOI identified. [Official record](https://openreview.net/forum?id=ju_Uqw384Oq). [Authors' text](https://arxiv.org/abs/2210.02186).
+
+**R3.** Li, H.; Ma, G.; Wang, B.; Wang, S.; Li, W.; Meng, Y. (2025). *Multi-modal feature fusion model based on TimesNet and T2T-ViT for ultra-short-term solar irradiance forecasting*. Renewable Energy 240, 122192. DOI [10.1016/j.renene.2024.122192](https://doi.org/10.1016/j.renene.2024.122192). [Publisher](https://www.sciencedirect.com/science/article/pii/S0960148124022602). Full-text review pending.
+
+**R4.** Zhao, H.; Huang, X.; Xiao, Z.; Shi, H.; Li, C.; Tai, Y. (2024). *Week-ahead hourly solar irradiation forecasting method based on ICEEMDAN and TimesNet networks*. Renewable Energy 220, 119706. DOI [10.1016/j.renene.2023.119706](https://doi.org/10.1016/j.renene.2023.119706). [Publisher](https://www.sciencedirect.com/science/article/pii/S096014812301621X). Full-text review pending.
+
+**R5.** Gong, F.; Shan, S.; Wei, H.; Zhang, K. (2024). *Long-term Solar Irradiance Forecasting Based on TimesNet with Multiple Weather Parameters*. 36th Chinese Control and Decision Conference, pp. 6286–6291. DOI [10.1109/CCDC62350.2024.10587733](https://doi.org/10.1109/CCDC62350.2024.10587733). [IEEE](https://ieeexplore.ieee.org/document/10587733). [Proceedings contents](https://www.proceedings.com/content/075/075354webtoc.pdf). Full-text review pending.
+
+**R6.** Guariso, G.; Nunnari, G.; Sangiorgio, M. (2020). *Multi-Step Solar Irradiance Forecasting and Domain Adaptation of Deep Neural Networks*. Energies 13(15), 3987. DOI [10.3390/en13153987](https://doi.org/10.3390/en13153987). [Publisher's text](https://www.mdpi.com/1996-1073/13/15/3987).
+
+**R7.** Cheng, H.-Y.; Yu, C.-C.; Lin, C.-L. (2021). *Day-ahead to week-ahead solar irradiance prediction using convolutional long short-term memory networks*. Renewable Energy 179, 2300–2308. DOI [10.1016/j.renene.2021.08.038](https://doi.org/10.1016/j.renene.2021.08.038). [Publisher](https://www.sciencedirect.com/science/article/abs/pii/S096014812101199X). Full-text review pending.
+
+**R8.** Zhu, Y.; Li, M.; Ma, X.; Wang, Y.; Li, G.; Zhang, Y.; Liu, Y.; Hassanien, R. H. E. (2024). *Solar irradiance prediction with variable time lengths and multi-parameters in full climate conditions based on photovoltaic greenhouse*. Energy Conversion and Management 315, 118758. DOI [10.1016/j.enconman.2024.118758](https://doi.org/10.1016/j.enconman.2024.118758). [Publisher](https://www.sciencedirect.com/science/article/abs/pii/S019689042400699X). [Authors' preprint](https://ssrn.com/abstract=4823038). [PDF on an author's institutional page](https://scholar.cu.edu.eg/sites/default/files/redagreen/files/energy_conversion_and_management__q1_single_solar_irradiance_prediction_with_variable_time_lengths_and_multi-parameters_in_full_climate_conditions_based_on_photovoltaic_greenhouse.pdf). Full text available. The review covered Sections 2.1–2.2 and the evaluation tables. Section 5 lists outstanding questions.
+
+**R9.** Cabral, T. W.; Fraidenraich, G.; Capretz, M. A. M. (2026). *Can large language models predict solar irradiance in the long term?* Solar Energy 317, 114964. DOI [10.1016/j.solener.2026.114964](https://doi.org/10.1016/j.solener.2026.114964). [Publisher](https://www.sciencedirect.com/science/article/pii/S0038092X26006535). Online record consulted for the October 2026 issue. Published text at `documentacao/materiais_de_referencia/article_thales.pdf`. The review covered pages 5–11, Algorithms 2–5, and Tables 6 and 9–12. The five-year horizon and monthly split were confirmed. Section 5 lists replication questions.
+
+**R10.** Smyl, S.; Pełka, P.; Dudek, G. (2026). *Probabilistic Multi-Regional Solar Power Forecasting with Any-Quantile Recurrent Neural Networks*. Preprint arXiv:2602.05660, v1, 5 February. DOI [10.48550/arXiv.2602.05660](https://doi.org/10.48550/arXiv.2602.05660). [Full text](https://arxiv.org/html/2602.05660v1). The DOI identifies the preprint. Journal acceptance and a journal DOI were unconfirmed.
+
+**R11.** Yu, S.; He, B.; Fang, L. (2025). *Multi-step short-term forecasting of photovoltaic power utilizing TimesNet with enhanced feature extraction and a novel loss function*. Applied Energy 388, 125645. DOI [10.1016/j.apenergy.2025.125645](https://doi.org/10.1016/j.apenergy.2025.125645). [Publisher](https://www.sciencedirect.com/science/article/pii/S0306261925003757). Full-text review pending.
+
+**R12.** Shi, C.; Zhao, W.; Zeng, X.-J.; Tseng, C.-H.; Chang, Y. (2026). *2D Time-varying functional modeling framework for multi-scale solar irradiance forecasting*. Neural Networks 196, 108443. DOI [10.1016/j.neunet.2025.108443](https://doi.org/10.1016/j.neunet.2025.108443). [Publisher](https://www.sciencedirect.com/science/article/pii/S0893608025013243). Full-text review pending.
+
+**R13.** Wei, X.; Yue, D.; Teng, X.; Hancke, G. P.; Chen, J. (2026). *Multimodal Fusion for Short-Term Solar Irradiance Forecast With Satellite and Extraterrestrial Irradiance Data*. IEEE Transactions on Industrial Informatics. DOI [10.1109/TII.2026.3722536](https://doi.org/10.1109/TII.2026.3722536). [IEEE](https://ieeexplore.ieee.org/abstract/document/11664903/). Abstract via Google Scholar. Full-text review pending.
+
+**R14.** Umar, S.; El-Fouly, T. H. M.; Al-Durra, A. (2026). *Multi-horizon daily solar irradiance forecasting with clear-sky cross attention and decorrelated bagging*. Energy Conversion and Management: X 30, 101861. DOI [10.1016/j.ecmx.2026.101861](https://doi.org/10.1016/j.ecmx.2026.101861). Abstract via OpenAlex. The paper was open access. Its full text was outside the review.
+
+**R15.** Li, M.; Wang, C.; Li, J.; Yang, W.; Shen, Y. (2026). *An enhanced monthly GHI prediction framework for China using a hybrid dynamical—machine learning approach*. Theoretical and Applied Climatology. DOI [10.1007/s00704-026-06060-x](https://doi.org/10.1007/s00704-026-06060-x). Publisher's abstract.
+
+**R16.** Ayata, F.; Seyyarer, E.; Yüzer, E. Ö. (2026). *Solar Irradiation Prediction Using Time Series Models: Performance Evaluation with Hyperparameter Optimization and K-Fold Cross-Validation*. Journal of Electrical Engineering & Technology. DOI [10.1007/s42835-026-02687-y](https://doi.org/10.1007/s42835-026-02687-y). Publisher's abstract.
+
+**R17.** Chen, W.; Zhou, G. (2025). *An interpretable prediction model for global horizontal irradiance based on Improved-Informer*. Measurement 258, 119449. DOI [10.1016/j.measurement.2025.119449](https://doi.org/10.1016/j.measurement.2025.119449). Metadata only. Full-text review pending.
+
+**R18.** Yu, W.; Dai, Y.; Wang, W.; Ren, T.; Leng, M. (2025). *Short-term photovoltaic forecasting: A parallel TimesNet and AT-Informer-AT method*. Renewable Energy 258, 125012. DOI [10.1016/j.renene.2025.125012](https://doi.org/10.1016/j.renene.2025.125012). Metadata only. Full-text review pending.
+
+**R19.** Zhang, Y.; Zhang, Y.; Dai, Z.; Zhang, R. (2026). *Rethinking the use of deep learning methods for photovoltaic power forecasting*. Nature Communications. DOI [10.1038/s41467-026-73817-3](https://doi.org/10.1038/s41467-026-73817-3). Abstract recorded in Crossref.
+
+### Agenda for the next advisor meeting
+
+1. Discuss the empirical basis for the thesis and the remaining limits on
+   novelty and practical value.
+2. Show the precedents for GHI-only, long-term, and multisite forecasting,
+   especially Guariso and Cabral.
+3. Present the compact DilatedRNN hypothesis, the three favorable full-horizon
+   comparisons with TimesNet, and the magnitude of each gain.
+4. Include the stronger monthly results for Informer and climatology.
+5. Discuss whether an incremental contribution is sufficient or a paper
+   would also need cost measurements, ablations, and additional temporal
+   validation. Request the outstanding full texts by Gong, Li, and Zhao.
+
+### Source notes for the assessment
+
+[^R1]: Chang et al. (2017), *Dilated Recurrent Neural Networks*, [official proceedings](https://proceedings.neurips.cc/paper_files/paper/2017/hash/32bb90e8976aab5298d5da10fe66f21d-Abstract.html). General architecture paper without a solar experiment.
+[^R3]: Li et al. (2025), *Multi-modal feature fusion model based on TimesNet and T2T-ViT for ultra-short-term solar irradiance forecasting*, [DOI](https://doi.org/10.1016/j.renene.2024.122192). Publisher abstract and excerpts. Full-text review pending.
+[^R4]: Zhao et al. (2024), *Week-ahead hourly solar irradiation forecasting method based on ICEEMDAN and TimesNet networks*, [DOI](https://doi.org/10.1016/j.renene.2023.119706). Publisher abstract and excerpts. Full-text review pending.
+[^R5]: Gong et al. (2024), *Long-term Solar Irradiance Forecasting Based on TimesNet with Multiple Weather Parameters*, [DOI](https://doi.org/10.1109/CCDC62350.2024.10587733) and [proceedings](https://www.proceedings.com/content/075/075354webtoc.pdf). Metadata only. Detailed protocol pending.
+[^R6]: Guariso et al. (2020), *Multi-Step Solar Irradiance Forecasting and Domain Adaptation of Deep Neural Networks*, [primary text](https://www.mdpi.com/1996-1073/13/15/3987), Sections 2, 3, and 5.
+[^R8]: Zhu et al. (2024), *Solar irradiance prediction with variable time lengths and multi-parameters in full climate conditions based on photovoltaic greenhouse*, [DOI](https://doi.org/10.1016/j.enconman.2024.118758), Sections 2.1–2.2, pages 4–5. R8 links to the institutional PDF.
+[^R9]: Cabral et al. (2026), *Can large language models predict solar irradiance in the long term?*, [DOI](https://doi.org/10.1016/j.solener.2026.114964), pages 9–11, Algorithm 5, and Tables 6 and 9–12. The local copy was at `documentacao/materiais_de_referencia/article_thales.pdf`.
+[^R10]: Smyl et al. (2026), *Probabilistic Multi-Regional Solar Power Forecasting with Any-Quantile Recurrent Neural Networks*, [preprint v1](https://arxiv.org/html/2602.05660v1), Sections 2–4. The paper forecasts PV output with a modified cell. Classical DilatedRNN for GHI is a separate application.
+[^R12]: Shi et al. (2026), *2D Time-varying functional modeling framework for multi-scale solar irradiance forecasting*, [DOI](https://doi.org/10.1016/j.neunet.2025.108443). Abstract and excerpts from the original methods. Full protocol pending.
 
 <!-- RESULTADOS_ADICIONAIS_INICIO -->
 
-## 9. Resultados da extensão experimental
+## 9. Results of the experimental extension
 
-Execuções completas e consolidação verificadas. A tentativa ARIMA inicial que falhou foi preservada; a versão final aplica L-BFGS e, somente em caso de não convergência, Powell, sem escolher otimizador por erro de validação ou teste.
+The full runs and consolidation were verified. The initial failed ARIMA
+attempt was preserved. The final version used L-BFGS and switched to Powell
+only if L-BFGS failed to converge. Validation and test errors played no role
+in optimizer selection.
 
-Macro-MAE cumulativo terminal (W/m²):
+### Cumulative macro-MAE at the full horizon (W/m²)
 
-| Modelo | 72 h | 30 d | 1 mês | 6 meses |
+| Model | 72 h | 30 d | 1 month | 6 months |
 |---|---:|---:|---:|---:|
-| Persistencia | 58,11 | 60,28 | 35,09 | 91,89 |
-| Sazonal ingenuo | 65,90 | 58,78 | 16,94 | 18,00 |
-| Climatologia | Não avaliada | 45,51 | 12,57 | 13,03 |
-| ARIMA | 134,65 | 50,69 | 16,26 | 19,17 |
-| XGBoost | 50,50 | 43,93 | 14,82 | 14,72 |
-| GRU | 51,52 | 44,23 | 13,86 | 14,40 |
-| LSTM | 53,39 | 44,18 | 14,27 | 14,76 |
-| Transformer | 53,22 | 43,88 | 13,12 | 14,43 |
-| Informer | 137,72 | 45,47 | 12,85 | 13,88 |
-| DilatedRNN | 52,96 | 43,85 | 13,01 | 14,37 |
-| TimesNet | 52,48 | 44,08 | 13,89 | 14,46 |
+| Persistence | 58.11 | 60.28 | 35.09 | 91.89 |
+| Seasonal naïve | 65.90 | 58.78 | 16.94 | 18.00 |
+| Climatology | Not evaluated | 45.51 | 12.57 | 13.03 |
+| ARIMA | 134.65 | 50.69 | 16.26 | 19.17 |
+| XGBoost | 50.50 | 43.93 | 14.82 | 14.72 |
+| GRU | 51.52 | 44.23 | 13.86 | 14.40 |
+| LSTM | 53.39 | 44.18 | 14.27 | 14.76 |
+| Transformer | 53.22 | 43.88 | 13.12 | 14.43 |
+| Informer | 137.72 | 45.47 | 12.85 | 13.88 |
+| DilatedRNN | 52.96 | 43.85 | 13.01 | 14.37 |
+| TimesNet | 52.48 | 44.08 | 13.89 | 14.46 |
 
-Menor macro-MAE terminal por tarefa:
+### Lowest full-horizon macro-MAE by task
 
-- hourly_72_extension: XGBoost, 50.5025 W/m².
-- daily_30: DilatedRNN, 43.8520 W/m².
-- monthly_1: Climatologia, 12.5747 W/m².
-- monthly_6: Climatologia, 13.0272 W/m².
+| Task | Leading method | Macro-MAE (W/m²) |
+| --- | --- | ---: |
+| `hourly_72_extension` | XGBoost | 50.5025 |
+| `daily_30` | DilatedRNN | 43.8520 |
+| `monthly_1` | Climatology | 12.5747 |
+| `monthly_6` | Climatology | 13.0272 |
 
-Os valores são do protocolo local, não uma comparação de números publicados em datasets diferentes. A interpretação deve considerar também RMSE, MSE, nRMSE, R², sementes e diferenças por localidade.
+All values come from the local protocol. Numbers published for other
+datasets are outside this comparison. Interpretation should also consider
+RMSE, MSE, nRMSE, R², variation across seeds, and site-level differences.
 
-Rastreabilidade da extensão:
+### Extension records
 
-- `resultados/avaliacao_baselines_revisao_20260912/consolidado/metricas_macro.csv`: todas as métricas e checkpoints, cumulativos e leads exatos.
-- `consolidado/metricas_por_localidade.csv`: dez localidades, modelos, checkpoints e estimativas individuais/ensemble.
-- `consolidado/variabilidade_sementes.csv`: média e desvio padrão amostral por métrica e checkpoint; uma semente não recebe desvio padrão zero artificial.
-- Pastas por tarefa/modelo: contratos, hashes, modelos reajustados, históricos, previsões brutas/pós-processadas e status.
-- `consolidado/auditoria_consolidacao.json`: preservação dos resultados anteriores e definição da nova coluna MSE.
+The full path to the macro-level metrics was
+`resultados/avaliacao_baselines_revisao_20260912/consolidado/metricas_macro.csv`.
+The table lists paths relative to the extension directory.
+
+| Path within the extension | Contents |
+| --- | --- |
+| `consolidado/metricas_macro.csv` | All metrics and evaluation horizons, both cumulative and at exact leads |
+| `consolidado/metricas_por_localidade.csv` | Ten sites, models, evaluation horizons, and individual and ensemble estimates |
+| `consolidado/variabilidade_sementes.csv` | Mean and sample standard deviation by metric and horizon. A single seed has no artificial zero standard deviation. |
+| Task and model directories | Run specifications, hashes, refitted models, training histories, raw and postprocessed forecasts, and run status |
+| `consolidado/auditoria_consolidacao.json` | Checks on the preservation of earlier results and the definition of the new MSE column |

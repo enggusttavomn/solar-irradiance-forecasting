@@ -1,7 +1,7 @@
-# Foco em TimesNet e DilatedRNN
+# Focusing the methods on TimesNet and DilatedRNN
 
-Os pseudocódigos principal e suplementares, o diagrama e a metodologia agora se concentram em TimesNet e DilatedRNN. Foram retirados os ramos de XGBoost/LSTM dos algoritmos, o detalhamento de árvores e as duas referências de XGBoost acrescentadas na revisão anterior. Os demais modelos permanecem identificados no benchmark e na documentação dos resultados.
+The revised methods, diagram and pseudocode in the paper and supplement focus on TimesNet and DilatedRNN. The revision removed the XGBoost and LSTM branches from the algorithms, the detailed description of decision trees and the two XGBoost references added during the previous review. The benchmark and results documentation still identify all models.
 
-Os três documentos foram recompilados: sem citações indefinidas, referências cruzadas ausentes ou transbordamentos.
+All three documents compiled again without undefined citations, missing cross-references or overfull boxes.
 
-As seis dependencias alteradas nesta correcao foram confirmadas no Overleaf. A comparacao completa registrou 36/37 arquivos iguais; a unica diferenca era uma edicao concomitante de sections/01_introduction.tex, fora da remocao dos trechos de XGBoost.
+The Overleaf check confirmed all six files changed in this revision. Of the 37 files compared, 36 matched. The only difference was a concurrent edit to `sections/01_introduction.tex`, unrelated to the removal of the XGBoost passages.

@@ -1,9 +1,12 @@
-# Avaliação mensal canônica
+# Reference monthly evaluation
 
-Esta pasta é a fonte numérica atual dos artigos IEEE e MCSM. Ela registra a
-execução **completa**, concluída em 19 de julho de 2026, do protocolo global de
-previsão de GHI média mensal. O estado oficial pode ser verificado em
-`status_execucao.json`; os campos científicos ficam em `detalhes`:
+This directory records the **completed run of July 19, 2026** for the
+global monthly mean GHI forecasting protocol. It supplies the numerical
+results for the earlier IEEE and MCSM papers. For other studies, see the
+[thesis results index](../README.md).
+
+The [run status](status_execucao.json) records completion and the following
+fields under `detalhes`.
 
 ```text
 etapa: concluido
@@ -12,141 +15,149 @@ detalhes.fonte_artigos_atuais: true
 detalhes.modelo_menor_macro_mae: Climatologia
 ```
 
-Não edite CSVs, modelos, amostras ou JSONs manualmente. O
-`manifesto_execucao.json` preserva versões, hardware e hashes SHA-256 dos
-arquivos científicos usados. Uma reprodução deve ser gravada em outra pasta e
-comparada a estes artefatos.
+Preserve the CSVs, models, samples, and JSON files exactly as generated.
+The [run manifest](manifesto_execucao.json) records versions, hardware,
+and SHA-256 hashes of the files used in the experiment. Write a reproduction
+to a separate directory and compare it with these artifacts.
 
-## Protocolo registrado
+## Recorded protocol
 
-- Dez séries relacionadas da NSRDB, produto GOES Aggregated PSM v4.
-- Médias diárias preservadas de 2019 a 2024, agregadas por mês civil.
-- GHI média mensal em W/m², não energia nem geração fotovoltaica.
-- Contexto de 12 meses; 48 alvos de treino em 2020--2023 e 12 origens de teste
-  em 2024 por localidade.
-- Horizonte de um mês, avaliação *walk-forward* retrospectiva e modelo fixo no
-  teste.
-- Min--max, saturação e quantização uniforme em 128 níveis ajustados sem usar
-  os alvos de teste.
-- Modelos aprendidos globais: XGBoost, MLP, RNN, LSTM, DilatedRNN, DeepAR e
-  DeepNPTS.
-- Referências: persistência, sazonal ingênuo e climatologia mensal.
-- Sementes 11, 23, 42, 67 e 89 para cada modelo aprendido.
-- DeepAR e DeepNPTS: 500 amostras por semente e origem, totalizando 2.500 na
-  mistura final; a mediana da mistura fornece a previsão pontual.
-- Critério principal: macro-MAE, média não ponderada dos MAEs das dez
-  localidades.
+- The dataset comprises ten related site series from the NSRDB GOES
+  Aggregated PSM v4 product. The evaluation aggregates the preserved
+  daily means for 2019–2024 by calendar month.
+- The target is monthly mean global horizontal irradiance (GHI) in W/m².
+  It measures irradiance, distinct from energy or photovoltaic generation.
+- Each site contributes a 12-month input window, 48 training targets in
+  2020–2023, and 12 test origins in 2024.
+- The retrospective walk-forward evaluation predicts one month ahead
+  with a model held fixed throughout the test period.
+- Min–max scaling, clipping, and uniform quantization at 128 levels
+  were configured without access to test targets.
+- The global models trained across sites were XGBoost, MLP, RNN, LSTM,
+  DilatedRNN, DeepAR, and DeepNPTS. The baselines were persistence,
+  seasonal naïve, and monthly climatology.
+- Each learned model used seeds 11, 23, 42, 67, and 89.
+- DeepAR and DeepNPTS each generated 500 samples per seed and origin.
+  The median of the 2,500 pooled samples gives the point forecast.
+- The primary metric was macro-MAE, the unweighted mean of the ten
+  site-level MAEs.
 
-## DeepNPTS avaliado
+## DeepNPTS implementation
 
-O modelo é o estimador discreto oficial `DeepNPTSEstimator` do GluonTS 0.16.2,
-com treinamento global, distribuição sobre os valores do contexto e RPS
-normalizado. Uma correção local registra a lista de embeddings categóricos como
-`torch.nn.ModuleList`, garantindo otimização e persistência no `state_dict`.
-Essa correção não altera a arquitetura, a função de avanço, a distribuição
-discreta ou o RPS normalizado do estimador. O arquivo corrigido e seu hash aparecem no
-manifesto como `codigo_fonte/redes_deepnpts_registradas.py`.
+The experiment used the official discrete `DeepNPTSEstimator` from GluonTS
+0.16.2. It trains across sites, places a distribution over values in the
+input window, and uses the normalized ranked probability score (RPS).
 
-Esta execução substitui
-`resultados/avaliacao_mensal_canonica_legado_sem_embeddings/`, na qual os
-embeddings não eram registrados corretamente, e
-`resultados/avaliacao_mensal_corrigida/`, que avaliava o VHP em vez do
-DeepNPTS.
+A local fix registers the categorical embeddings as a `torch.nn.ModuleList`
+so that the optimizer can update them and `state_dict` can persist them.
+The architecture, forward pass, discrete distribution, and normalized RPS
+remain unchanged. The manifest lists the patched file and its hash under
+`codigo_fonte/redes_deepnpts_registradas.py`. The [current implementation](../../codigo_fonte/modelos/probabilisticos/redes_deepnpts_registradas.py)
+is under `codigo_fonte/modelos/probabilisticos/`.
 
-## Ranking final por macro-MAE
+For this protocol, the run superseded the
+[earlier run with unregistered embeddings](../avaliacao_mensal_canonica_legado_sem_embeddings/)
+and the [earlier monthly evaluation](../avaliacao_mensal_corrigida/),
+which evaluated the weighted historical neighbor smoother (VHP) in place
+of DeepNPTS.
 
-| Pos. | Modelo | MAE (W/m²) | RMSE (W/m²) | R² médio | nRMSE (%) |
+## Ranking by macro-MAE
+
+| Rank | Model | MAE (W/m²) | RMSE (W/m²) | Mean R² | nRMSE (%) |
 |---:|---|---:|---:|---:|---:|
-| 1 | Climatologia | 12,071 | 15,320 | 0,931 | 7,640 |
-| 2 | LSTM | 12,222 | 15,057 | 0,919 | 7,393 |
-| 3 | RNN | 12,554 | 15,591 | 0,910 | 7,701 |
-| 4 | DilatedRNN | 13,422 | 16,198 | 0,898 | 7,930 |
-| 5 | DeepAR | 14,182 | 17,936 | 0,892 | 8,779 |
-| 6 | XGBoost | 14,573 | 17,930 | 0,892 | 8,778 |
-| 7 | MLP | 16,059 | 19,769 | 0,875 | 9,697 |
-| 8 | Sazonal ingênuo | 16,943 | 21,373 | 0,829 | 10,376 |
-| 9 | DeepNPTS | 17,701 | 22,808 | 0,847 | 11,330 |
-| 10 | Persistência | 35,088 | 42,167 | 0,576 | 20,887 |
+| 1 | Climatology | 12.071 | 15.320 | 0.931 | 7.640 |
+| 2 | LSTM | 12.222 | 15.057 | 0.919 | 7.393 |
+| 3 | RNN | 12.554 | 15.591 | 0.910 | 7.701 |
+| 4 | DilatedRNN | 13.422 | 16.198 | 0.898 | 7.930 |
+| 5 | DeepAR | 14.182 | 17.936 | 0.892 | 8.779 |
+| 6 | XGBoost | 14.573 | 17.930 | 0.892 | 8.778 |
+| 7 | MLP | 16.059 | 19.769 | 0.875 | 9.697 |
+| 8 | Seasonal naïve | 16.943 | 21.373 | 0.829 | 10.376 |
+| 9 | DeepNPTS | 17.701 | 22.808 | 0.847 | 11.330 |
+| 10 | Persistence | 35.088 | 42.167 | 0.576 | 20.887 |
 
-O DeepNPTS apresentou desvio-padrão de 9,223 W/m² no MAE entre as cinco
-sementes. Em relação à climatologia, sua diferença média pareada foi +5,630
-W/m², com IC95% [3,762; 7,546] e `p=0,0176` após correção de Holm. O DeepNPTS
-não obteve o menor MAE em nenhuma localidade.
+For DeepNPTS, the standard deviation of MAE across five seeds was
+9.223 W/m². Its mean paired MAE difference from climatology was
++5.630 W/m² (95% CI [3.762, 7.546], Holm-adjusted `p=0.0176`).
+DeepNPTS did not achieve the lowest MAE at any site.
 
-Nas métricas probabilísticas, DeepAR e DeepNPTS obtiveram, respectivamente:
+## Probabilistic forecasts
 
-| Modelo | CRPS (W/m²) | PICP 90% (%) | MPIW (W/m²) |
+| Model | CRPS (W/m²) | PICP 90% (%) | MPIW (W/m²) |
 |---|---:|---:|---:|
-| DeepAR | 10,830 | 61,67 | 35,496 |
-| DeepNPTS | 15,904 | 90,83 | 145,556 |
+| DeepAR | 10.830 | 61.67 | 35.496 |
+| DeepNPTS | 15.904 | 90.83 | 145.556 |
 
-A cobertura do DeepNPTS próxima do nível nominal deve ser interpretada junto à
-grande largura de seus intervalos.
+DeepNPTS achieved coverage close to the nominal level, but its prediction
+intervals were much wider than those of DeepAR.
 
-## Conteúdo da pasta
+## Files and directories
 
-| Arquivo ou diretório | Finalidade |
+| Path | Contents |
 |---|---|
-| `status_execucao.json` | estado final e menor macro-MAE |
-| `configuracao_execucao.json` | sementes, épocas, lotes, contexto e quantização |
-| `contrato_retomada.json` | contrato que impede retomada com código ou configuração divergente |
-| `manifesto_execucao.json` | ambiente, hardware, metadados e hashes dos insumos |
-| `auditoria_dados.csv` | cobertura, lacunas, duplicidades, sinais e metadados das séries |
-| `hiperparametros_executados.csv` | complexidade efetiva por modelo e semente |
-| `previsoes_por_modelo_seed.csv` | previsões individuais das cinco sementes |
-| `previsoes_consolidadas.csv` | previsões finais usadas nas métricas |
-| `metricas_por_localidade_seed.csv` | métricas pontuais por semente e localidade |
-| `metricas_por_localidade.csv` | métricas pontuais consolidadas por localidade |
-| `metricas_medias_modelos.csv` | ranking macro final |
-| `intervalos_bootstrap_mae.csv` | IC95% bootstrap entre localidades |
-| `comparacoes_mae_climatologia.csv` | diferenças pareadas, Wilcoxon e correção de Holm |
-| `vencedores_por_localidade.csv` | menor MAE descritivo por localidade |
-| `amostras_probabilisticas.npz` | amostras de DeepAR e DeepNPTS |
-| `metricas_probabilisticas_*.csv` | CRPS, PICP e MPIW globais e locais |
-| `modelos/` | modelos e metadados persistidos por arquitetura e semente |
-| `figuras/` | PNGs e PDFs derivados da execução |
+| `status_execucao.json` | Final status and lowest macro-MAE |
+| `configuracao_execucao.json` | Seeds, epoch counts, batch sizes, input window, and quantization |
+| `contrato_retomada.json` | Checks that prevent resuming with incompatible code or configuration |
+| `manifesto_execucao.json` | Environment, hardware, metadata, and input hashes |
+| `auditoria_dados.csv` | Series coverage, gaps, duplicates, sign checks, and metadata |
+| `hiperparametros_executados.csv` | Effective model complexity by model and seed |
+| `previsoes_por_modelo_seed.csv` | Individual forecasts for each of the five seeds |
+| `previsoes_consolidadas.csv` | Final forecasts used to compute the metrics |
+| `metricas_por_localidade_seed.csv` | Point forecast metrics by seed and site |
+| `metricas_por_localidade.csv` | Consolidated point forecast metrics by site |
+| `metricas_medias_modelos.csv` | Final ranking by macro-averaged metrics |
+| `intervalos_bootstrap_mae.csv` | 95% bootstrap confidence intervals across sites |
+| `comparacoes_mae_climatologia.csv` | Paired differences, Wilcoxon tests, and Holm adjustment |
+| `vencedores_por_localidade.csv` | Lowest observed MAE at each site |
+| `amostras_probabilisticas.npz` | DeepAR and DeepNPTS samples |
+| `metricas_probabilisticas_*.csv` | Overall and site-level CRPS, PICP, and MPIW |
+| `modelos/` | Saved models and metadata by architecture and seed |
+| `figuras/` | PNG and PDF figures derived from the run |
 
-## Reprodução
+## Reproduction
 
-Na raiz do repositório, após instalar `requirements.txt` e executar os testes,
-use uma pasta de saída nova:
+Install the dependencies in `requirements.txt` and run the tests. From the
+repository root, start a full run with a new output directory. The module
+below replaces the original `executar_avaliacao_mensal_canonica.py` script.
 
 ```bash
-python executar_avaliacao_mensal_canonica.py \
+python -m codigo_fonte.experimentos.experimento_mensal_canonico \
   --confirmar-execucao-longa \
   --modo completa \
   --sementes 11,23,42,67,89 \
   --saida resultados/avaliacao_mensal_canonica_reproducao
 ```
 
-Se uma rodada for interrompida, acrescente `--retomar` sem mudar código,
-dependências, configuração ou arquivos de dados. O contrato rejeita uma
-retomada incompatível. O modo `smoke` serve apenas para verificar o pipeline e
-não produz evidência científica.
+To resume an interrupted run, append `--retomar` and keep the code,
+dependencies, configuration, and data files unchanged. The run contract
+rejects incompatible attempts to resume. Use `smoke` mode only to check
+the pipeline. Its outputs cannot serve as scientific evidence.
 
-Regere as figuras oficiais com:
+To regenerate figures in the new output directory, use the current module
+for `gerar_figuras_avaliacao_canonica.py`.
 
 ```bash
-python gerar_figuras_avaliacao_canonica.py \
-  --resultados resultados/avaliacao_mensal_canonica
+python -m codigo_fonte.analises_e_relatorios.gerar_figuras_avaliacao_canonica \
+  --resultados resultados/avaliacao_mensal_canonica_reproducao
 ```
 
-Essas figuras mensais permanecem como artefatos desta execução. Os
-manuscritos atuais mantêm apenas suas imagens efetivamente usadas em
-`artigos/ieee/figuras/` e `artigos/mcsm/figuras/`.
+The original monthly figures belong to `resultados/avaliacao_mensal_canonica`.
+The IEEE and MCSM manuscripts retain only the figures each paper uses in
+`artigos/ieee/figuras/` and `artigos/mcsm/figuras/`, respectively.
 
-## Limitações obrigatórias na interpretação
+## Limits of interpretation
 
-- São apenas seis anos de dados, quatro ciclos anuais de alvos no treino e um
-  ano de teste.
-- A janela de 2024 foi inspecionada durante o desenvolvimento; a análise é
-  retrospectiva e exploratória.
-- Os dez pontos não são uma amostra aleatória de climas e podem ser
-  espacialmente dependentes.
-- A NSRDB fornece estimativas modeladas; as respostas horárias brutas e
-  medições de solo nas fábricas não estão disponíveis neste repositório.
-- A média mensal não representa extremos intradiários, irradiação mensal ou
-  energia fotovoltaica produzida.
-- Não foram incluídas variáveis meteorológicas exógenas.
-- A variabilidade do DeepNPTS entre sementes foi alta; seu resultado não deve
-  ser generalizado para outras bases ou configurações.
+- Only six years of records were available, with four annual cycles of
+  training targets and one test year.
+- The 2024 test window was inspected during development, making the
+  analysis retrospective and exploratory.
+- The ten sites were not randomly sampled across climates and may be
+  spatially dependent.
+- The NSRDB provides modeled estimates. The raw hourly responses for
+  this evaluation and ground measurements at the factories are
+  unavailable in this repository.
+- A monthly mean does not capture intraday extremes, monthly irradiation,
+  or photovoltaic energy production.
+- The evaluation used no exogenous weather variables.
+- DeepNPTS varied substantially across seeds. Its performance here should
+  not be generalized to other datasets or configurations.

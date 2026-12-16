@@ -1,101 +1,116 @@
-# Avaliação mensal corrigida
+# Corrected monthly evaluation
 
-Esta é a única pasta de resultados mensais atualmente autorizada como fonte
-para o TCC e para os artigos. As pastas `todas_localidades_mensal/` e
-`experimentos_redes_avancadas/` são registros legados e não devem fornecer
-números ou conclusões para publicação.
+This directory preserves the monthly protocol used at an earlier stage
+of the thesis. At that stage it was the sole approved monthly source.
+The [reference monthly evaluation](../avaliacao_mensal_canonica/) later
+superseded it for the IEEE and MCSM papers. See the [results index](../README.md)
+for the sources used in the multiresolution thesis manuscript.
 
-## Protocolo
+Keep the earlier `todas_localidades_mensal/` and
+`experimentos_redes_avancadas/` directories as historical records.
+Do not use them for numerical results or conclusions in a publication.
 
-- variável: média mensal da GHI em W/m², incluindo as 24 horas do dia;
-- histórico para atributos: janeiro a dezembro de 2019;
-- treino: 48 alvos, janeiro de 2020 a dezembro de 2023;
-- teste: 12 alvos, janeiro a dezembro de 2024;
-- horizonte: um mês à frente;
-- avaliação: `walk-forward`, modelo fixo, usando a observação real do mês
-  anterior; não é uma previsão recursiva dos 12 meses feita em dezembro de
-  2023;
-- alvo: contínuo, com min--max ajustado somente no trecho pré-teste disponível
-  até dezembro de 2023, incluindo o contexto de 2019;
-- atributos: 12 defasagens consecutivas, médias de 3, 6 e 12 meses e calendário
-  circular do mês-alvo;
-- referência primária: climatologia mensal ajustada somente em 2020--2023;
-- métrica primária: MAE em W/m² por localidade;
-- inferência: retrospectiva e exploratória, pois 2024 já havia sido inspecionado
-  durante o desenvolvimento.
+## Protocol
 
-Os modelos MLP, RNN e LSTM foram executados com as sementes 42, 43 e 44. A
-previsão principal é a média das três previsões. XGBoost e Vizinhos Históricos
-Ponderados (VHP) usam uma semente/configuração determinística. O VHP é um
-suavizador local e não é uma implementação do DeepNPTS.
+| Item | Specification |
+|---|---|
+| Target | Monthly mean GHI in W/m², including all 24 hours of the day |
+| Initial feature history | January through December 2019 |
+| Training | 48 targets from January 2020 through December 2023 |
+| Testing | 12 targets from January through December 2024 |
+| Horizon | One month ahead |
+| Evaluation | Walk-forward forecasts with a fixed model and an observed value for the previous month |
+| Scaling | Continuous target with min–max scaling fitted on the available data through December 2023, including the 2019 input history |
+| Features | 12 consecutive lags, means over 3, 6, and 12 months, and a cyclical encoding of the target month |
+| Primary baseline | Monthly climatology fitted on 2020–2023 data only |
+| Primary metric | MAE in W/m² per site |
 
-## Resultado principal
+Each forecast uses the latest observation available at its origin. The
+12 forecasts therefore differ from a recursive forecast for the entire
+year issued in December 2023. The analysis is retrospective and exploratory
+because the 2024 results had already been examined during development.
 
-| Modelo | MAE (W/m²) | RMSE (W/m²) | R² | nRMSE (%) |
+MLP, RNN, and LSTM each used seeds 42, 43, and 44. The main forecast is
+the mean of those three forecasts. XGBoost and the weighted historical
+neighbor method (Vizinhos Históricos Ponderados, VHP) each used a single
+deterministic configuration. VHP is a local smoother, distinct from DeepNPTS.
+
+## Main results
+
+| Model | MAE (W/m²) | RMSE (W/m²) | R² | nRMSE (%) |
 |---|---:|---:|---:|---:|
-| Climatologia | 12,071 | 15,320 | 0,931 | 7,640 |
-| MLP | 12,832 | 15,757 | 0,908 | 7,738 |
-| XGBoost | 13,833 | 17,194 | 0,908 | 8,549 |
-| VHP | 15,494 | 18,712 | 0,903 | 9,280 |
-| Sazonal ingênuo | 16,943 | 21,373 | 0,829 | 10,376 |
-| Persistência | 35,088 | 42,167 | 0,576 | 20,887 |
-| RNN | 43,130 | 50,790 | 0,438 | 25,155 |
-| LSTM | 59,079 | 66,939 | 0,077 | 33,483 |
+| Climatology | 12.071 | 15.320 | 0.931 | 7.640 |
+| MLP | 12.832 | 15.757 | 0.908 | 7.738 |
+| XGBoost | 13.833 | 17.194 | 0.908 | 8.549 |
+| VHP | 15.494 | 18.712 | 0.903 | 9.280 |
+| Seasonal naïve | 16.943 | 21.373 | 0.829 | 10.376 |
+| Persistence | 35.088 | 42.167 | 0.576 | 20.887 |
+| RNN | 43.130 | 50.790 | 0.438 | 25.155 |
+| LSTM | 59.079 | 66.939 | 0.077 | 33.483 |
 
-A climatologia teve o menor MAE médio. A diferença MLP menos climatologia foi
-+0,760 W/m², com IC95% bootstrap de -0,737 a 2,378 W/m² e Wilcoxon--Holm
-`p=0,4922`; portanto, foi inconclusiva. O VHP ficou +3,423 W/m² acima da
-climatologia, IC95% de 1,753 a 5,083 e `p=0,0234` após Holm. Esses resultados
-não sustentam a alegação de que uma rede neural ou o VHP superou a referência
-climatológica de forma geral.
+Climatology had the lowest mean MAE. The mean difference between MLP and
+climatology was +0.760 W/m² (95% bootstrap CI from −0.737 to 2.378 W/m²,
+Holm-adjusted Wilcoxon `p=0.4922`). This comparison was inconclusive.
+VHP exceeded climatology's MAE by 3.423 W/m² (95% CI from 1.753 to
+5.083 W/m², Holm-adjusted `p=0.0234`). These results do not support a
+general claim that a neural network or VHP outperformed climatology.
 
-Vencedores locais por MAE: MLP em quatro localidades, climatologia em três,
-XGBoost em duas e VHP em uma (BYD Camaçari). Essa contagem é descritiva e não
-autoriza escolher retrospectivamente um modelo por localidade.
+MLP had the lowest MAE at four sites, climatology at three, XGBoost at
+two, and VHP at one (BYD Camaçari). These counts are descriptive. They
+do not justify selecting a model retrospectively for each site.
 
-## Arquivos de auditoria
+## Audit files
 
-- `metricas_geral.csv`: métricas explícitas nas escalas normalizada e física;
-- `resumo_modelos_mae.csv`: média e IC bootstrap do MAE entre localidades;
-- `comparacao_climatologia.csv`: diferenças pareadas, Wilcoxon e ajuste de Holm;
-- `metricas_por_seed.csv` e `variabilidade_sementes.csv`: sensibilidade às
-  sementes;
-- `protocolo_temporal.csv`: datas, tamanhos, transformação e atributos;
-- `previsoes/`: valores observados e previstos para cada localidade;
-- `previsoes_seeds/`: previsões reobtidas de cada modelo persistido;
-- `manifesto_execucao.json`: versões, configuração e SHA-256 dos insumos;
-- `estatisticas_horarias.csv`: registra explicitamente a indisponibilidade das
-  séries horárias brutas. Somente os agregados diários e seus metadados foram
-  preservados, portanto estatísticas intradiárias não são publicáveis.
+| Path | Contents |
+|---|---|
+| `metricas_geral.csv` | Metrics on the normalized scale and in physical units |
+| `resumo_modelos_mae.csv` | Mean MAE and bootstrap confidence intervals across sites |
+| `comparacao_climatologia.csv` | Paired differences, Wilcoxon tests, and Holm adjustment |
+| `metricas_por_seed.csv` and `variabilidade_sementes.csv` | Sensitivity to random seeds |
+| `protocolo_temporal.csv` | Dates, sample sizes, transformation, and features |
+| `previsoes/` | Observations and forecasts for each site |
+| `previsoes_seeds/` | Forecasts reproduced from each saved model |
+| `manifesto_execucao.json` | Versions, configuration, and SHA-256 hashes of inputs |
+| `estatisticas_horarias.csv` | Record of missing raw hourly series |
 
-## Reprodução
+Only the daily aggregates and their metadata were preserved for this
+evaluation. Do not publish intraday statistics from these files.
 
-No ambiente fixado por `requirements.txt`, a execução completa é:
+## Reproduction
+
+Use the environment specified in `requirements.txt`. Run the commands from
+the root of a separate working copy because these legacy programs write to
+fixed output directories. The module names below reflect the
+[repository reorganization](../../documentacao/organizacao/reorganizacao_codigo_20261027.json).
+
+Run the full monthly evaluation with `treinar_todas_localidades.py`.
 
 ```bash
-python treinar_todas_localidades.py \
+python -m codigo_fonte.experimentos.treinar_todas_localidades \
   --frequencia mensal \
   --repeticoes-redes 3 \
   --seed 42 \
   --sem-figuras
 ```
 
-Para comprovar que os arquivos de modelos reproduzem as previsões publicadas:
+Use `reavaliar_modelos_salvos.py` to verify that the saved models reproduce
+the reported forecasts.
 
 ```bash
-python reavaliar_modelos_salvos.py --repeticoes 3 --seed 42
+python -m codigo_fonte.experimentos.reavaliar_modelos_salvos --repeticoes 3 --seed 42
 ```
 
-Para revalidar e reconstruir apenas as tabelas a partir das previsões já
-salvas, sem novo ajuste:
+To revalidate the results and rebuild the tables from saved forecasts
+without refitting, use the consolidation option.
 
 ```bash
-python treinar_todas_localidades.py \
+python -m codigo_fonte.experimentos.treinar_todas_localidades \
   --frequencia mensal \
   --repeticoes-redes 3 \
   --seed 42 \
   --somente-consolidar
 ```
 
-O caderno de leitura é
-`cadernos_jupyter/04_avaliacao_mensal_corrigida.ipynb`.
+The original study also referenced
+`cadernos_jupyter/04_avaliacao_mensal_corrigida.ipynb`. That notebook is
+absent from this checkout.

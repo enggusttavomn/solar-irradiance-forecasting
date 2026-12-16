@@ -1,22 +1,25 @@
-# Arquivos processados por localidade
+# Processed data by site
 
-Para a avaliacao mensal corrigida, use exclusivamente os dez arquivos com o
-sufixo:
+For the corrected monthly evaluation, use only the ten files matching
+`*_features_mensal_v2.csv`. To rebuild them, run the following command from
+the repository root.
 
-```text
-*_features_mensal_v2.csv
+```bash
+python -m codigo_fonte.experimentos.treinar_todas_localidades --frequencia mensal
 ```
 
-Eles sao recriados por `codigo_fonte/experimentos/codigo_fonte.experimentos.treinar_todas_localidades.py --frequencia mensal` e
-contem 12 defasagens mensais consecutivas, medias moveis de 3/6/12 meses,
-calendario circular do mes-alvo e alvo continuo normalizado por min--max. As
-colunas com `quantizado` permanecem apenas para auditoria e nao sao usadas como
-alvo nem como atributo dos modelos publicados.
+Each file contains 12 consecutive monthly lags, 3-, 6-, and 12-month moving
+averages, a cyclical encoding of the target month, and a continuous target
+scaled using min–max normalization. Columns containing `quantizado` serve
+only as an audit trail. The published models exclude them from both
+features and targets.
 
-Os arquivos `*_features_mensal.csv` sem `_v2` pertencem ao pipeline anterior:
-usam poucas defasagens e transformacoes discretizadas. Foram preservados para
-rastreabilidade, mas nao podem ser usados para reproduzir, interpretar ou
-atualizar o TCC e os artigos atuais.
+## Earlier protocols
 
-Os arquivos diarios `*_features.csv` tambem sao artefatos de outro protocolo e
-nao passaram pela mesma auditoria integrada do experimento mensal.
+Files matching `*_features_mensal.csv` without the `_v2` suffix use fewer
+lags and discretized transformations. We retain them for traceability.
+Do not use them to reproduce, interpret, or update the undergraduate thesis
+(TCC) or the current papers.
+
+The daily `*_features.csv` files also belong to a separate protocol.
+The integrated audit of the monthly experiment did not cover these files.

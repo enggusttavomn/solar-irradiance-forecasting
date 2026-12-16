@@ -1,165 +1,324 @@
-# Contexto para auxiliar a elaboração do relatório final do TCC
+# EA019 final thesis report · October 29, 2026 archive
 
-Preparado em 29/10/2026 para acompanhar os arquivos do projeto. Este documento transfere contexto; não substitui as fontes científicas nem registra novos experimentos.
+This note documents the [October 29, 2026 thesis package](Pacote_Projeto_GPT_TCC_2026-10-29.zip).
+It describes the report, evidence, and editorial requests as they stood
+on that date. The ZIP preserves the original Portuguese note. Later versions
+of the report may differ.
 
-## Identificação e objetivo
+**This record grants no authorization to train models, change scientific
+sources, publish, or send files.** It records no new experiments. The
+three-model EA019 report and the later [undergraduate research paper](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic)
+have separate protocols and results.
 
-- Aluno: Gustavo de Melo Nascimento; RA 239679.
-- Instituição: Universidade Estadual de Campinas, Faculdade de Engenharia Elétrica e de Computação; Engenharia Elétrica, curso 41.
-- Disciplina: EA019, segundo semestre de 2026.
-- Orientador: Gustavo Fraidenraich. Coorientador: Thales Wulfert Cabral.
-- Repositório: https://github.com/enggusttavomn/solar-irradiance-forecasting
-- Commit do repositório consultado antes de preparar este pacote: `6c465a6161899f458fde9a062efeb7117c4ef5de`. O repositório pode receber mudanças posteriores; esta entrega é um retrato datado.
-- Tema do relatório: previsão multirresolução de irradiância global horizontal em localidades associadas à fabricação de veículos elétricos; comparação de Transformer, Informer e LSTM sob quantização das entradas.
-- Necessidade do aluno: receber auxílio em português para compreender, revisar e concluir um relatório de TCC completo, com fundamentação, metodologia reproduzível, resultados, gráficos, tabelas, discussão, limitações e referências.
+## Project and purpose
 
-## Documento que deve ser continuado
+| Item | Details recorded in the package |
+|---|---|
+| Student | Gustavo de Melo Nascimento, student ID (RA) 239679 |
+| Institution | Universidade Estadual de Campinas, Faculdade de Engenharia Elétrica e de Computação |
+| Program | Electrical Engineering, program 41 |
+| Course | EA019, second semester of 2026 |
+| Supervisor | Gustavo Fraidenraich |
+| Co-supervisor | Thales Wulfert Cabral |
+| Repository | [Solar irradiance forecasting](https://github.com/enggusttavomn/solar-irradiance-forecasting) |
+| Commit consulted before assembly | `6c465a6161899f458fde9a062efeb7117c4ef5de` |
 
-O documento atual é `01_relatorio_e_modelo/Relatorio_Final_GHI_Transformer_Informer_LSTM_Revisado.docx`, acompanhado do PDF com o mesmo nome. O PDF atual tem 36 páginas, 13 figuras, 15 tabelas e três apêndices. A revisão consolidou experimentos previamente executados; não realizou novos treinamentos.
+The report studied multiresolution forecasting of global horizontal
+irradiance (GHI) at sites associated with electric vehicle manufacturing.
+It compared Transformer, Informer, and LSTM under different levels of
+input quantization.
 
-Preserve os resultados e a identidade deste trabalho. Antes de editar, leia a versão revisada e explique o que será corrigido e por quê. Diferencie uma correção editorial de uma mudança metodológica que exigiria nova análise ou experimento.
+The student requested help in Portuguese to understand, revise, and
+complete the thesis report. The intended coverage included theoretical
+background, reproducible methods, results, charts, tables, discussion,
+limitations, and references.
 
-Não use inventários antigos de 37 páginas ou notas antigas de campos em branco para substituir o estado atual do relatório. A compactação de 28/10/2026 preservou o conteúdo científico e mudou a paginação de 37 para 36 páginas. As informações de aluno, RA e orientadores já estão preenchidas na versão revisada.
+## Report version in the package
 
-## Arquivos do pacote e ordem de leitura
+The working document was
+`01_relatorio_e_modelo/Relatorio_Final_GHI_Transformer_Informer_LSTM_Revisado.docx`.
+The accompanying PDF had the same base name and contained 36 pages,
+13 figures, 15 tables, and three appendices. The revision consolidated
+existing experiments without retraining any model.
 
-1. Este contexto e `Instrucoes_Projeto_GPT_TCC.txt`.
-2. Relatório revisado em PDF, para leitura, e DOCX, para edição.
-3. Modelo institucional da EA019 em DOCX e sua conversão em PDF. Este foi o modelo de apresentação efetivamente usado.
-4. `02_resultados/quantizacao_ghi_modelos_para_disciplina_legivel.pdf`: síntese dos resultados dos três modelos do relatório.
-5. `02_resultados/metricas_teste_modelos_disciplina.csv`, `classificacoes_modelos_disciplina.csv` e `manifesto_resultados_disciplina.json`: valores, classificações e escolhas de validação rastreáveis.
-6. `03_base_tecnica/`: artigo de Cabral e colaboradores, artigo multirresolução TimesNet/DilatedRNN do projeto e manuscrito mensal DilatedRNN. São trabalhos com escopos próprios; seus resultados não substituem os deste relatório.
-7. `04_exemplos_de_escrita/artigo1.pdf` e `artigo2.pdf`: exemplos disponíveis de apresentação de artigos. Tratam, respectivamente, de diagnóstico de transformadores elétricos e reconhecimento de cargas. Não tratam de previsão de GHI; não há comprovação suficiente de que tenham orientado diretamente a redação final.
-8. `05_auditorias/`: auditoria numérica, contratos de execução, manifesto da revisão final e verificação bibliográfica. São apoio para conferir as fontes, não substitutos dos artigos originais.
-9. `MANIFESTO_PACOTE.json`: lista de arquivos, origens e hashes SHA256 das cópias. Não contém uma conclusão científica adicional.
+The October 28, 2026 layout revision reduced the report from 37 to 36 pages
+while retaining the scientific content. Earlier inventories listed 37 pages
+and referred to blank fields. The revised report already included the
+student's name, student ID, and supervisors.
 
-Se houver divergência, confira o recorte de modelo, regime temporal, variante e horizonte antes de comparar números. Para valores e escolhas, priorize os CSVs e os artefatos científicos congelados; para apresentação, o modelo institucional; para texto atual, o relatório revisado; para teoria, as fontes primárias verificadas. Explicite conflitos que não puder resolver.
+The original brief called for reading this revised version before editing,
+explaining each proposed correction, and preserving the scope and results.
+It distinguished editorial corrections from methodological changes that
+would require a new analysis or experiment.
 
-## Dados e escopo científico
+## Package contents and reading order
 
-São estimativas modeladas da NSRDB para dez localidades associadas a instalações industriais: BYD Camaçari, Tesla Nevada, Tesla Texas, Hyundai Georgia, Rivian Normal, Tesla Fremont, Lucid Casa Grande, GM Factory Zero, Ford Rouge EV Center e BMW San Luis Potosí. Há uma localidade no Brasil, oito nos Estados Unidos e uma no México.
+Paths in this section refer to the October 29 ZIP.
 
-A variável prevista é GHI em W/m². As coordenadas selecionam células da base; não representam sensores instalados nas fábricas. O estudo não prevê diretamente produção fotovoltaica, carga industrial, retorno financeiro ou economia de energia.
+1. This context note and `Instrucoes_Projeto_GPT_TCC.txt` explained the
+   original request.
+2. The revised report was available in PDF for reading and DOCX for editing.
+3. The institutional EA019 template, supplied as a DOCX with a PDF export,
+   provided the layout used in the report.
+4. `02_resultados/quantizacao_ghi_modelos_para_disciplina_legivel.pdf`
+   summarized the results for the three models.
+5. `02_resultados/metricas_teste_modelos_disciplina.csv`,
+   `classificacoes_modelos_disciplina.csv`, and
+   `manifesto_resultados_disciplina.json` recorded the values, rankings,
+   and choices made during validation.
+6. `03_base_tecnica/` contained the paper by Cabral and colleagues,
+   the project's multiresolution TimesNet/DilatedRNN paper, and its
+   monthly DilatedRNN manuscript. Each study had its own scope and results.
+7. `04_exemplos_de_escrita/artigo1.pdf` and `artigo2.pdf` illustrated
+   paper layouts. Their topics were electrical transformer diagnostics
+   and load recognition, respectively. Neither studied GHI forecasting,
+   and the available evidence did not establish whether they directly
+   influenced the final writing.
+8. `05_auditorias/` included a numerical audit, run contracts, the final
+   revision manifest, and a bibliography check. These records supported
+   verification of the primary sources.
+9. `MANIFESTO_PACOTE.json` listed the files, sources, and SHA-256 hashes
+   of the copies. It contained no additional scientific conclusion.
 
-As redes recebem somente o histórico de GHI e a identificação aprendida da localidade. Não recebem temperatura, nebulosidade, previsões meteorológicas ou imagens como entradas do experimento principal. O contexto climático do mapa é descritivo.
+The brief prioritized the CSVs and frozen scientific artifacts for values
+and model selection, the institutional template for layout, the revised
+report for wording, and verified primary sources for theory. To reconcile
+differences, the reviewer was expected to match the model subset, time
+split, variant, and horizon and to document any unresolved discrepancies.
 
-As redes compartilham parâmetros entre localidades, mas isso não demonstra generalização para localidades inéditas. O experimento é retrospectivo.
+## Data and scientific scope
 
-## Quatro tarefas
+The NSRDB supplied modeled estimates for ten industrial sites. The sample
+included one site in Brazil, eight in the United States, and one in Mexico.
 
-| Tarefa | Histórico de entrada | Horizonte de saída | Origens de teste de 2024 por localidade |
+| Country | Sites |
+|---|---|
+| Brazil | BYD Camaçari |
+| United States | Tesla Nevada, Tesla Texas, Hyundai Georgia, Rivian Normal, Tesla Fremont, Lucid Casa Grande, GM Factory Zero, Ford Rouge EV Center |
+| Mexico | BMW San Luis Potosí |
+
+The site coordinates identified NSRDB grid cells. The GHI values in W/m²
+were modeled estimates, with no measurements from sensors at the factories.
+The study did not directly forecast photovoltaic output, industrial load,
+financial returns, or energy savings.
+
+The networks received only past GHI and a learned site identifier.
+The main experiment excluded temperature, cloud cover, weather forecasts,
+and images from the inputs. The map provided descriptive climate context.
+The networks shared parameters across sites, but this retrospective
+experiment did not test generalization to unseen sites.
+
+## Four forecasting tasks
+
+| Task | Input window | Forecast horizon | 2024 test origins per site |
 |---|---|---|---:|
-| Horária | 336 horas | 72 horas | 363 |
-| Diária | 365 dias | 30 dias | 337 |
-| Mensal de um passo | 12 meses | Um mês | 12 |
-| Mensal de seis passos | 12 meses | Seis meses | 7 |
+| Hourly | 336 hours | 72 hours | 363 |
+| Daily | 365 days | 30 days | 337 |
+| Monthly, one step | 12 months | One month | 12 |
+| Monthly, six steps | 12 months | Six months | 7 |
 
-A tarefa de seis meses é exploratória. São redes e tarefas distintas: o primeiro passo da tarefa de seis meses não equivale ao experimento mensal de um passo.
+The six-month task was exploratory. The two monthly tasks used separately
+trained networks. The first step of the six-month task therefore differs
+from the standalone one-month forecast.
 
-Os resultados principais são cumulativos: um resultado até 72 horas reúne os passos de 1 a 72; não é somente o erro na hora 72. Na tarefa horária, leads exatos de 24/48/72 horas podem coincidir com a noite; erros nulos nesses instantes não demonstram previsão diurna perfeita.
+The main scores are cumulative. For example, the 72-hour score includes
+steps 1 through 72. Individual leads of 24, 48, or 72 hours can fall at
+night. A zero error at hour 72 does not establish perfect daytime accuracy.
 
-## Partições temporais que não devem ser confundidas
+## Time splits
 
-| Regime | Treinamento inicial | Validação | Refit antes do teste | Teste |
+| Dataset | Initial training | Validation | Refit before testing | Test |
 |---|---|---|---|---|
-| Atual | Jan/2019 a dez/2022 | Jan a dez/2023 | Jan/2019 a dez/2023 | Jan a dez/2024 |
-| Histórico longo | Jan/1998 a mar/2018 | Abr/2018 a mar/2019 | Jan/1998 a mar/2019 | Abr/2019 a dez/2022 |
-| Histórico curto pareado | Abr/2014 a mar/2018 | Abr/2018 a mar/2019 | Abr/2014 a mar/2019 | Abr/2019 a dez/2022 |
+| 2019–2024 (`atual`) | Jan 2019–Dec 2022 | Jan–Dec 2023 | Jan 2019–Dec 2023 | Jan–Dec 2024 |
+| Long history | Jan 1998–Mar 2018 | Apr 2018–Mar 2019 | Jan 1998–Mar 2019 | Apr 2019–Dec 2022 |
+| Matched short history | Apr 2014–Mar 2018 | Apr 2018–Mar 2019 | Apr 2014–Mar 2019 | Apr 2019–Dec 2022 |
 
-A comparação do tamanho do histórico utiliza os dois últimos regimes, com validação e teste idênticos. Não compare diretamente os erros do teste de 2024 com os erros do teste histórico para atribuir diferenças à duração do treinamento.
+The last two datasets share validation and test dates, allowing a paired
+comparison of training history lengths. Comparing their test errors with
+the 2024 errors would confound history length with the change in test period.
 
-## Normalização, quantização, seleção e treinamento
+## Scaling, quantization, selection, and training
 
-As escalas min–max são ajustadas somente com dados admissíveis anteriores ao corte correspondente. São comparadas quatro condições: controle contínuo, Q64, Q128 e Q256.
+The experiment fitted min–max scalers using only observations available
+before each cutoff. It compared a continuous control with Q64, Q128,
+and Q256.
 
-Nas variantes quantizadas, aplica-se à entrada normalizada a operação `rint(clip(u, 0, 1) * (N - 1)) / (N - 1)`, com N em 64, 128 ou 256. Apenas a amplitude do histórico de GHI é quantizada. O identificador da localidade não passa pelo quantizador. Os valores são reconstruídos em float32; pesos, alvos e saída regressiva permanecem contínuos.
+For the quantized variants, the transformation of normalized input `u`
+was `rint(clip(u, 0, 1) * (N - 1)) / (N - 1)`, where N was 64, 128, or 256.
+Only the amplitudes in the GHI history were quantized. The site identifier
+bypassed the quantizer. The reconstructed inputs used float32. Weights,
+targets, and regression outputs remained continuous.
 
-O controle contínuo não recebe clipping. Assim, a comparação mistura arredondamento e saturação: falta um controle independente com apenas clipping. Não atribua todos os efeitos exclusivamente à discretização.
+The continuous control used no clipping. The comparison therefore
+combined rounding and saturation. Without a separate clipping-only
+control, the effect of discretization alone could not be isolated.
 
-Épocas são escolhidas na validação, separadamente por variante e semente. A condição de entrada é escolhida pelo macro-MAE de validação do horizonte completo. Essa escolha é congelada antes do teste e mantida nos checkpoints menores. Não substitua essa condição pelo nível que posteriormente apresentou o menor erro de teste.
+Validation determined the epoch count separately for each variant and
+seed. Full-horizon validation macro-MAE determined the input condition.
+The selected condition was fixed before testing and retained at shorter
+horizons. The lowest observed test error did not determine the choice.
 
-O refit reinicia o treinamento na mesma semente e utiliza os dados anteriores ao teste, com a quantidade de épocas já escolhida. Na tarefa horária existe somente a semente 42. Nas tarefas diária e mensais combinam-se as previsões de cinco sementes: 11, 23, 42, 67 e 89. Essa média de previsões não equivale à média dos MAEs individuais.
+Each refit restarted training with the same seed and used all eligible
+pretest data for the selected number of epochs. Hourly runs used only seed
+42. For the daily and monthly tasks, predictions were averaged across
+seeds 11, 23, 42, 67, and 89. Scoring that average forecast can yield a
+different value from averaging individual MAEs.
 
-O relatório documenta Adam, taxa de aprendizagem 0,001 e weight decay 0,00001. Horário/diário: até 30 épocas, paciência 5, lote 128, GPU. Mensais: até 300 épocas, paciência 30, lote 32, CPU. Confirme os detalhes nos contratos; configurações comuns não garantem igualdade de custo ou capacidade entre arquiteturas.
+The report specified the Adam optimizer, a learning rate of 0.001, and
+weight decay of 0.00001. The run contracts recorded the configuration
+details. Shared settings alone do not imply equal computational costs
+or model capacity.
 
-Após a combinação das previsões, aplica-se piso zero. No horário também se anulam previsões noturnas pela geometria solar. Isso é pós-processamento, não entrada meteorológica.
+| Tasks | Maximum epochs | Early stopping patience | Batch size | Device |
+|---|---:|---:|---:|---|
+| Hourly and daily | 30 | 5 | 128 | GPU |
+| Monthly | 300 | 30 | 32 | CPU |
 
-## Métricas e principais resultados
+After combining predictions, the procedure set negative forecasts to zero.
+Hourly postprocessing also set nighttime forecasts to zero using solar
+geometry. This step used no weather input.
 
-MAE, MSE, RMSE, nRMSE e R² são calculados por localidade e depois agregados por média macro, com pesos iguais. O MAE é a métrica principal. O nRMSE é normalizado pela média da GHI de referência avaliada; o CSV guarda razão, enquanto tabelas percentuais multiplicam por cem. Macro-RMSE não precisa ser igual à raiz do macro-MSE.
+## Metrics and main findings
 
-| Teste de 2024, horizonte completo | Melhor configuração entre os três modelos | Macro-MAE em W/m² |
+The evaluation calculated MAE, MSE, RMSE, nRMSE, and R² separately at
+each site and took an equally weighted mean across sites for each metric.
+MAE was the primary metric. The denominator of nRMSE was the mean reference
+GHI over the evaluated observations. The CSV stores this metric as a
+ratio. Percentage tables multiply the ratio by 100. Macro-RMSE can differ
+from the square root of macro-MSE.
+
+| Full horizon in the 2024 test | Lowest MAE among the three models after validation selection | Macro-MAE (W/m²) |
 |---|---|---:|
-| Horário até 72 h | Transformer, controle contínuo | 53,2061 |
-| Diário até 30 dias | Transformer, Q256 | 43,8869 |
-| Mensal de um passo | Informer, Q128 | 12,7266 |
-| Mensal de seis passos | Informer, Q128 | 13,6679 |
+| Hourly through 72 h | Transformer, continuous control | 53.2061 |
+| Daily through 30 days | Transformer, Q256 | 43.8869 |
+| Monthly, one step | Informer, Q128 | 12.7266 |
+| Monthly, six steps | Informer, Q128 | 13.6679 |
 
-As vantagens agregadas de Transformer sobre LSTM nas tarefas horária e diária completas são pequenas, cerca de 0,32 e 0,30 W/m². Não representam demonstração de significância estatística. No diário, a LSTM lidera até 1, 3, 7 e 14 dias; Transformer lidera no horizonte completo de 30 dias. A liderança também varia entre localidades.
+Transformer's full-horizon MAE was lower than LSTM's by about 0.32 W/m²
+for hourly forecasts and 0.30 W/m² for daily forecasts. These small
+differences do not establish statistical significance. LSTM led through
+1, 3, 7, and 14 days. Transformer led over the full 30 days. Rankings
+also varied by site.
 
-A condição de entrada escolhida na validação melhora o teste em cinco das 12 combinações de modelo e tarefa, piora em quatro e mantém o controle contínuo em três. Não existe benefício universal da quantização.
+Across the 12 model–task combinations, the validation-selected input
+condition reduced test MAE relative to the continuous control in five
+cases and increased it in four. Validation retained the continuous control
+in three cases. Quantization provided no consistent benefit across all
+combinations.
 
-Nos controles sem quantização da comparação histórica pareada, o histórico longo melhora 11 de 12 combinações. A exceção é a LSTM horária, com aumento de MAE de 14,68%. Esses números pertencem ao teste histórico, não a 2024.
+In the paired historical comparison of unquantized controls, the longer
+history reduced MAE in 11 of 12 combinations. Hourly LSTM was the exception,
+with a 14.68% increase. These findings refer to the historical test period
+of April 2019 through December 2022, separate from the 2024 results.
 
-## Mapa das figuras e tabelas
+## Guide to figures, tables, and appendices
 
-- Figuras 1–2 e Tabela 1: localidades, mapa e perfis da GHI nas três resoluções. O perfil NSRDB não é uma medição em fábrica.
-- Figuras 3–5 e Tabelas 2–3: janelas, partições e fluxo experimental.
-- Figura 6 e Tabela 4: quantização e clipping. O desenho com oito níveis é ilustrativo; os experimentos usam 64/128/256.
-- Figura 7 e Tabela 5: implementações das redes e parâmetros de treinamento.
-- Figuras 8–9 e Tabela 6: desempenho agregado e heterogeneidade local.
-- Figura 10 e Tabela 7: sensibilidade à quantização e escolha congelada na validação.
-- Figura 11 e Tabelas 9–12: métricas cumulativas por horizonte.
-- Figura 12 e Tabela 8: históricos longo e curto pareados.
-- Figura 13: curvas TimesNet/DilatedRNN de um estudo anterior, usadas como contexto complementar. Não são curvas do experimento principal Transformer/Informer/LSTM.
-- Tabelas 13–15: todas as condições de entrada nos três regimes.
-- Apêndice C: proveniência, artefatos e reprodução da consolidação. Registra 432 linhas de teste e 432 de validação, 36 classificações completas e 48 comparações históricas.
+| Report items | Content |
+|---|---|
+| Figures 1–2 and Table 1 | Sites, map, and NSRDB GHI profiles at three resolutions. The profiles use modeled data. |
+| Figures 3–5 and Tables 2–3 | Windows, time splits, and experimental procedure |
+| Figure 6 and Table 4 | Quantization and clipping. The eight-level diagram is illustrative. The experiments used 64, 128, and 256 levels. |
+| Figure 7 and Table 5 | Network implementations and training parameters |
+| Figures 8–9 and Table 6 | Aggregate performance and variation across sites |
+| Figure 10 and Table 7 | Sensitivity to quantization and the fixed validation choice |
+| Figure 11 and Tables 9–12 | Cumulative metrics by horizon |
+| Figure 12 and Table 8 | Matched long and short training histories |
+| Figure 13 | TimesNet and DilatedRNN curves from an earlier study, shown only as background. These curves do not represent Transformer, Informer, or LSTM in the main experiment. |
+| Tables 13–15 | All input conditions across the three time splits |
+| Appendix C | Provenance, artifacts, and reproduction of the consolidated results. It records 432 test rows, 432 validation rows, 36 full-horizon ranking entries, and 48 historical comparisons. |
 
-## Base de apresentação e exemplos de escrita
+## Layout and writing references
 
-O modelo institucional original é `Modelo Relatório Final - EA019.EA006.docx`, fornecido pelo aluno. O pacote inclui cópias com nome simplificado. Ele orientou A4, cabeçalho institucional e logos, Times New Roman 12 no corpo, apresentação e seções. Preserve essa referência de apresentação, sem inserir textos instrucionais do modelo no relatório.
+The student supplied the institutional template
+`Modelo Relatório Final - EA019.EA006.docx`. The package used simplified
+filenames for the copies. The template informed the A4 page size,
+institutional header and logos, 12-point Times New Roman body text,
+layout, and section structure. The editorial brief excluded the
+template's instructional text from the report.
 
-O artigo de Cabral, Fraidenraich e Capretz tem o título “Can large language models predict solar irradiance in the long term?”. É fundamento e contexto: utiliza GPT-Neo e protocolo diferente, portanto seus números não são resultados deste aluno nem uma comparação direta com o recorte do TCC.
+The paper by Cabral, Fraidenraich, and Capretz, “Can large language models
+predict solar irradiance in the long term?”, provided background. It used
+GPT-Neo and a different protocol. Its figures and results belong to that
+study and cannot serve as a direct comparison with the EA019 results.
 
-Os manuscritos TimesNet/DilatedRNN e mensal DilatedRNN são trabalhos do próprio projeto, com comparadores e janelas próprios. A presença deles no pacote não amplia automaticamente o conjunto principal de três modelos do relatório.
+The project's TimesNet/DilatedRNN and monthly DilatedRNN manuscripts used
+their own comparison models and time windows. Their inclusion in the
+package left the three-model scope of the report unchanged.
 
-Os dois artigos SBrT disponibilizados como exemplos de escrita tratam de outros problemas. Não use seus resultados como evidência de previsão solar nem confunda transformadores elétricos com a arquitetura Transformer.
+The two SBrT examples addressed other problems. They supplied no evidence
+for solar forecasting. Electrical transformers in the diagnostics paper
+are separate from the Transformer neural architecture.
 
-## Pontos a revisar e limites das conclusões
+## Open questions and limitations recorded on October 29
 
-- Conferir e preencher o link do vídeo, ainda em branco, se ele for exigido na entrega.
-- Rever a expressão “continuidade do TCC” na conclusão, caso este documento seja a versão definitiva do próprio TCC.
-- Reforçar a justificativa do recorte e, quando houver dados comparáveis, discutir persistência, sazonalidade e climatologia. Não inventar resultados de referências simples ausentes deste protocolo.
-- Discutir estabilidade e incerteza; não inferir significância a partir de diferenças pequenas de médias. O horário usa uma semente e o mensal de seis passos somente sete origens por localidade.
-- Considerar que janelas sobrepostas repetem alvos; pares origem/passo não são observações independentes.
-- Manter explícita a falta do controle somente clipping.
-- Não afirmar ganho de memória, velocidade, compressão de pesos ou eficiência computacional: essas grandezas não foram medidas.
-- Não converter automaticamente erro de irradiância em ganho energético, econômico ou operacional.
-- Não tratar observações críticas de pareceres internos sobre artigos externos como erros conclusivamente demonstrados; confira o artigo original e explicite hipóteses e dúvidas.
-- A bibliografia deve ser verificada em fontes primárias quando receber novas citações. Não inventar DOI, autores, títulos, páginas ou resultados.
+These points describe the version in the package. They do not establish
+the status of later drafts.
 
-## Como o assistente deve trabalhar
+- The video link was blank. The brief called for checking whether the
+  submission required it and filling it in if necessary.
+- The phrase “continuidade do TCC” in the conclusion needed reconsideration
+  if this document was itself the final thesis.
+- The rationale for selecting three models needed more detail. A comparison
+  with persistence, seasonal behavior, and climatology depended on having
+  comparable evidence. The protocol supplied no basis for inventing results
+  for missing baselines.
+- The discussion needed to address stability and uncertainty. Small mean
+  differences alone cannot establish significance. The hourly experiment
+  had one seed and the six-month task only seven test origins per site.
+- Overlapping windows repeat targets. Origin–lead pairs cannot be treated
+  as independent observations.
+- The study lacked a clipping-only control.
+- The experiment did not measure memory savings, speed gains, weight
+  compression, or computational efficiency.
+- Differences in irradiance error alone do not establish energy savings,
+  economic benefits, or operational gains.
+- Critical comments in internal reviews of external papers remained open
+  questions until checked against the original papers. The brief called
+  for documenting assumptions and uncertainty.
+- New citations required verification against primary sources, including
+  DOIs, authors, titles, page numbers, and reported results.
 
-1. Começar identificando os arquivos que conseguiu ler. Informar se não consegue acessar o repositório ou algum anexo; não alegar acesso sem evidência.
-2. Ler o relatório revisado e apresentar um diagnóstico curto de cobertura, coerência e pontos pendentes.
-3. Ajudar o aluno a compreender e defender cada escolha, gráfico e tabela, com explicações claras e exemplos quando úteis.
-4. Propor revisões por seção, em português acadêmico natural, sem ampliar conclusões além das evidências.
-5. Para afirmações numéricas, indicar arquivo e tabela/linha, regime, tarefa, modelo, variante e horizonte relevantes.
-6. Preservar números em precisão integral nos dados; arredondar somente na apresentação. Não alterar dados para combinar com uma frase.
-7. Separar resultados atuais, históricos e de artigos anteriores. Explicitar incerteza e informações ausentes.
-8. Trabalhar sobre a versão revisada, preservando o original. Ao editar, conferir sumário, referências cruzadas, equações, fontes, unidades e legibilidade das figuras e tabelas.
-9. Não executar treinamentos, substituir fontes científicas, publicar ou enviar materiais sem uma solicitação correspondente do aluno.
+## Original editorial workflow
 
-## Localização do código e dos dados no repositório
+The October 29 brief described the support requested for the revised
+Portuguese report. The steps below document that past request.
 
-- `codigo_fonte/experimentos/experimento_quantizacao_concorrentes.py`: execução, regimes, variantes, seleção e refit.
-- `codigo_fonte/modelos/modelos_baselines_adicionais.py`: implementações relevantes de Transformer e Informer.
-- `codigo_fonte/experimentos/experimento_baselines_adicionais.py`: configuração e execução dos concorrentes.
-- `codigo_fonte/experimentos/quantizacao_timesnet.py`: normalização e quantização utilizadas pelo executor.
-- `codigo_fonte/experimentos/experimento_multirresolucao.py`: tarefas e componentes da avaliação multirresolução.
-- `resultados/relatorios/pdfs_resumidos_legiveis_20261027/disciplina/`: métricas, classificações e manifesto do resumo quantitativo.
-- `resultados/relatorios/quantizacao_todos_modelos_20260929/`: auditorias dos três regimes e pareamento histórico.
-- `documentacao/relatorio_final_ea019/`: relatório e este material de contexto.
+1. The reviewer was to identify the files actually read and disclose any
+   inaccessible repository or attachment.
+2. A short assessment of the revised report was to cover completeness,
+   coherence, and unresolved issues.
+3. Explanations and examples were to help the student understand and
+   defend each choice, graph, and table.
+4. Proposed edits were to use natural academic Portuguese, section by
+   section, with conclusions limited to the evidence.
+5. Numerical claims were to identify the source file, table or row,
+   time split, task, model, variant, and horizon.
+6. The data were to retain full precision, with rounding reserved for
+   presentation. The wording had to follow the data.
+7. The reviewer was to distinguish the 2024 results, the historical
+   comparison, and earlier papers and to disclose uncertainty and
+   missing information.
+8. The revised report was the working copy. The original was to remain
+   intact. Editorial checks covered the table of contents, cross-references,
+   equations, fonts, units, and legibility of figures and tables.
+9. The brief reserved training, replacement of scientific sources,
+   publication, and distribution for a separate request from the student.
 
-Não suponha que todo arquivo existente em uma cópia local esteja disponível no GitHub. Há arquivos ignorados, como PDFs gerados em `resultados/pdf/`, e artefatos científicos locais. O pacote fornece uma cópia dos documentos selecionados; se uma verificação depender de previsões individuais ou de outros arquivos ausentes, solicite especificamente esses dados em vez de presumir seu conteúdo.
+## Repository paths for this study
 
+| Path | Role |
+|---|---|
+| [`codigo_fonte/experimentos/experimento_quantizacao_concorrentes.py`](../../codigo_fonte/experimentos/experimento_quantizacao_concorrentes.py) | Experiment execution, time splits, variants, selection, and refitting |
+| [`codigo_fonte/modelos/modelos_baselines_adicionais.py`](../../codigo_fonte/modelos/modelos_baselines_adicionais.py) | Transformer and Informer implementations |
+| [`codigo_fonte/experimentos/experimento_baselines_adicionais.py`](../../codigo_fonte/experimentos/experimento_baselines_adicionais.py) | Configuration and execution of comparison models |
+| [`codigo_fonte/experimentos/quantizacao_timesnet.py`](../../codigo_fonte/experimentos/quantizacao_timesnet.py) | Scaling and quantization used by the runner |
+| [`codigo_fonte/experimentos/experimento_multirresolucao.py`](../../codigo_fonte/experimentos/experimento_multirresolucao.py) | Forecasting tasks and multiresolution evaluation components |
+| [`resultados/relatorios/pdfs_resumidos_legiveis_20261027/disciplina/`](../../resultados/relatorios/pdfs_resumidos_legiveis_20261027/disciplina/) | Metrics, rankings, and summary manifest |
+| [`resultados/relatorios/quantizacao_todos_modelos_20260929/`](../../resultados/relatorios/quantizacao_todos_modelos_20260929/) | Audits of the three time splits and the matched historical comparison |
+| [`documentacao/relatorio_final_ea019/`](./) | Report and context material |
+
+The package contained selected documents. Some artifacts available
+locally, including generated PDFs in `resultados/pdf/`, were excluded from
+Git. When a check required individual forecasts or another missing file,
+the original brief called for identifying the specific missing data and
+leaving the claim unverified until those data were available.

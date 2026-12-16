@@ -1,14 +1,14 @@
-# Política de segurança
+# Security policy
 
-Este é um projeto acadêmico, sem serviço de produção mantido a partir deste
-repositório. Ainda assim, relatos sobre exposição de credenciais, dependências
-vulneráveis, execução insegura ou integridade dos artefatos são importantes.
+This academic repository runs no production service. Please report exposed
+credentials, vulnerable dependencies, unsafe execution, or concerns about the
+integrity of research files.
 
-Não abra uma issue pública para uma vulnerabilidade que possa expor dados ou
-segredos. Envie o relato pela opção **Report a vulnerability** na aba
-**Security** do GitHub:
+## Report a vulnerability privately
 
-<https://github.com/enggusttavomn/solar-irradiance-forecasting/security/advisories/new>
+If an issue could expose data or credentials, keep it out of public issues.
+Use [Report a vulnerability](https://github.com/enggusttavomn/solar-irradiance-forecasting/security/advisories/new)
+under the repository's **Security** tab on GitHub.
 
-Inclua a versão ou o commit afetado, uma descrição reproduzível e o impacto
-esperado. Não inclua credenciais reais nem dados pessoais no relatório.
+Include the affected version or commit, steps to reproduce the issue, and
+the likely impact. Omit real credentials and personal data from your report.

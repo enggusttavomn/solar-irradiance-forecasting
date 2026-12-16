@@ -1,26 +1,27 @@
-# GHI horário das localidades EV
+# Hourly GHI at the EV manufacturing sites
 
-Esta pasta contém a nova base horária usada exclusivamente pelo experimento
-TimesNet do artigo IEEE. Ela não substitui os CSVs diários do protocolo
-anterior.
+This dataset was prepared for the IEEE paper's TimesNet experiment.
+The daily CSV files used by the earlier protocol remain available separately.
 
-- Fonte: bucket público NLR/NSRDB no AWS Open Data.
-- Produto: GOES Aggregated PSM v4, versão HDF5 4.0.0.
-- Cobertura: 2019-01-01 00:00 UTC a 2024-12-31 23:00 UTC.
-- Pontos: os mesmos dez `site_id_nsrdb` já auditados nos CSVs diários.
-- Resolução nativa: 30 minutos.
-- Resolução de modelagem: média de cada par de observações em uma hora.
-- Unidade: W/m².
-- Total: 526.080 valores, 52.608 por localidade.
+| Property | Value |
+| --- | --- |
+| Source | Public NLR/NSRDB bucket on AWS Open Data |
+| Product | GOES Aggregated PSM v4, HDF5 version 4.0.0 |
+| Coverage | 2019-01-01 00:00 UTC through 2024-12-31 23:00 UTC |
+| Sites | The same ten `site_id_nsrdb` values verified in the daily CSV files |
+| Native resolution | 30 minutes |
+| Model input | Hourly mean of the two observations in each hour |
+| Unit | W/m² |
+| Number of values | 526,080 in total, 52,608 per site |
 
-Os arquivos anuais comprimidos permitem retomada e evitam baixar novamente
-dados já validados. O `manifesto_horario.json` registra hashes SHA-256.
+The collector stores compressed annual files so it can resume a download
+and reuse validated data. `manifesto_horario.json` records SHA-256 checksums.
 
-Para reproduzir a coleta:
+## Reproducing the collection
 
 ```bash
 python -m codigo_fonte.coleta_e_preparacao.coletar_dados_horarios_nsrdb --inicio 2019 --fim 2024
 ```
 
-O coletor lê somente os blocos HDF5 correspondentes às dez localidades; os
-arquivos anuais completos, com aproximadamente 1,6 TB cada, não são baixados.
+The collector reads only the HDF5 blocks for the ten sites. Each complete
+annual file would require a download of approximately 1.6 TB.

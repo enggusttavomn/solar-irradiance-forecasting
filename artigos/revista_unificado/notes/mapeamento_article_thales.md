@@ -1,86 +1,85 @@
-# Uso de Cabral et al. (2026) como referência estrutural
+# Using Cabral et al. (2026) as a structural reference
 
-O artigo de Cabral, Fraidenraich e Capretz
-([doi:10.1016/j.solener.2026.114964](https://doi.org/10.1016/j.solener.2026.114964))
-é uma referência de organização, profundidade
-da revisão, rastreabilidade metodológica e apresentação de resultados. Ele não
-é fonte dos resultados de TimesNet ou DilatedRNN do novo estudo. Seu texto, suas
-figuras e seus dados não devem ser copiados. Qualquer adaptação efetiva de um
-elemento visual deve ser identificada e citada; a opção preferencial é produzir
-diagramas e gráficos originais a partir do pipeline e dos artefatos deste
-projeto.
+The [paper by Cabral, Fraidenraich, and Capretz](https://doi.org/10.1016/j.solener.2026.114964)
+provides a reference for organization, depth of literature review, methodological
+traceability, and presentation of results. All TimesNet and DilatedRNN results
+in this September 2026 manuscript come from the project's own experiments.
+Do not copy the reference paper's text, figures, or data. Create original
+diagrams and charts from this project's code and outputs. Identify and cite
+any visual element adapted from another source.
 
-## Mapeamento verificado
+## Mapping the reference paper to the unified manuscript
 
-| Elemento em Cabral et al. (2026) | Conteúdo real | Aplicação no artigo unificado |
-|---|---|---|
-| Introdução e contribuições | Motivação, taxonomia de horizontes, pergunta de pesquisa, delimitação do escopo e contribuições explícitas | Apresentar a extensão dos dois trabalhos-base, definir resolução e horizonte conjuntamente e declarar contribuições verificáveis |
-| Seção 2 | Revisão crítica e comparativa dos trabalhos relacionados | Construir uma revisão robusta, com fontes verificadas e uma síntese crítica própria |
-| Tabelas 1--3 | Três partes de uma matriz da literatura: entradas, limpeza, transformação, engenharia de atributos, modelo, horizonte e avaliação de robustez | Criar uma matriz factual de estudos relacionados; não reutilizar os textos nem copiar classificações subjetivas como “fraco”, “alto” ou “superior” |
-| Seção 3 | Fundamentação sobre clima e arquiteturas avaliadas no artigo de referência | Criar fundamentação específica para GHI, horizontes, TimesNet, DilatedRNN, modelos globais e variabilidade climática |
-| Tabela 4 | Significado dos códigos da classificação climática de Köppen--Geiger | Explicar somente as classes presentes nas dez localidades, com uma fonte única e documentada |
-| Tabela 5 | Lista de localidades com latitude, longitude e classe climática | Informar fábrica/localidade, cidade, país, latitude, longitude, célula NSRDB, fuso e classe climática quando verificados |
-| Figura 1, página 6 | Pipeline dividido nos painéis (a) aquisição, (b) integridade e reamostragem e (c) preparação, modelo e previsão | Inspirar um diagrama original em blocos A, B e C, incluindo as ramificações horária, diária e mensal do novo estudo |
-| Algoritmo 1, página 6 | Aquisição de GHI por localização | Inspirar o pseudocódigo de coleta, metadados e alinhamento temporal |
-| Algoritmo 2, página 6 | Verificação de integridade e reamostragem | Inspirar o pseudocódigo de auditoria, tratamento e agregação, sem reproduzir decisões que não correspondam ao código deste projeto |
-| Algoritmo 3, página 7 | Quantização e normalização | Documentar somente transformações realmente usadas, ajustadas exclusivamente em dados pré-teste |
-| Algoritmo 4, página 7 | Treinamento e geração das previsões | Detalhar separadamente o fluxo de TimesNet, DilatedRNN, sementes, seleção, reajuste e inferência |
-| Algoritmo 5, página 10 | Divisão cronológica de treino, validação e teste | Inspirar a descrição reprodutível das partições e origens, respeitando o protocolo específico de cada resolução |
-| Figuras 3--4, página 9 | Mapa mundial e ampliações de regiões com pontos próximos | Produzir um mapa original das dez localidades, com ampliações somente onde melhorarem a legibilidade |
-| Tabela 6 | Configurações e hiperparâmetros do experimento de longo prazo | Manter no corpo apenas parâmetros essenciais; colocar grades, épocas por semente e configurações secundárias no apêndice |
-| Tabelas 7--8 | Resultados de um caso difícil, Recife, e de um caso favorável, Reno | Apresentar casos contrastantes sob uma regra transparente e não tendenciosa, além dos resultados completos |
-| Tabela 9 | Desempenho médio nas 40 localidades do estudo de referência | Apresentar primeiro o desempenho agregado do novo estudo por resolução e horizonte |
-| Tabelas 10--12 | Tempo de treinamento, tempo de teste e quantidade de parâmetros | Consolidar custo computacional, capacidade dos modelos, ambiente e tempo de inferência em uma tabela comparável |
-| Figura 5, página 11 | Comparação visual das previsões no horizonte de cinco anos | Inspirar gráficos próprios com referência observada, modelos comparados e horizonte claramente identificado |
-| Tabela 13 | Configuração do estudo denominado “daily prediction” | Não tratar esse protocolo como resolução diária; ver a ressalva abaixo |
-| Tabela 14 e Figura 6 | Resultados e curvas do caso de Manaus em período chuvoso | Inspirar uma análise de período adverso apenas quando uma fonte meteorológica independente confirmar a condição |
-| Conclusão e declarações finais | Síntese, limitações, conflito de interesses, agradecimentos e disponibilidade dos dados | Incluir conclusões sustentadas pelos testes completos e as declarações exigidas pela revista |
+| Element in Cabral et al. (2026) | Content of the reference paper | Application to the unified manuscript |
+| --- | --- | --- |
+| Introduction and contributions | Motivation, taxonomy of horizons, research question, scope, and explicit contributions | Explain how the study extends the two earlier papers, define resolution and horizon together, and state verifiable contributions |
+| Section 2 | Critical comparison of related work | Verify the sources and develop an independent critical synthesis |
+| Tables 1–3 | Three parts of a literature matrix covering inputs, cleaning, transformations, feature engineering, model, horizon, and robustness assessment | Build a factual comparison of related studies. Avoid reusing the wording or adopting subjective ratings such as “weak,” “high,” or “superior” |
+| Section 3 | Background on climate and the architectures evaluated in the reference paper | Cover GHI, forecast horizons, TimesNet, DilatedRNN, global models, and climate variability |
+| Table 4 | Definitions of Köppen–Geiger climate codes | Explain only the classes found at the ten sites, using one documented source |
+| Table 5 | List of sites with latitude, longitude, and climate class | Report the factory or site, city, country, coordinates, NSRDB grid cell, time zone, and climate class when verified |
+| Figure 1, p. 6 | Three panels showing (a) acquisition, (b) integrity checks and resampling, and (c) preparation, modeling, and forecasting | Design an original diagram with blocks A, B, and C showing the hourly, daily, and monthly paths |
+| Algorithm 1, p. 6 | GHI acquisition by location | Describe data collection, metadata, and temporal alignment in pseudocode |
+| Algorithm 2, p. 6 | Integrity checks and resampling | Document the auditing, processing, and aggregation steps implemented in this project's code |
+| Algorithm 3, p. 7 | Quantization and normalization | Describe only the transformations actually used and fit them exclusively on pretest data |
+| Algorithm 4, p. 7 | Training and forecast generation | Describe the TimesNet and DilatedRNN procedures separately, including seeds, epoch selection, refitting, and inference |
+| Algorithm 5, p. 10 | Chronological training, validation, and test split | Specify reproducible splits and forecast origins for each resolution |
+| Figures 3–4, p. 9 | World map and regional insets for closely spaced sites | Create an original map of the ten sites, adding insets only where they improve legibility |
+| Table 6 | Long-term experiment settings and hyperparameters | Keep essential parameters in the main text and move search grids, epochs by seed, and secondary settings to the appendix |
+| Tables 7–8 | A difficult case in Recife and a favorable case in Reno | Select contrasting cases using a transparent, unbiased rule and report the complete results as well |
+| Table 9 | Average performance across 40 sites in the reference study | Present aggregate results by resolution and horizon before individual cases |
+| Tables 10–12 | Training time, test time, and parameter count | Summarize computational cost, model capacity, computing environment, and inference time in one table |
+| Figure 5, p. 11 | Visual comparison of forecasts over a five-year horizon | Plot the observed reference series and competing forecasts, labeling the horizon clearly |
+| Table 13 | Configuration of the experiment called “daily prediction” | Classify this protocol as hourly. See the distinction below |
+| Table 14 and Figure 6 | Results and curves for Manaus during a rainy period | Analyze adverse weather only when an independent meteorological source confirms the conditions |
+| Conclusion and declarations | Synthesis, limitations, conflicts of interest, acknowledgments, and data availability | Base conclusions on the complete tests and include the journal's required declarations |
 
-## Ressalva sobre o experimento denominado diário
+## Interpreting the “daily prediction” experiment
 
-Em Cabral et al. (2026), a Tabela 13 utiliza uma amostra por hora, 120 amostras
-de entrada e 120 amostras de saída. Portanto, trata-se de uma previsão horária
-de cinco dias à frente (`120 h -> 120 h`), e não de uma série com resolução
-diária. No artigo unificado, devem ser distinguidos explicitamente:
+Table 13 in Cabral et al. (2026) uses one sample per hour, 120 input samples,
+and 120 output samples. The model therefore predicts five days of hourly
+values (`120 h -> 120 h`). The unified manuscript distinguishes between
+two forecasting tasks.
 
-1. previsão horária de vários dias à frente; e
-2. previsão de séries efetivamente agregadas por dia.
+1. Forecast hourly values several days ahead.
+2. Forecast a series aggregated to one value per day.
 
-Resultados, hiperparâmetros e conclusões do primeiro protocolo não podem ser
-transferidos automaticamente para o segundo.
+The results, hyperparameters, and conclusions of the first protocol cannot
+be transferred automatically to the second.
 
-## Regras de integridade para a adaptação
+## Research integrity
 
-- Usar o artigo somente como referência de estrutura e nível de detalhamento.
-- Reescrever todo o conteúdo a partir dos dados, códigos e resultados deste
-  projeto.
-- Não reproduzir figuras, pseudocódigos, tabelas ou frases sem atribuição.
-- Não importar valores do artigo de referência como resultados de TimesNet ou
-  DilatedRNN.
-- Não chamar a previsão mensal de um passo de previsão multimensal.
-- Definir os casos favoráveis e desfavoráveis por regra declarada, apresentar
-  também o resultado agregado e não omitir perdas do método analisado.
-- Tratar zonas climáticas como contexto descritivo; dez localidades não
-  sustentam, isoladamente, inferência causal sobre o efeito do clima.
-- Rotular chuva ou nebulosidade somente com confirmação meteorológica
-  independente, nunca apenas por baixa GHI.
+- Use the reference paper only as a guide to structure and level of detail.
+- Write the manuscript from this project's data, code, and results.
+- Attribute any adapted figures, pseudocode, tables, or wording.
+- Keep numerical values from the reference paper separate from this study's
+  TimesNet and DilatedRNN results.
+- Describe a one-step monthly forecast as one month ahead.
+- State how favorable and unfavorable cases were selected. Include aggregate
+  results and disclose where the method under study loses.
+- Treat climate zones as descriptive context. Ten sites alone cannot
+  establish a causal effect of climate.
+- Require independent meteorological confirmation before labeling rain or
+  cloud cover. Low GHI alone cannot establish either condition.
 
-## Estrutura aplicada na revisão de 6 de setembro de 2026
+## Structure used in the revision of 6 September 2026
 
 1. Introduction
 2. Related Work
 3. Theoretical Background
-4. Unified Proposed Approach: dados, metodologia, três pseudocódigos,
-   desenho experimental e métricas.
-5. Results and Discussion: vencedores por tarefa, comparação por local,
-   sementes, relação com o benchmark completo, casos contrastantes, contexto
-   climático, perfis de sete dias (5.7) e limitações.
+4. Unified Proposed Approach, covering data, methods, three algorithms,
+   experimental design, and metrics.
+5. Results and Discussion, covering the best-performing model for each task,
+   site-level comparisons, seeds, the full benchmark, contrasting cases,
+   climate context, seven-day profiles in Section 5.7, and limitations.
 6. Conclusion
 
-O suplemento mantém o benchmark completo, os algoritmos procedimentais
-complementares e os registros de reprodutibilidade. A inspiração visual da
-Figura 6 de Cabral et al. foi adaptada para os contratos efetivamente
-executados: aqui os sete dias reúnem sete emissões diárias com prefixo de
-24 horas, e não uma saída direta de cinco ou sete dias. Os três algoritmos
-principais descrevem seleção/refit e as implementações de TimesNet e
-DilatedRNN; não utilizam quantização nem reprogramação de LLM.
+The supplement retains the full benchmark, additional algorithms, and
+reproducibility records. Figure 6 in Cabral et al. informed the design of the
+forecast plots. Each seven-day profile in this study combines the first
+24 hours from seven forecasts issued on consecutive days. It does not
+represent a direct five- or seven-day output.
+
+The three main algorithms cover selection and refitting, TimesNet, and
+DilatedRNN. They use neither quantization nor large language model
+reprogramming.

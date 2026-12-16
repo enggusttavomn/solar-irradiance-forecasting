@@ -1,61 +1,60 @@
-# Artigo de revista unificado
+# Unified journal paper
 
-Este diretório contém o novo manuscrito de revista construído exclusivamente a
-partir de dois trabalhos-base:
+This directory on `main` preserves the September 2026 manuscript from the
+undergraduate thesis (TCC). For the current five-model study in English and
+Portuguese, see the [`ic` branch](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic).
 
-- `../ieee/artigo.tex`: TimesNet para previsão horária de GHI;
-- `../btsym26/main.tex`: DilatedRNN para previsão mensal de GHI.
+The historical paper extends two earlier studies.
 
-O trabalho do MCSM e a aproximação DeepNPTS estão fora do escopo. Os arquivos
-originais não devem ser alterados durante a unificação.
+- The [IEEE paper](../ieee/artigo.tex) used TimesNet to forecast hourly
+  global horizontal irradiance (GHI).
+- The [BTSym'26 paper](../btsym26/main.tex) used DilatedRNN to forecast
+  monthly GHI.
 
-`main.tex` é o manuscrito principal no formato Elsevier 5p, Times e duas
-colunas. `main_ieee.tex` oferece uma visualização alternativa no formato IEEE,
-reutilizando exatamente as mesmas seções.
+The MCSM paper and the DeepNPTS approximation fall outside this comparison.
+Keep the original papers unchanged when revising the unified manuscript.
 
-Os resultados horários e mensais dos trabalhos-base não são diretamente
-comparáveis. Por isso, o manuscrito usa os resultados da avaliação
-multirresolução executada com amostras, origens, entradas e pós-processamento
-compatíveis dentro de cada tarefa. A matriz em `notes/matriz_do_que_falta.md`
-registra o estado final das entregas e as limitações que permanecem explícitas.
+The original hourly and monthly results address different tasks. To compare
+the two architectures, the study aligns samples, forecast origins, inputs,
+and postprocessing within each task. The
+[experiment and content checklist](notes/matriz_do_que_falta.md) records the
+completed work and its limitations.
 
-## Posicionamento do manuscrito (11/09/2026)
+## Findings as of 11 September 2026
 
-T?tulo: **Multi-Resolution Solar Irradiance Forecasting: A Comparative Study of
-TimesNet and DilatedRNN**.
+**Multi-Resolution Solar Irradiance Forecasting: A Comparative Study of
+TimesNet and DilatedRNN**
 
-A narrativa identifica a DilatedRNN como a arquitetura favorecida pelo menor
-macro-MAE cumulativo em tr?s das quatro tarefas no horizonte completo. O
-resultado mais forte ? o mensal de um passo: redu??o de 6,38% sobre TimesNet,
-vit?ria em seis de dez locais e em quatro de cinco compara??es por semente.
-A vantagem hor?ria da TimesNet, as pequenas margens di?ria e de seis meses,
-e o benchmark completo permanecem expl?citos. A contagem de tarefas ? uma
-s?ntese descritiva; n?o define um escore global ou superioridade estat?stica.
-Os resultados, as tabelas, os gr?ficos e o protocolo experimental foram
-preservados. Os t?tulos do suplemento e da visualiza??o IEEE acompanham a
-vers?o principal.
+DilatedRNN achieved lower cumulative mean absolute error averaged over sites
+(macro-MAE) at the full horizon in three of four tasks. The largest reduction
+relative to TimesNet was 6.38% for one-month forecasts. DilatedRNN had lower
+MAE at six of ten sites and in four of five paired runs with matching seeds.
+TimesNet led at the hourly resolution. The daily and six-month margins were
+small. The task count is descriptive and establishes neither an overall
+score nor statistical superiority.
 
-## Arquivos principais
+The revision retained the full benchmark, numerical results, tables,
+figures, and experimental protocol. The supplement and IEEE layout use the
+same title as the primary manuscript.
 
-- `main.tex`: versão Elsevier usada como manuscrito principal;
-- `main_ieee.tex`: visualização alternativa que reutiliza as mesmas seções;
-- `supplementary_material.tex`: especificação de reprodutibilidade separada do artigo principal;
-- `references.bib`: base bibliográfica compartilhada;
-- `sections/`, `tables/`, `figures/` e `appendices/`: conteúdo modular do artigo;
-- `../../resultados/avaliacao_multirresolucao_corrigida_v2/`: artefatos completos das quatro
-  tarefas;
-- `../../resultados/artigo_revista_unificado/`: contexto geográfico,
-  meteorológico e consolidações usadas no texto.
+## Files
 
-## Ativos gráficos
+| File or directory | Purpose |
+| --- | --- |
+| [`main.tex`](main.tex) | Primary manuscript in the Elsevier 5p layout with Times and two columns |
+| [`main_ieee.tex`](main_ieee.tex) | IEEE layout using the same sections |
+| [`supplementary_material.tex`](supplementary_material.tex) | Reproducibility details and full benchmark |
+| [`references.bib`](references.bib) | Shared bibliography |
+| [`sections/`](sections/), [`tables/`](tables/), [`figures/`](figures/), [`appendices/`](appendices/) | Manuscript components |
+| [`../../resultados/artigo_revista_unificado/`](../../resultados/artigo_revista_unificado/) | Geographic and meteorological context, summaries, and audit records |
 
-O manuscrito inclui PNGs com assinatura binária válida e um diagrama TikZ.
-Arquivos SVG podem ser mantidos como fontes vetoriais editáveis, mas devem ser
-convertidos para um formato compatível antes de serem incluídos pelo LaTeX.
+The manuscript uses PNG files and a TikZ diagram. Retain SVG files as
+editable sources and convert them to a supported format before including
+them in LaTeX.
 
-## Compilação
+## Building the documents
 
-Em uma instalação TeX com `latexmk`, execute a partir deste diretório:
+With `latexmk` installed, run the following commands from this directory.
 
 ```text
 latexmk -pdf main.tex
@@ -63,47 +62,65 @@ latexmk -pdf main_ieee.tex
 latexmk -pdf supplementary_material.tex
 ```
 
-PDFs compilados não são versionados, pois podem ficar divergentes das fontes.
-Use uma instalação local de `latexmk` ou o Overleaf para gerar a versão final e
-publique o arquivo aprovado como artefato de release ou submissão.
+The three compiled documents are excluded from version control here so
+they cannot drift out of sync with their sources. Build the final PDFs
+locally or in Overleaf, then publish the approved files as release or
+submission artifacts.
 
-## Atualização automática
+## Overleaf publication
 
-Esta pasta é a fonte oficial do projeto Overleaf. A GitHub Action publica as
-alterações da branch `main` e da branch de finalização explicitamente autorizada
-no workflow; arquivos removidos daqui também são removidos do projeto remoto.
+The [GitHub Actions workflow](../../.github/workflows/sincronizar-overleaf.yml)
+requires a manual start on `main`, a dedicated thesis destination in the
+`TCC_OVERLEAF_PROJECT_ID` repository variable, and the `OVERLEAF_TOKEN`
+secret. The workflow updates the manuscript and supplement dependencies
+and preserves other files. Back up edits to files with matching names.
+Keep both current research projects separate from the thesis.
 
-O monitor local agrupa salvamentos consecutivos, cria commits somente desta
-pasta na branch de trabalho e os envia ao GitHub. O GitHub permanece como fonte
-oficial e aciona a sincronização com o Overleaf.
-## Revisão dos resultados e pseudocódigos (07/09/2026)
+The optional local monitor groups consecutive saves, commits changes in
+this directory to the working branch, and pushes them to GitHub. A push alone
+does not publish to Overleaf. The current English and Portuguese manuscripts
+use separate Overleaf projects.
 
-A comparação principal identifica o vencedor TimesNet/DilatedRNN por tarefa
-e horizonte. O benchmark completo permanece no suplemento, incluindo os
-modelos que superam as duas arquiteturas. Os números são derivados de
-`../../resultados/avaliacao_multirresolucao_corrigida_v2/`; a consolidação
-anterior auditada está em
-`../../resultados/artigo_revista_unificado/artefatos_resultados_corrigidos_FINAL/`.
+## Results and pseudocode revision of 7 September 2026
 
-- `sections/04_algorithm_protocol.tex`: preparação, seleção e reajuste, após o protocolo comum.
-- `sections/04_algorithm_timesnet.tex` e `sections/04_algorithm_dilatedrnn.tex`:
-  arquiteturas diretas, junto às respectivas explicações na metodologia.
-- `sections/04_algorithms.tex`: arquivo de compatibilidade que reúne os três
-  pseudocódigos; a metodologia inclui cada algoritmo no local correspondente.
-- `tables/vencedores_por_horizonte.tex`: comparação principal, com diferenças
-  calculadas antes do arredondamento.
-- `figures/perfis_sete_dias.png`: três perfis de sete dias, compostos por
-  previsões de 24 horas emitidas diariamente.
-- `../../resultados/artigo_revista_unificado/auditoria_topico5_20260906/RELATORIO.md`:
-  auditoria independente das previsões e métricas.
-- `../../resultados/artigo_revista_unificado/revisao_20260907/`:
-  CSVs e manifesto dos novos elementos de apresentação.
+The main comparison identifies which of TimesNet and DilatedRNN has lower
+error for each task and horizon. The supplement includes the full benchmark,
+including models that outperform both architectures.
 
-Para reproduzir as tabelas e figuras focais a partir dos dados locais, execute
-na raiz `python -m codigo_fonte.analises_e_relatorios.gerar_comparacao_focal_artigo`. Esse comando usa
-previsões salvas e não treina novamente os modelos. Os três documentos foram
-compilados com Tectonic nesta revisão.
+| File | Content |
+| --- | --- |
+| [`sections/04_algorithm_protocol.tex`](sections/04_algorithm_protocol.tex) | Data preparation, epoch selection, and refitting after the common protocol |
+| [`sections/04_algorithm_timesnet.tex`](sections/04_algorithm_timesnet.tex) and [`sections/04_algorithm_dilatedrnn.tex`](sections/04_algorithm_dilatedrnn.tex) | Direct forecasting architectures alongside the corresponding methods |
+| [`sections/04_algorithms.tex`](sections/04_algorithms.tex) | Compatibility file collecting the three algorithms |
+| [`tables/vencedores_por_horizonte.tex`](tables/vencedores_por_horizonte.tex) | Main comparison, with differences calculated before rounding |
+| [`figures/perfis_sete_dias.png`](figures/perfis_sete_dias.png) | Three seven-day profiles assembled from the first 24 hours of each daily forecast |
+| [Independent audit](../../resultados/artigo_revista_unificado/auditoria_topico5_20260906/RELATORIO.md) | Forecast and metric checks |
+| [Revision files](../../resultados/artigo_revista_unificado/revisao_20260907/) | CSV files and manifest for the revised tables and figures |
 
-A revisão de 07/09/2026 também ajusta a legibilidade das tabelas e dos perfis
-de sete dias, as chamadas e a numeração do suplemento, e a localização dos
-pseudocódigos. Essas alterações de apresentação preservam os valores auditados.
+The revision improved the readability of the tables and seven-day profiles,
+updated supplement references and numbering, and moved each algorithm next
+to its explanation. The audited values stayed unchanged. All three documents
+were compiled with Tectonic during this revision.
+
+### Regenerating the historical tables and figures
+
+The [revision manifest](../../resultados/artigo_revista_unificado/revisao_20260907/manifesto_revisao.json)
+records the input checksums. The generator expects two historical directories
+relative to the repository root.
+
+- `resultados/avaliacao_multirresolucao_corrigida_v2/` holds the four task runs.
+- `resultados/artigo_revista_unificado/artefatos_resultados_corrigidos_FINAL/`
+  holds the audited summaries.
+
+Both paths are absent from this checkout. The archived
+[multiresolution runs](../../resultados/avaliacao_multirresolucao/) and
+[summary files](../../resultados/artigo_revista_unificado/artefatos_resultados/)
+have different checksums for key inputs. Verify the original inputs against
+the manifest before regenerating the September outputs.
+
+With the historical inputs in place, run the following command from the
+repository root. It uses saved forecasts without retraining the models.
+
+```bash
+python -m codigo_fonte.analises_e_relatorios.gerar_comparacao_focal_artigo
+```

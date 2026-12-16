@@ -1,736 +1,649 @@
-# Guia explicado dos dois artigos
+# Presentation guide to the two historical DeepNPTS papers
 
-## Como usar este material
+> **Historical scope.** This guide covers an earlier monthly DeepNPTS experiment
+> from the undergraduate thesis (TCC). Both the full IEEE-format draft and
+> the shorter III MCSM paper reported that experiment. The IEEE manuscript
+> now in this repository covers hourly TimesNet forecasts. For the current
+> five-model study, see the [`ic` branch](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic).
 
-Este guia acompanha os dois textos do projeto:
+## How to use this guide
 
-1. o artigo completo no formato IEEE;
-2. o artigo resumido no formato do III MCSM.
+Part 1 follows the longer IEEE-format draft section by section. It explains
+the technical terms, why each choice matters, and how to present the findings
+aloud. Part 2 highlights the changes made for III MCSM. A short presentation
+script and likely questions follow.
 
-Os dois artigos apresentam o mesmo experimento. O artigo IEEE contém mais detalhes técnicos; o artigo MCSM é uma versão mais curta. Por isso, a explicação principal segue o artigo IEEE e, no final, mostra o que muda no MCSM.
+## Part 1 — IEEE-format draft
 
-Em cada parte aparecem:
+### 1. Title
 
-- **O trecho quer dizer:** tradução para uma linguagem simples;
-- **Por que isso importa:** função daquela informação no trabalho;
-- **Como explicar falando:** sugestão de fala para uma apresentação.
+**Evaluation of DeepNPTS and Reference Models for Monthly Prediction of Global
+Horizontal Irradiance at Electric Vehicle Manufacturing Sites**
 
----
+The study tested whether DeepNPTS could forecast the following month's mean
+solar irradiance. It compared the model with nine alternatives, ranging from
+simple rules to neural networks, at ten sites associated with electric vehicle
+factories.
 
-# ARTIGO 1 — VERSÃO IEEE
+The factories supplied geographic coordinates only. The researchers used no
+vehicle production records, electricity consumption data, solar panel data, or
+internal company information.
 
-## 1. Título
+**Suggested wording**
 
-### Trecho identificado
+> We used ten electric vehicle manufacturing sites as geographic reference
+> points. At each site, we asked how well DeepNPTS could predict the next
+> month's average solar irradiance compared with nine other methods.
 
-“Avaliação do DeepNPTS e de Modelos de Referência para Previsão Mensal de Irradiância Global Horizontal em Localidades de Fábricas de Veículos Elétricos.”
+### 2. Abstract
 
-### O trecho quer dizer
+#### Monthly GHI forecasts
 
-O trabalho testa um modelo chamado **DeepNPTS** para prever a quantidade média de radiação solar do próximo mês. O teste é feito em dez pontos geográficos onde existem fábricas de veículos elétricos. O DeepNPTS não é avaliado sozinho: seu resultado é comparado ao de outros métodos, desde regras simples até redes neurais.
+Global horizontal irradiance (GHI) measures the total solar power reaching a
+horizontal surface per unit area, expressed in W/m². The target was the mean
+GHI over the next calendar month.
 
-As fábricas apenas determinam as coordenadas geográficas. O artigo não usa produção de veículos, consumo elétrico, painéis solares ou dados internos das empresas.
+**Suggested wording**
 
-### Como explicar falando
+> GHI tells us how much solar power reaches each square meter of a horizontal
+> surface. We forecast the average for the following month.
 
-“Nosso trabalho verifica se o DeepNPTS consegue prever a irradiância solar média do mês seguinte. Usamos dez localidades de fábricas de veículos elétricos como pontos geográficos e comparamos o modelo com nove alternativas.”
+#### One-month horizon
 
----
+Each forecast covered one monthly step. For example, data through January
+informed the forecast for February. Once the February reference value became
+available, it joined the history used to predict March. The system never
+predicted a full year in one pass.
 
-## 2. Resumo
+#### Ten sites
 
-### “Este artigo avalia o DeepNPTS na previsão mensal de GHI”
+Each site supplied one time series. Comparing the ten series helped reveal
+how performance varied across locations with different climatic conditions.
 
-**O trecho quer dizer:** o objeto principal do estudo é o DeepNPTS. A variável prevista é a GHI média mensal.
+#### Monthly aggregation of NSRDB data for 2019–2024
 
-**GHI** é a irradiância total que chega a uma superfície horizontal. Ela informa a potência solar disponível por unidade de área e é expressa em W/m².
+The study used the National Solar Radiation Database (NSRDB). Queries at
+60-minute intervals supplied the values used to calculate the daily means.
+The researchers retained those means and averaged them by calendar month.
 
-**Como explicar falando:** “A GHI mostra quanta potência solar chega a uma superfície horizontal. O modelo tenta prever a média dessa grandeza no mês seguinte.”
+| Period | Months | Role |
+| --- | ---: | --- |
+| 2019 | 12 | Initial history |
+| 2020–2023 | 48 | Training targets |
+| 2024 | 12 | Test targets |
+| Total | 72 | Six years of data per site |
 
-### “Com horizonte de um mês”
+**Suggested wording**
 
-**O trecho quer dizer:** cada previsão tenta acertar apenas o próximo mês. O sistema não tenta prever um ano inteiro de uma só vez.
+> The first year gave us the initial history, the next four years supplied
+> training targets, and we tested the forecasts on 2024.
 
-Exemplo: com os dados disponíveis até janeiro, prevê fevereiro; depois que o valor real de fevereiro fica disponível, ele entra no histórico usado para prever março.
+#### Normalization and quantization before testing
 
-**Como explicar falando:** “O horizonte é de um passo mensal: em cada momento, prevemos somente o mês imediatamente seguinte.”
+The researchers scaled the values to the interval from 0 to 1 and quantized
+them into 128 levels. Normalization made the scales comparable. Quantization
+mapped continuous values to discrete levels, so nearby values could share
+one representation.
 
-### “Em dez localidades”
+The transformation limits came exclusively from data available before the
+test period. This prevented the 2024 targets from influencing preprocessing.
 
-**O trecho quer dizer:** existem dez séries temporais, uma para cada ponto geográfico. Isso permite observar se o modelo funciona de maneira parecida em locais com climas diferentes.
+**Suggested wording**
 
-### “Dados da NSRDB de 2019–2024 são agregados por mês”
+> We set the scale and the 128 quantization levels before using the test
+> targets.
 
-**O trecho quer dizer:** a fonte original é a National Solar Radiation Database. O projeto preservou médias diárias derivadas de consultas com intervalo de 60 minutos. Depois, essas médias diárias foram reunidas para calcular uma média de cada mês civil.
+#### Three simple baselines and six other trained models
 
-Os 72 meses são divididos assim:
+| Baseline | Forecast for the next month |
+| --- | --- |
+| Persistence | The preceding month's value |
+| Seasonal naïve | The value for the same calendar month one year earlier |
+| Monthly climatology | The historical mean for that calendar month |
 
-- 2019: contexto inicial;
-- 2020–2023: 48 meses usados como alvos de treinamento;
-- 2024: 12 meses usados no teste.
+XGBoost, MLP, RNN, LSTM, DilatedRNN, and DeepAR were the other six trained
+models. Including DeepNPTS brought the comparison to ten methods.
 
-**Como explicar falando:** “Temos seis anos de dados. O primeiro ano fornece o histórico inicial, os quatro seguintes formam o treinamento e 2024 é usado para testar as previsões.”
+#### 48 training targets
 
-### “Normalizados e quantizados com parâmetros pré-teste”
+For each site, the 48 months from 2020 through 2023 each provided one target.
+Each example also included a sequence of preceding months as inputs. The
+count refers to target months per series, with ten series in total.
 
-**O trecho quer dizer:** antes de treinar os modelos, os valores são colocados em uma escala de 0 a 1 e divididos em 128 níveis. Os limites usados nessa transformação são calculados apenas com dados anteriores ao teste.
+#### 12 walk-forward forecast origins per site
 
-Normalizar ajuda os modelos a trabalhar com escalas comparáveis. Quantizar significa trocar valores contínuos por níveis discretos. Por exemplo, números próximos podem ser representados pelo mesmo nível.
+A forecast origin is the time when a forecast is issued. The test moved
+through all 12 months of 2024 in chronological order.
 
-**Por que importa:** usar apenas o período pré-teste evita que informações de 2024 sejam usadas para preparar o modelo. Isso reduz vazamento de dados.
+1. Use the history through December 2023 to predict January 2024.
+2. Add the January reference value to the history and predict February.
+3. Repeat until the forecast for December has been issued.
 
-**Como explicar falando:** “Os dados foram colocados numa escala comum e divididos em 128 níveis. Essa preparação foi definida sem olhar os alvos do teste.”
+The model parameters stayed fixed throughout this process.
 
-### “Comparado a três referências simples e seis modelos aprendidos”
+#### Five random seeds
 
-**O trecho quer dizer:** além do DeepNPTS, há nove concorrentes.
+The researchers trained each learned model five times with seeds 11, 23, 42,
+67, and 89. This showed how sensitive the results were to random initialization
+and training.
 
-As três referências simples são:
+#### Fixed parameters during testing
 
-- **persistência:** repete o valor do mês anterior;
-- **sazonal ingênuo:** usa o valor do mesmo mês do ano anterior;
-- **climatologia mensal:** usa o comportamento médio histórico daquele mês.
+Weights, hyperparameters, and settings remained fixed when testing began.
+Only the available history grew. Tuning the model after examining test errors
+could have made the evaluation overly optimistic.
 
-Os seis modelos aprendidos são XGBoost, MLP, RNN, LSTM, DilatedRNN e DeepAR.
+#### Main finding
 
-Somando o DeepNPTS, são dez métodos no ranking.
+Monthly climatology had the lowest mean absolute error (MAE), 12.07 W/m².
+DeepNPTS had an MAE of 17.70 W/m² and ranked ninth out of ten, ahead of
+persistence alone.
 
-### “48 alvos de treinamento”
+**Suggested wording**
 
-**O trecho quer dizer:** o modelo aprende com as previsões correspondentes aos 48 meses entre 2020 e 2023. Para cada alvo, meses anteriores formam a entrada.
+> A simple seasonal baseline had the smallest error. The more complex
+> DeepNPTS model finished ninth in this test window.
 
-Não significa que existam apenas 48 números no projeto. Existem dez localidades e cada exemplo usa uma sequência de meses anteriores. “48 alvos” descreve as 48 posições mensais possíveis em cada série no período de treinamento.
+#### Probabilistic comparison with DeepAR
 
-### “12 origens walk-forward por localidade”
+DeepNPTS had a higher continuous ranked probability score (CRPS), indicating
+poorer distributional forecasts by the primary probabilistic measure.
+Its prediction intervals achieved close to the nominal 90% coverage, but
+they were 4.10 times as wide as DeepAR's. A sufficiently wide interval can
+include many outcomes while offering little precision.
 
-**O trecho quer dizer:** o teste simula o avanço real do tempo durante os 12 meses de 2024. Cada origem é o instante em que uma previsão é feita.
+### 3. Introduction
 
-1. usa o histórico até dezembro de 2023 e prevê janeiro de 2024;
-2. incorpora janeiro real e prevê fevereiro;
-3. continua assim até prever dezembro.
+#### Why solar resource forecasts matter
 
-Os parâmetros do modelo não são treinados novamente durante esse processo.
+Photovoltaic (PV) output depends on available solar radiation. Forecasts can
+support planning and operations. Their usefulness depends on the forecast
+horizon, the sampling interval, and the weather information available when
+issuing each forecast.
 
-### “Cinco sementes”
+**Suggested wording**
 
-**O trecho quer dizer:** os modelos aprendidos são executados cinco vezes com inicializações aleatórias diferentes. Isso mede o quanto o resultado depende da sorte da inicialização e do treinamento.
+> Forecasting reduces uncertainty about the available solar resource.
+> Predicting next month's mean and predicting next hour's value require
+> different horizons and temporal resolutions.
 
-As sementes usadas são 11, 23, 42, 67 e 89.
+#### Components of GHI
 
-### “Parâmetros fixos durante o teste”
+`GHI = DHI + DNI × cos(θz)`
 
-**O trecho quer dizer:** depois de começar a avaliação de 2024, pesos, hiperparâmetros e configurações não são alterados. Só o histórico observado cresce.
+- Diffuse horizontal irradiance (DHI) is sunlight scattered by the atmosphere
+  that reaches the horizontal surface from different directions.
+- Direct normal irradiance (DNI) is the direct beam measured on a surface
+  perpendicular to the Sun's rays.
+- The cosine of the solar zenith angle θz projects that direct beam onto
+  the horizontal surface.
 
-**Por que importa:** se os autores ajustassem o modelo depois de ver os erros do teste, o resultado ficaria artificialmente favorável.
+For a given DNI, the horizontal contribution is larger when the Sun is high
+and smaller near the horizon. The target is average irradiance in W/m².
+Energy in kWh and PV generation are separate quantities.
 
-### Resultado principal do resumo
+#### Why forecast monthly means?
 
-A climatologia obteve MAE de 12,07 W/m² e foi a melhor. O DeepNPTS obteve 17,70 W/m², ficou em nono entre dez métodos e venceu somente a persistência.
+Averaging over a month smooths out rapid changes such as passing clouds and
+morning-to-afternoon variation. Seasonal patterns become more visible,
+but only 12 observations remain per year. With four annual cycles of
+training targets, simple methods can compete with data-intensive neural
+networks.
 
-**Como explicar falando:** “O resultado principal foi que uma referência simples, a climatologia, apresentou o menor erro. O DeepNPTS ficou em penúltimo, mostrando que maior complexidade não garantiu melhor desempenho nessa janela.”
+#### Model families
 
-### Comparação probabilística com o DeepAR
+- **XGBoost** combines decision trees.
+- **MLP** uses a feedforward neural network without recurrent memory.
+- **RNN** carries a hidden state from one time step to the next.
+- **LSTM** uses gates to control which information to retain or forget.
+- **DilatedRNN** connects recurrent states separated by different lags.
+- **Simple baselines** use rules that require no neural network training.
 
-O DeepNPTS teve CRPS maior, portanto sua distribuição probabilística foi pior pela métrica principal. Seus intervalos foram 4,10 vezes mais largos. Apesar disso, sua cobertura ficou próxima dos 90% desejados.
+#### Global models, DeepAR, and DeepNPTS
 
-Isso não significa automaticamente que seu intervalo foi melhor. Um intervalo muito largo consegue incluir muitos valores reais, mas oferece pouca precisão.
+A global model learns shared parameters from all ten series. Each trained
+model therefore served all ten sites.
 
----
+DeepAR specifies a continuous family for its predictive distribution. This
+experiment used a Student's t distribution. DeepNPTS is nonparametric and
+assigns probabilities to values in its historical context. The choice of
+distribution alone does not determine forecast quality.
 
-## 3. Introdução
+#### Research question and contributions
 
-### Primeiro parágrafo: importância do recurso solar
+Could the discrete GluonTS version of DeepNPTS outperform seasonal baselines
+and other trained models when forecasting the next month? All methods had
+the same target months and forecast origins. Their input representations
+suited their respective architectures.
 
-**O trecho quer dizer:** a energia produzida por sistemas fotovoltaicos depende da radiação solar disponível. Prever essa disponibilidade pode ajudar no planejamento e na operação. A utilidade da previsão depende de três escolhas: quanto tempo à frente será previsto, qual será a frequência dos dados e quais informações meteorológicas existem.
+The study evaluated a global DeepNPTS model on ten series, compared it with
+nine alternatives, documented an auditable protocol, and stated the limits
+of the comparison.
 
-**Como explicar falando:** “A motivação é reduzir a incerteza sobre o recurso solar. Mas a previsão muda conforme o horizonte e a resolução; prever o próximo mês é diferente de prever a próxima hora.”
+**Suggested wording**
 
-### Segundo parágrafo e fórmula da GHI
+> Our contribution is a controlled, documented evaluation of an existing
+> model for a particular monthly forecasting problem.
 
-A fórmula é:
+### 4. System flow diagram
 
-GHI = DHI + DNI × cos(ângulo zenital)
+| Stage | What happens |
+| --- | --- |
+| A — Related series | Ten daily GHI series represent the same variable at sites with different average levels and seasonal patterns. |
+| B — Audit and aggregation | The code checks for missing dates, duplicate records, infinite or invalid values, negative GHI, and inconsistent coverage. It then calculates a mean for each calendar month. |
+| C — Transformations and inputs | After normalization and quantization, tabular models receive 12 lags, moving averages, calendar features, and site identity. Recurrent networks receive ordered sequences and covariates. DeepAR and DeepNPTS receive processed series and a categorical site identifier. |
+| D — Fitting | For each seed, each trained method fits a single global model across all ten sites. Simple baselines require no joint training. |
+| E — Retrospective testing | The history advances monthly. Each newly available reference value enters the next forecast's context without refitting. |
+| F — Evaluation | Predictions return to W/m². Negative values are set to zero to respect the physical lower bound. There is no upper cap, so large positive errors remain visible. |
 
-**O trecho quer dizer:** a radiação em uma superfície horizontal tem duas partes:
+### 5. How DeepNPTS works
 
-- DHI: luz solar espalhada pela atmosfera, que chega de várias direções;
-- DNI: luz que vem diretamente do Sol;
-- cosseno do ângulo zenital: corrige a parte direta porque a superfície está na horizontal e os raios solares chegam inclinados.
+#### Main idea
 
-Quando o Sol está alto, a componente direta projetada na horizontal é maior. Quando está perto do horizonte, é menor.
+DeepNPTS considers the most recent `C` values at a site. Here, `C = 12`
+months. The network assigns a probability to each position in that window.
+The following simplified example shows only three of the twelve positions.
 
-**Atenção:** o artigo prevê irradiância média em W/m², e não energia em kWh nem produção fotovoltaica.
+| Month in the context window | Value | Sampling probability |
+| --- | ---: | ---: |
+| Previous January | 180 | 10% |
+| Previous February | 190 | 20% |
+| … | … | … |
+| Previous December | 210 | 30% |
 
-### Terceiro parágrafo: previsão mensal
+Repeatedly sampling positions according to these probabilities produces
+a distribution of forecast values.
 
-**O trecho quer dizer:** usar médias mensais reduz variações rápidas, como nuvens passageiras e diferenças entre manhã e tarde. Isso deixa o padrão das estações mais visível. A desvantagem é ter poucos exemplos: somente 12 valores por ano.
+#### Reading the formula
 
-**Por que importa:** redes neurais geralmente se beneficiam de muitos exemplos. Com apenas quatro ciclos anuais de alvos de treinamento, métodos simples podem ser mais competitivos.
+| Symbol | Meaning |
+| --- | --- |
+| F̂ | Estimated cumulative distribution function |
+| ℓ | Site |
+| t | Last observed month |
+| C | Context length |
+| p | Probability assigned to a position |
+| I | Indicator equal to 1 when its condition holds and 0 otherwise |
+| x | Value at which the distribution is evaluated |
 
-### Quarto parágrafo: famílias de modelos
+The sum adds the probabilities assigned to context values less than or
+equal to x. This yields the cumulative probability at x.
 
-**O trecho quer dizer:** o estudo inclui métodos de diferentes níveis de complexidade.
+#### Structural limitation
 
-- XGBoost: conjunto de árvores de decisão;
-- MLP: rede neural comum, sem memória temporal própria;
-- RNN: rede que mantém um estado do passado;
-- LSTM: RNN com mecanismos para guardar ou esquecer informações;
-- DilatedRNN: RNN que faz conexões com diferentes distâncias no passado;
-- referências simples: regras que não precisam de treinamento neural.
+The discrete model can sample only values present in the context window.
+This can preserve observed patterns while limiting extrapolation beyond
+the available history.
 
-### Quinto parágrafo: modelos globais, DeepAR e DeepNPTS
+#### Local GluonTS correction
 
-**Modelo global** significa que um único modelo aprende com as dez localidades. Ele não treina uma rede separada para cada fábrica.
+The researchers corrected how PyTorch registered the categorical embedding
+parameters that encode site identity. They retained the official DeepNPTS
+architecture and predictive distribution.
 
-O **DeepAR** escolhe uma família matemática contínua para representar a distribuição futura. Neste trabalho, usa uma distribuição Student-t.
+#### Combining runs across seeds
 
-O **DeepNPTS** é não paramétrico: em vez de impor uma forma matemática fixa, aprende probabilidades sobre valores presentes em seu contexto histórico.
+For point forecast models, the researchers averaged predictions from the
+five runs. For DeepNPTS and DeepAR, each seed generated 500 samples. Pooling
+five runs produced 2,500 samples per forecast origin. The median served as
+the point forecast. The 5th and 95th percentiles defined the central 90%
+prediction interval.
 
-**Importante:** ser não paramétrico não garante ser melhor. É apenas uma maneira diferente de construir a previsão probabilística.
+### 6. Algorithm overview
 
-### Sexto parágrafo: objetivo exato
+The algorithm takes the series, model specifications, seeds, context length,
+horizon, cutoff date, quantization levels, and forecast origins as inputs.
 
-**O trecho quer dizer:** a pergunta experimental é se o DeepNPTS discreto do GluonTS supera referências sazonais e modelos treinados ao prever o próximo mês.
+1. Audit the data and calculate monthly means.
+2. Fit transformations on past data and build inputs using only information
+   available before the forecast.
+3. Select settings independently of the test data and train one global model
+   for each combination of learned method and seed.
+4. At each test origin, truncate the history at the correct date, forecast
+   the following month, and convert predictions back to physical units.
+5. Combine predictions across seeds, calculate metrics by site, average
+   across sites, and rank the methods by MAE.
 
-Todos usam os mesmos meses-alvo e as mesmas datas de previsão, mas recebem entradas compatíveis com suas arquiteturas. Isso é mais justo do que obrigar modelos diferentes a usar exatamente a mesma representação.
+**Suggested wording**
 
-### Principais contribuições
+> We validated the data, prevented leakage during preprocessing, trained
+> across sites, simulated the 2024 forecasts, and compared errors.
 
-1. testar o DeepNPTS globalmente nas dez séries;
-2. compará-lo com nove alternativas;
-3. aplicar um protocolo que pode ser auditado;
-4. reconhecer as limitações e não afirmar superioridade universal.
+### 7. Experimental setup
 
-**Como explicar falando:** “A contribuição não é propor um modelo novo, mas realizar uma comparação controlada e documentada do DeepNPTS nesse problema específico.”
+#### Data source
 
----
+The NSRDB GOES Aggregated PSM v4 product combines satellite information with
+physical models. Its GHI values are modeled reference estimates. The study
+used no ground sensors installed at the factories.
 
-## 4. Figura do fluxo do sistema
+#### Sites
 
-### Estágio A — séries relacionadas
+The ten sites were BYD Camaçari, BMW San Luis Potosí, Ford Rouge, GM Factory
+Zero, Hyundai Georgia, Lucid Casa Grande, Rivian Normal, Tesla Fremont,
+Tesla Nevada, and Tesla Texas.
 
-São as dez séries diárias de GHI. Elas medem a mesma variável, mas cada local tem nível e sazonalidade próprios.
+#### Chronological split and study design
 
-### Estágio B — auditoria e agregação
+The 2019 observations supplied the initial context, the 2020–2023 targets
+supported training, and the 2024 targets supported testing. The authors had
+already inspected 2024 during development. The evaluation was therefore
+retrospective and exploratory.
 
-O código procura:
+**Suggested wording**
 
-- datas ausentes;
-- registros duplicados;
-- valores infinitos ou inválidos;
-- GHI negativa;
-- inconsistências de cobertura.
+> We simulated forecasts using historical data. Because we had already
+> examined the 2024 window, we cannot describe the test as a blind
+> prospective validation.
 
-Depois calcula uma média para cada mês civil.
+#### Computing environment
 
-### Estágio C — transformação e entradas
+The paper recorded the operating system, processor, memory, and library
+versions for reproducibility. The experiments used 2 vCPUs and 7.76 GiB
+of RAM, with no GPU.
 
-Os valores são normalizados e quantizados. Depois cada tipo de modelo recebe a entrada apropriada.
+### 8. Models and hyperparameters
 
-- modelos tabulares recebem 12 defasagens, médias móveis, calendário e localidade;
-- redes recorrentes recebem sequências em ordem temporal e covariáveis;
-- DeepAR e DeepNPTS recebem séries transformadas e uma categoria que identifica a localidade.
+Hyperparameters include the number of layers and units, learning rate,
+and maximum epoch count. Researchers select them before or during
+validation. The training process learns the model weights.
 
-### Estágio D — ajuste
+| Model | Configuration and interpretation |
+| --- | --- |
+| XGBoost | Fits trees sequentially to correct earlier errors. Tree depth, learning rate, regularization, and tree count control complexity. |
+| MLP | Uses dense layers of 64 and 32 units with prepared features such as lags and calendar variables. It has no recurrent state. |
+| RNN | Processes months in sequence and carries an internal state forward to inform the forecast. |
+| LSTM | Uses recurrent gates to control retention and forgetting. It had the lowest macro-MAE among trained models, slightly behind climatology. |
+| DilatedRNN | Uses skips of 1, 2, and 4 steps to connect states at different time scales. This custom implementation reproduces selected features of the original architecture. |
+| DeepNPTS | Uses a 12-month context, two layers of 12 units, a 5-dimensional site embedding, and 100 training epochs. It produces 500 samples per seed. |
+| DeepAR | Uses two layers of 40 units and a Student's t distribution. A nominal context of 12 months plus the model's lags extends the effective history to 23 months. The experiment retained this architectural difference. |
 
-Cada modelo aprendido é global. Para cada semente, é treinado um único modelo usando dados das dez localidades. As referências simples não passam por treinamento conjunto.
+### 9. Point forecast metrics
 
-### Estágio E — teste retrospectivo
+Define the error as `reference value − forecast`. A positive error means the
+model underpredicted. A negative error means it overpredicted.
 
-O histórico avança mês a mês, mas o modelo não é reajustado. O valor real de um mês entra no contexto do mês seguinte.
+| Metric | Interpretation |
+| --- | --- |
+| MAE | Mean absolute error keeps positive and negative errors from canceling. The primary metric is easy to interpret in W/m². |
+| MSE | Mean squared error gives greater weight to large errors. Its squared unit, W²/m⁴, is harder to interpret directly. |
+| RMSE | The square root of MSE retains the greater penalty for large errors and restores the unit W/m². |
+| R² | The coefficient of determination compares squared errors with those of a constant mean prediction. Values near 1 usually indicate a close fit. Read it alongside MAE and RMSE. |
+| nRMSE | Divide RMSE by the site's mean GHI and express the ratio as a percentage to compare sites with different scales. |
+| Macro-MAE | Compute MAE at each site and take the arithmetic mean of the ten values. Each site has equal weight. |
+| Standard deviation across seeds | Measures how much macro-MAE varied across the five random runs. Site-to-site variation is a separate quantity. |
 
-### Estágio F — avaliação
+### 10. Probabilistic metrics
 
-As previsões normalizadas voltam para W/m². Valores negativos são corrigidos para zero por ser um limite físico. Não se aplica um teto superior, de modo que erros altos continuam visíveis.
+**Continuous ranked probability score (CRPS)** compares the full predictive
+distribution with the observed outcome. It rewards distributions concentrated
+near the outcome and penalizes poor placement or excessive spread. Lower
+scores are better.
 
----
+**Prediction interval coverage probability (PICP)** is the percentage of
+reference values inside the prediction intervals. For a nominal 90% interval,
+the empirical coverage should be close to 90%.
 
-## 5. DeepNPTS e sua fórmula
+**Mean prediction interval width (MPIW)** is the average width of those 90%
+intervals. Narrower intervals are preferable when coverage remains adequate.
 
-### Ideia principal
+Read coverage and width together. A very wide interval can include almost
+every outcome while offering little help in decisions. The aim is to keep
+intervals as narrow as possible while maintaining coverage close to 90%.
 
-O DeepNPTS observa os últimos C valores da localidade. Neste estudo, C é 12 meses. A rede atribui uma probabilidade a cada posição desse contexto.
+### 11. Overall performance
 
-Exemplo simplificado:
+The historical paper ranked methods in ascending order of macro-MAE.
 
-| Mês do contexto | Valor | Probabilidade de ser escolhido |
-|---|---:|---:|
-| janeiro anterior | 180 | 10% |
-| fevereiro anterior | 190 | 20% |
-| ... | ... | ... |
-| dezembro anterior | 210 | 30% |
+| Rank | Method | Macro-MAE (W/m²) |
+| ---: | --- | ---: |
+| 1 | Monthly climatology | 12.07 |
+| 2 | LSTM | 12.22 |
+| 3 | RNN | 12.55 |
+| 4 | DilatedRNN | 13.42 |
+| 5 | DeepAR | 14.18 |
+| 6 | XGBoost | 14.57 |
+| 7 | MLP | 16.06 |
+| 8 | Seasonal naïve | 16.94 |
+| 9 | DeepNPTS | 17.70 |
+| 10 | Persistence | 35.09 |
 
-O modelo sorteia posições seguindo essas probabilidades. Repetir o sorteio muitas vezes cria uma distribuição de previsões.
+Climatology led LSTM by 0.15 W/m². DeepNPTS had 5.63 W/m² more error than
+climatology and outperformed only persistence. Its standard deviation across
+seeds was 9.22 W/m², much higher than for the other models. The results were
+sensitive to random initialization.
 
-### Explicação da fórmula
+#### Statistical comparison in the IEEE draft
 
-- F com chapéu: distribuição prevista;
-- l: localidade;
-- t: último mês observado;
-- C: tamanho do contexto;
-- p: probabilidade atribuída a uma posição;
-- I: função indicadora, que vale 1 se a condição for verdadeira e 0 caso contrário;
-- x: valor usado para consultar a distribuição.
+The paired confidence interval for the difference in MAE, DeepNPTS minus
+climatology, ranged from 3.76 to 7.55 W/m². The entire interval was above
+zero, indicating higher error for DeepNPTS in this sample. The Wilcoxon test
+gave `p = 0.0176` after Holm correction.
 
-A soma calcula quanta probabilidade foi atribuída a valores menores ou iguais a x. Isso forma a função de distribuição acumulada.
+This is evidence of a difference under the tested protocol. It does not
+establish that climatology will outperform DeepNPTS on every dataset.
 
-### Limitação estrutural importante
+### 12. DeepNPTS by site
 
-A versão discreta amostra apenas valores existentes em seu contexto. Portanto, ela não cria livremente qualquer novo valor contínuo. Isso pode ser útil para preservar padrões observados, mas pode limitar extrapolações.
+DeepNPTS had its lowest MAE at Lucid Casa Grande (10.79 W/m²) and its
+highest at Rivian Normal (25.61 W/m²). The gap of 14.82 W/m² illustrates
+the variation across sites.
 
-### Correção local no GluonTS
+LSTM ranked first at four sites and climatology at three. RNN, DeepAR,
+and the seasonal naïve method each led at one site. DeepNPTS led at none.
+These counts are descriptive. The prespecified primary criterion was
+macro-MAE.
 
-O artigo informa que houve uma correção apenas no registro dos embeddings categóricos no PyTorch. Isso significa que foi corrigida a forma como os parâmetros ligados à identificação das localidades eram registrados. A arquitetura e a distribuição oficial do DeepNPTS não foram substituídas.
+### 13. Camaçari figures
 
-### Consolidação das sementes
+#### Point forecasts
 
-Modelos pontuais: tira-se a média das previsões das cinco execuções.
+The plot compares the NSRDB reference series with DeepNPTS and climatology
+for each month of 2024. DeepNPTS had smaller errors in six months and
+climatology in the other six. Error magnitude explains why the two methods
+tied on the number of months yet differed in MAE. Climatology achieved
+13.14 W/m² and DeepNPTS 15.74 W/m².
 
-DeepNPTS e DeepAR: cada semente produz 500 amostras. As cinco sementes são reunidas, resultando em 2.500 amostras por origem. A mediana é usada como previsão pontual; os percentis de 5% e 95% formam o intervalo de 90%.
+#### Prediction intervals
 
----
+The center line shows the median of the DeepNPTS samples. The shaded region
+spans the 5th to 95th percentiles, the central 90% of the distribution.
+A wide region indicates substantial predictive uncertainty.
 
-## 6. Algoritmo compacto
+### 14. DeepNPTS and DeepAR
 
-### Entrada
+| Method | CRPS (W/m²) | Coverage | Mean width (W/m²) |
+| --- | ---: | ---: | ---: |
+| DeepNPTS | 15.90 | 90.83% | 145.56 |
+| DeepAR | 10.83 | 61.67% | 35.50 |
 
-O algoritmo recebe as séries, os modelos, as sementes, o contexto, o horizonte, o ponto de corte, os níveis de quantização e as origens de previsão.
+DeepNPTS came close to 90% coverage at the cost of very wide intervals.
+DeepAR produced narrower intervals that missed many outcomes. Its lower
+CRPS favored its overall predictive distribution.
 
-### Passo 1
+**Suggested wording**
 
-Auditar os dados e calcular a média mensal.
+> DeepNPTS came closer to the coverage target, but its intervals were
+> 4.10 times as wide as DeepAR's. DeepAR fell short on coverage and had
+> the lower CRPS. These measures capture different aspects of the forecast.
 
-### Passo 2
+### 15. Limitations
 
-Ajustar a transformação usando somente o passado e construir entradas que não usem informações futuras.
+- **Short history.** Six years of data supplied only four annual cycles
+  of training targets, a small sample for deep models.
+- **One test window.** An unusual year could change the ranking substantially.
+- **Prior inspection.** The developers had examined 2024, making the
+  evaluation retrospective and exploratory.
+- **Five seeds.** Five runs capture only some of the possible random variation.
+- **Site selection.** Factory locations formed a selected sample. Generalizing
+  to other regions requires further evidence.
+- **Different representations.** Trained models received normalized,
+  quantized values. Simple baselines used the original physical values.
+  Quantization may discard information.
+- **Saturation.** Inputs beyond the training limits were clipped to 0 or 1
+  after normalization. This can hide the magnitude of extreme values.
+- **Modeled reference data.** NSRDB uses satellite observations and physical
+  models. It cannot substitute for on-site observations in every application.
+- **Hourly records.** This historical experiment retained daily means.
+  The original hourly records cannot be reconstructed exactly from them.
+- **Industrial data.** The study cannot establish PV production, electricity
+  use, or operational characteristics of the factories.
 
-### Passo 3
+### 16. Conclusion
 
-Selecionar configurações sem usar o teste e treinar um modelo global para cada combinação de modelo e semente.
+Climatology achieved the lowest macro-MAE. DeepNPTS ranked ninth and beat
+only persistence. Compared with DeepAR, it had greater point forecast error,
+higher CRPS, and much wider intervals despite coverage close to 90%.
 
-### Passo 4
+The study cannot support universal claims about climatology or DeepNPTS,
+assess a factory's generation potential, or establish that the ranking will
+hold for other regions, sampling frequencies, or horizons.
 
-Em cada mês de teste, cortar o histórico na data correta, prever o próximo mês e voltar à escala física.
+Future work could extend the historical record, reserve an unseen prospective
+test window, examine other horizons, introduce meteorological variables, and
+separate the effects of normalization, saturation, and quantization.
 
-### Passo 5
+## Part 2 — III MCSM paper
 
-Combinar as sementes, calcular as métricas por localidade, tirar médias entre localidades e construir o ranking pelo MAE.
+### 1. Relationship to the IEEE draft
 
-### Como explicar falando
+The shorter paper adapted the same objective, dataset, models, metrics,
+and results to the event's format. The explanations in Part 1 apply to both.
 
-“O algoritmo descreve uma cadeia simples: validar, transformar sem vazamento, treinar globalmente, simular as previsões de 2024 e comparar os erros.”
+### 2. Abstract
 
----
+The MCSM abstract explicitly states that quantization used **128 levels**.
+It reports the climatology and DeepNPTS findings and leaves the full interval
+comparison to the longer IEEE abstract.
 
-## 7. Configuração experimental
+### 3. Introduction
 
-### Fonte e natureza dos dados
+The MCSM version states directly that daily mean GHI covers all 24 hours
+of each day. The unit W/m² describes irradiance. Generated energy would
+require a separate calculation in units such as kWh.
 
-O produto usado é o GOES Aggregated PSM v4 da NSRDB. Ele combina informações de satélite e modelos físicos. Portanto, é uma **referência modelada**, não uma medição feita por um sensor instalado em cada fábrica.
+### 4. Method
 
-### Localidades
+The shorter paper groups the workflow into five blocks.
 
-As localidades são BYD Camaçari, BMW San Luis Potosí, Ford Rouge, GM Factory Zero, Hyundai Georgia, Lucid Casa Grande, Rivian Normal, Tesla Fremont, Tesla Nevada e Tesla Texas.
+1. Daily NSRDB GHI.
+2. Data audit and monthly aggregation.
+3. Normalization, quantization, and causal inputs.
+4. Global models and baselines.
+5. Testing and metrics.
 
-### Divisão cronológica
+Causal inputs include only information available before the forecast month.
 
-Não se embaralha passado e futuro. O teste sempre vem depois do treinamento:
+### 5. DeepNPTS description
 
-- contexto inicial: 2019;
-- treinamento: 2020–2023;
-- teste: 2024.
+The MCSM paper retains the main formula and shortens the mathematical
+explanation. The model considers a context of C values and assigns a
+probability to each position. The discrete variant samples values from
+that context. The embedding correction leaves the official architecture
+unchanged. Pooling the five seeds yields a mixture of 2,500 samples.
 
-### Avaliação retrospectiva e exploratória
+### 6. Experimental setup
 
-O texto reconhece que 2024 já foi observado durante o desenvolvimento. Por isso, o teste não deve ser apresentado como uma validação prospectiva totalmente intocada.
+After reserving 2019 as initial history, 60 of the 72 months were eligible
+targets. The MCSM paper describes this as an 80%/20% split. Training used
+48 targets from 2020–2023 (80%) and testing used 12 from 2024 (20%).
 
-**Como explicar falando:** “A avaliação reproduz previsões históricas, mas não é um teste futuro cego, porque a janela de 2024 já foi examinada durante o desenvolvimento.”
+### 7. Tables
 
-### Ambiente computacional
+The MCSM summary table omits MSE to save space and retains MAE, standard
+deviation, RMSE, R², and nRMSE. The ranking, main values, and essential
+site-level results are the same in both drafts.
 
-O artigo lista sistema operacional, processador, memória e versões das bibliotecas para permitir reprodução. Os experimentos foram feitos sem GPU, com 2 vCPUs e 7,76 GiB de RAM.
+### 8. Discussion
 
----
+The MCSM paper summarizes the statistical comparison. For questions about
+statistical significance, the IEEE draft provides the confidence interval
+and the Wilcoxon test with Holm correction.
 
-## 8. Modelos e hiperparâmetros
+### 9. Limitations and conclusion
 
-### O que são hiperparâmetros?
+The shorter discussion preserves the same qualifications. The history was
+short, testing was retrospective, the reference values were modeled, and
+quantization may have affected performance. Further validation is needed
+before generalizing.
 
-São configurações escolhidas antes ou durante a etapa de validação, como quantidade de camadas, unidades, taxa de aprendizagem e número máximo de épocas. Não são os pesos aprendidos automaticamente durante o treinamento.
+## Short presentation script
 
-### XGBoost
+> We assessed whether DeepNPTS could forecast next month's average GHI at
+> ten sites. GHI measures solar power reaching each square meter of a
+> horizontal surface. PV generation is a different quantity.
+>
+> We used NSRDB data from 2019 through 2024. The first year supplied the
+> initial history. The 48 months from 2020 to 2023 provided training targets,
+> and we simulated forecasts for each of the 12 months of 2024.
+>
+> We compared DeepNPTS with three simple baselines and six other trained
+> models. Our primary criterion was macro-MAE, which gives each site equal
+> weight.
+>
+> Climatology had the lowest error at 12.07 W/m². DeepNPTS recorded
+> 17.70 W/m² and ranked ninth out of ten, ahead of persistence alone.
+>
+> DeepNPTS came close to 90% coverage, but its intervals were 4.10 times
+> as wide as DeepAR's. DeepAR had the lower CRPS.
+>
+> The conclusion applies to this period and setup. The short history,
+> one test window, and quantization limit how far we can generalize.
 
-Constrói várias árvores de decisão em sequência. Cada nova árvore tenta corrigir erros das anteriores. Profundidade, taxa de aprendizagem, regularização e número de árvores controlam sua complexidade.
+## Likely questions
 
-### MLP
+### Why did climatology outperform a deep model?
 
-É uma rede neural de camadas densas 64–32. Ela recebe atributos já organizados, como defasagens e calendário. Não possui memória recorrente própria.
+Monthly GHI has a strong annual pattern that climatology uses directly.
+Only four annual cycles supplied training targets, leaving limited data
+for deep models.
 
-### RNN
+### Why use electric vehicle factories?
 
-Processa os meses em sequência e carrega um estado interno. Isso permite usar informações anteriores na previsão.
+They provided geographic points of interest. The study used no industrial
+records from the factories.
 
-### LSTM
+### Why forecast GHI instead of PV output?
 
-É uma RNN com portas que controlam o que guardar e esquecer. Foi o melhor modelo aprendido no macro-MAE, embora tenha ficado ligeiramente atrás da climatologia.
+The data describe the available solar resource. Forecasting generation
+would also require installed capacity, panel orientation, efficiency,
+temperature, and loss estimates.
 
-### DilatedRNN
+### What did the DeepNPTS comparison teach us?
 
-Usa saltos de 1, 2 e 4 passos, tentando conectar informações em diferentes distâncias temporais. O artigo deixa claro que é uma implementação customizada e não uma reprodução integral da arquitetura original.
+The experiment identified a trade-off. DeepNPTS coverage approached the
+target, but its intervals were wide and its point forecasts were less
+accurate than most alternatives. That finding helps define when the model
+may be useful.
 
-### DeepNPTS
+### What does global mean?
 
-Usa contexto de 12 meses, duas camadas de tamanho 12, embedding de localidade com dimensão 5 e treinamento de 100 épocas. Produz 500 amostras por semente.
+A single model learns shared parameters across the ten sites. The neural
+models can encode site identity through an embedding.
 
-### DeepAR
+### What is an embedding?
 
-Usa duas camadas de 40 unidades e uma distribuição Student-t. Embora o contexto declarado seja 12, suas defasagens fazem o passado efetivo chegar a 23 meses. Essa diferença arquitetural foi mantida.
+A small learned numerical vector represents each site. This gives the
+network a way to distinguish sites without processing their names as text.
 
----
+### Why use five seeds?
 
-## 9. Métricas pontuais
+Repeating training with different seeds tests sensitivity to random
+initialization. The high standard deviation for DeepNPTS showed substantial
+variation across runs.
 
-### Erro
+### Why call the test retrospective?
 
-Erro é a diferença entre valor real e previsão:
+It reconstructs forecasts that could have been issued in the past.
+The researchers had already examined 2024 during development, so the
+evaluation cannot establish performance in a blind prospective test.
 
-erro = real − previsto.
+### Does greater coverage always imply a better interval?
 
-Um erro positivo indica previsão abaixo do real; negativo indica previsão acima.
+No. Very wide intervals can cover almost every outcome. Read coverage,
+interval width, and CRPS together.
 
-### MAE
+### Is DeepNPTS always less accurate?
 
-Calcula a média dos valores absolutos dos erros. Não deixa erros positivos e negativos se cancelarem. É a métrica principal porque permanece em W/m² e tem interpretação direta.
-
-### MSE
-
-Eleva os erros ao quadrado antes da média. Erros grandes recebem peso muito maior. Sua unidade fica ao quadrado, W²/m⁴, o que dificulta a interpretação direta.
-
-### RMSE
-
-É a raiz do MSE. Também penaliza erros grandes, mas volta para W/m².
-
-### R²
-
-Mede quanto da variação dos valores o modelo acompanha em comparação com usar uma média. Valores próximos de 1 normalmente indicam bom acompanhamento. Ele não substitui MAE ou RMSE.
-
-### nRMSE
-
-Divide o RMSE pela GHI média da localidade e mostra o resultado em porcentagem. Isso facilita comparar localidades com escalas diferentes.
-
-### Macro-MAE
-
-Primeiro calcula o MAE em cada localidade e depois tira uma média simples dos dez resultados. Cada localidade recebe o mesmo peso.
-
-### DP entre sementes
-
-Mostra o quanto o macro-MAE mudou entre as cinco execuções aleatórias. Não mede diferença entre localidades.
-
----
-
-## 10. Métricas probabilísticas
-
-### CRPS
-
-Avalia a distribuição completa prevista e o valor realmente observado. Recompensa distribuições concentradas perto do real e penaliza distribuições mal posicionadas ou espalhadas demais. Menor é melhor.
-
-### PICP de 90%
-
-É a porcentagem de valores reais que ficou dentro dos intervalos previstos de 90%. O valor desejado é próximo de 90%.
-
-### MPIW de 90%
-
-É a largura média dos intervalos. Menor é melhor, desde que a cobertura continue adequada.
-
-### Por que analisar PICP e MPIW juntos?
-
-Um intervalo extremamente largo consegue cobrir quase todos os valores, mas não ajuda muito na tomada de decisão. O ideal é obter cobertura próxima de 90% com intervalos tão estreitos quanto possível.
-
----
-
-## 11. Tabela de comparação média
-
-### Como ler a tabela
-
-Os métodos estão ordenados pelo MAE, do menor erro para o maior.
-
-1. Climatologia: 12,07 W/m²;
-2. LSTM: 12,22;
-3. RNN: 12,55;
-4. DilatedRNN: 13,42;
-5. DeepAR: 14,18;
-6. XGBoost: 14,57;
-7. MLP: 16,06;
-8. Sazonal ingênuo: 16,94;
-9. DeepNPTS: 17,70;
-10. Persistência: 35,09.
-
-### Interpretação principal
-
-A climatologia venceu por uma diferença pequena em relação à LSTM: 0,15 W/m². O DeepNPTS teve erro 5,63 W/m² maior que a climatologia e venceu apenas a persistência.
-
-O DeepNPTS também apresentou DP de 9,22 W/m² entre sementes, muito maior que os outros modelos. Isso indica forte instabilidade em relação à inicialização aleatória.
-
-### Teste estatístico no artigo IEEE
-
-O intervalo de confiança pareado para a diferença DeepNPTS menos climatologia foi de 3,76 a 7,55 W/m². Como todo o intervalo está acima de zero, ele aponta erro maior do DeepNPTS nessa amostra. O teste de Wilcoxon, depois da correção de Holm, produziu p = 0,0176.
-
-Isso fornece evidência de diferença dentro do protocolo estudado, mas não prova que a climatologia vencerá em qualquer base de dados.
-
----
-
-## 12. DeepNPTS por localidade
-
-### Melhor e pior caso
-
-O menor MAE do DeepNPTS ocorreu em Lucid Casa Grande: 10,79 W/m².
-
-O maior ocorreu em Rivian Normal: 25,61 W/m².
-
-A diferença entre os dois foi 14,82 W/m². Isso mostra que o desempenho variou bastante conforme a localidade.
-
-### Liderança local
-
-- LSTM liderou quatro localidades;
-- climatologia liderou três;
-- RNN liderou uma;
-- DeepAR liderou uma;
-- sazonal ingênuo liderou uma;
-- DeepNPTS não liderou nenhuma.
-
-Essa contagem é apenas descritiva. O critério principal continua sendo o macro-MAE definido antes da análise.
-
----
-
-## 13. Gráficos de Camaçari
-
-### Gráfico de previsões pontuais
-
-Compara a referência da NSRDB, a previsão do DeepNPTS e a climatologia durante os meses de 2024.
-
-O DeepNPTS foi melhor em seis meses e a climatologia nos outros seis. Mesmo empatando na contagem de meses, a climatologia teve menor erro total, porque importa também o tamanho de cada erro.
-
-MAE em Camaçari:
-
-- climatologia: 13,14 W/m²;
-- DeepNPTS: 15,74 W/m².
-
-### Gráfico do intervalo
-
-A linha central representa a mediana das amostras do DeepNPTS. A faixa mostra o intervalo central de 90%, entre os quantis de 5% e 95%.
-
-Uma faixa larga significa que o modelo admite muitos valores possíveis e demonstra grande incerteza.
-
----
-
-## 14. DeepNPTS contra DeepAR
-
-### Valores encontrados
-
-DeepNPTS:
-
-- CRPS: 15,90 W/m²;
-- cobertura: 90,83%;
-- largura média: 145,56 W/m².
-
-DeepAR:
-
-- CRPS: 10,83 W/m²;
-- cobertura: 61,67%;
-- largura média: 35,50 W/m².
-
-### Explicação fácil
-
-O DeepNPTS alcançou uma cobertura muito próxima de 90%, mas fez isso com intervalos enormes. O DeepAR criou intervalos muito mais estreitos, porém cobriu poucos valores reais. O CRPS favoreceu o DeepAR, indicando melhor equilíbrio global da distribuição.
-
-### Como explicar falando
-
-“O DeepNPTS foi mais bem calibrado em cobertura, mas pouco preciso, porque seus intervalos foram 4,10 vezes mais largos. O DeepAR ficou abaixo da cobertura desejada, mas teve CRPS menor e intervalos muito mais informativos.”
-
----
-
-## 15. Limitações
-
-### Histórico curto
-
-Embora existam seis anos de dados, apenas quatro ciclos anuais fornecem alvos de treinamento. Isso é pouco para modelos profundos.
-
-### Uma única janela de teste
-
-O estudo avalia apenas 2024. Um ano incomum pode alterar bastante o ranking.
-
-### Janela já examinada
-
-Como 2024 foi visto durante o desenvolvimento, o estudo é retrospectivo e exploratório, não uma avaliação futura totalmente cega.
-
-### Cinco sementes
-
-Cinco execuções ajudam a medir aleatoriedade, mas não capturam todas as variações possíveis.
-
-### Seleção das localidades
-
-Os pontos foram escolhidos por possuírem fábricas, e não por amostragem espacial aleatória. Portanto, não representam automaticamente todas as regiões.
-
-### Tratamento desigual dos valores
-
-Modelos aprendidos recebem dados normalizados e quantizados; as referências simples operam nos valores físicos exatos. A quantização pode causar perda de informação.
-
-### Saturação
-
-Entradas além dos limites do treinamento são cortadas para 0 ou 1 na escala normalizada. Isso pode apagar a magnitude de valores extremos.
-
-### Natureza da NSRDB
-
-Os valores são modelados usando satélite e modelos físicos, e não medidos diretamente no solo.
-
-### Dados horários não preservados
-
-O projeto guardou médias diárias, então não é possível reconstruir exatamente os registros horários originais.
-
-### Sem dados industriais
-
-Não se pode transformar diretamente os resultados em conclusões sobre geração fotovoltaica, consumo elétrico ou operação das fábricas.
-
----
-
-## 16. Conclusão
-
-### O que o artigo realmente conclui
-
-Na configuração avaliada, a climatologia foi o método com menor macro-MAE. O DeepNPTS ficou em nono e superou somente a persistência. Em comparação ao DeepAR, teve erros pontual e probabilístico maiores e intervalos muito mais largos, apesar da cobertura próxima de 90%.
-
-### O que o artigo não conclui
-
-O artigo não afirma que:
-
-- climatologia sempre vence redes neurais;
-- DeepNPTS é um modelo ruim em qualquer problema;
-- as fábricas possuem determinado potencial de geração;
-- os resultados valem para outras regiões, frequências ou horizontes.
-
-### Trabalhos futuros
-
-As sugestões são usar um histórico maior, reservar um teste futuro realmente não observado, experimentar outros horizontes, incluir variáveis meteorológicas e estudar o efeito da normalização, saturação e quantização.
-
----
-
-# ARTIGO 2 — VERSÃO III MCSM
-
-## 1. Relação com o artigo IEEE
-
-O artigo MCSM não descreve um segundo experimento. Ele apresenta o mesmo objetivo, dados, modelos, métricas e resultados em uma versão mais curta, adaptada ao formato do evento.
-
-Assim, as explicações das seções anteriores também valem para ele.
-
-## 2. Diferenças no resumo
-
-O resumo do MCSM declara explicitamente a quantização em **128 níveis**. Também informa o resultado da climatologia e do DeepNPTS, mas não detalha ali a comparação completa dos intervalos como o resumo IEEE.
-
-## 3. Diferenças na introdução
-
-A versão MCSM explica de forma mais direta que a média de GHI é calculada sobre as 24 horas do dia e não representa energia gerada. Essa observação evita confundir W/m² com kWh ou produção fotovoltaica.
-
-## 4. Diferenças no método
-
-O método é condensado em cinco blocos:
-
-1. GHI diária da NSRDB;
-2. auditoria e agregação mensal;
-3. normalização, quantização e entradas causais;
-4. modelos globais e referências;
-5. teste e métricas.
-
-“Entradas causais” significa que uma previsão só recebe informações existentes antes do mês previsto.
-
-## 5. Diferenças na descrição do DeepNPTS
-
-A versão MCSM mantém a fórmula principal, mas reduz a explicação matemática. Ela ainda deixa claro que:
-
-- o modelo usa um contexto de C valores;
-- a rede atribui probabilidades às posições;
-- a variante discreta sorteia valores do contexto;
-- a correção do embedding não muda a arquitetura oficial;
-- as cinco sementes formam uma mistura de 2.500 amostras.
-
-## 6. Diferenças na configuração
-
-A versão MCSM apresenta a divisão 80%/20% dos 60 alvos elegíveis:
-
-- 48 alvos de 2020–2023, ou 80%;
-- 12 alvos de 2024, ou 20%.
-
-Essa porcentagem se refere aos alvos elegíveis depois de separar 2019 como contexto inicial, e não aos 72 meses brutos.
-
-## 7. Diferenças nas tabelas
-
-A tabela média do MCSM omite o MSE para economizar espaço, mas mantém MAE, desvio-padrão, RMSE, R² e nRMSE. A ordem e os valores principais permanecem os mesmos.
-
-A tabela por localidade também apresenta os mesmos resultados essenciais do artigo IEEE.
-
-## 8. Diferenças na discussão
-
-A versão MCSM resume a comparação estatística. O artigo IEEE acrescenta o intervalo de confiança e o teste de Wilcoxon com correção de Holm. Por isso, se perguntarem sobre significância estatística, a resposta mais completa está na versão IEEE.
-
-## 9. Diferenças nas limitações e conclusão
-
-O MCSM reúne as limitações em um parágrafo mais curto, mas não muda a mensagem: o histórico é pequeno, o teste é retrospectivo, os dados são modelados, a quantização pode afetar os modelos e não se deve generalizar sem nova validação.
-
----
-
-# ROTEIRO CURTO PARA EXPLICAR O TRABALHO
-
-“O trabalho avalia se o DeepNPTS consegue prever a GHI média do próximo mês em dez localidades. A GHI representa a potência solar que chega a uma superfície horizontal, e não a energia produzida por painéis.”
-
-“Foram usados dados da NSRDB entre 2019 e 2024. O ano de 2019 forneceu o contexto inicial, os 48 meses de 2020 a 2023 foram usados no treinamento e os 12 meses de 2024 no teste walk-forward.”
-
-“O DeepNPTS foi comparado com três referências simples e seis modelos aprendidos. O principal critério foi o macro-MAE, que dá o mesmo peso às dez localidades.”
-
-“A climatologia apresentou o menor erro, 12,07 W/m². O DeepNPTS obteve 17,70 W/m², ficou em nono entre dez métodos e venceu apenas a persistência.”
-
-“Na previsão probabilística, o DeepNPTS chegou perto da cobertura nominal de 90%, mas criou intervalos 4,10 vezes mais largos que os do DeepAR. O DeepAR teve CRPS menor.”
-
-“A conclusão vale somente para esse período e essa configuração. O histórico curto, a única janela de teste e a quantização impedem afirmar que um método sempre será melhor.”
-
----
-
-# PERGUNTAS PROVÁVEIS E RESPOSTAS
-
-## Por que a climatologia venceu um modelo profundo?
-
-A GHI mensal possui forte padrão anual, e a climatologia usa diretamente esse padrão. Além disso, havia somente quatro ciclos anuais de alvos de treinamento, uma quantidade pequena para modelos profundos.
-
-## Por que usar fábricas de veículos elétricos?
-
-Elas definem pontos geográficos de interesse. O estudo não usa dados industriais das fábricas.
-
-## Por que prever GHI e não geração fotovoltaica?
-
-Porque a base fornece a disponibilidade do recurso solar. Para prever geração seriam necessários dados adicionais, como potência instalada, orientação dos painéis, eficiência, temperatura e perdas.
-
-## O DeepNPTS foi inútil?
-
-Não. O experimento mostrou seu comportamento e suas limitações nessa aplicação. Ele produziu cobertura probabilística próxima do nível desejado, mas com intervalos largos e desempenho pontual inferior. Um resultado negativo também é cientificamente informativo.
-
-## O que significa global?
-
-Um único modelo aprende com as dez localidades, compartilhando parâmetros. A identidade de cada localidade é informada por um embedding.
-
-## O que é embedding?
-
-É uma representação numérica aprendida para identificar cada localidade. Em vez de tratar o nome como texto, a rede aprende um pequeno vetor associado a cada local.
-
-## Por que usar cinco sementes?
-
-Para verificar se o resultado depende muito da inicialização aleatória. O grande desvio do DeepNPTS mostrou que ele foi instável nesse aspecto.
-
-## Por que o teste é chamado retrospectivo?
-
-Porque simula previsões que teriam sido feitas no passado usando dados históricos. Como 2024 já foi examinado durante o desenvolvimento, não é uma validação futura completamente cega.
-
-## Cobertura maior significa intervalo melhor?
-
-Não necessariamente. Um intervalo enorme cobre quase tudo. É preciso avaliar cobertura, largura e CRPS em conjunto.
-
-## É correto dizer que o DeepNPTS é sempre pior?
-
-Não. Só é correto afirmar que ele foi pior na janela, nas localidades, no horizonte e nas configurações deste experimento.
+The study establishes its relative performance only for the sites, period,
+horizon, and configurations evaluated here.

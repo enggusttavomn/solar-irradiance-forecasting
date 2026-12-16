@@ -1,11 +1,12 @@
-# Templates parametrizados
+# Parameterized manuscript templates
 
-Os arquivos desta pasta são fontes internas de
-`codigo_fonte/publicacoes/preencher_artigos_canonicos.py`. Eles contêm marcadores `@@...@@` de forma
-intencional e não devem ser compilados nem enviados diretamente ao Overleaf.
+The [manuscript generator](../../codigo_fonte/publicacoes/preencher_artigos_canonicos.py)
+uses these templates as inputs. The `@@...@@` placeholders are intentional.
+Do not compile these files directly or upload them to Overleaf.
 
-O gerador pertence ao fluxo mensal histórico. Para validá-lo sem sobrescrever
-os manuscritos atuais, escreva as saídas em uma pasta temporária:
+The generator belongs to the historical monthly workflow. To check it
+without overwriting the manuscripts, run the following command from the
+repository root and keep its drafts in a separate directory.
 
 ```bash
 python -m codigo_fonte.publicacoes.preencher_artigos_canonicos \
@@ -16,5 +17,5 @@ python -m codigo_fonte.publicacoes.preencher_artigos_canonicos \
   --mcsm-saida resultados/rascunhos_artigos/artigo_mcsm.tex
 ```
 
-Não aponte esse comando para `artigos/ieee/artigo.tex`: o arquivo atual contém
-o manuscrito horário e não corresponde ao template mensal legado.
+Never set the output path to `artigos/ieee/artigo.tex`. That file contains
+the hourly manuscript. The legacy IEEE template covers a monthly experiment.

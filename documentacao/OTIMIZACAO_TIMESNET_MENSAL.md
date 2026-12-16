@@ -1,60 +1,119 @@
-# Otimização mensal da TimesNet
+# Monthly TimesNet optimization
 
-Revisão de 23/09/2026: a comparação principal usa somente a TimesNet com previsão direta do GHI. A variante residual que combina climatologia e TimesNet foi retirada do PDF principal, pois acrescentava um método que não fazia parte do pedido de ajustar hiperparâmetros.
+The September 23, 2026 revision of the thesis report compares TimesNet
+configurations that forecast global horizontal irradiance (GHI) directly.
+The main PDF no longer includes the variant that combines climatology with
+TimesNet residual forecasts. That variant introduced a separate forecasting
+method beyond the scope of the hyperparameter search.
 
-## Resultados da TimesNet pura
+## Results for direct GHI forecasts
 
-Fonte: `resultados/busca_timesnet_mensal_20260920/`. Macro-MAE em W/m², no teste de 2024, média entre dez localidades.
+The table reports the 2024 test macro-MAE in W/m², averaged over ten sites.
+The results come from `resultados/busca_timesnet_mensal_20260920/`.
 
-| Configuração | 1 mês | Até 6 meses, cumulativo |
+| Configuration | 1 month | Cumulative through 6 months |
 |---|---:|---:|
-| TimesNet original | 13,8915 | 14,4582 |
-| TimesNet otimizada | 13,8561 | 14,1975 |
-| Climatologia, referência independente | 12,5747 | 13,0272 |
+| Original TimesNet | 13.8915 | 14.4582 |
+| Optimized TimesNet | 13.8561 | 14.1975 |
+| Climatology (independent baseline) | 12.5747 | 13.0272 |
 
-A redução de MAE da TimesNet é de 0,25% e 1,80%, respectivamente. Os ganhos são pequenos; a climatologia isolada continua melhor nessas duas tarefas e os dois MAEs da TimesNet permanecem acima de 13.
+Tuning reduced TimesNet's MAE by 0.25% and 1.80%, respectively. Both gains
+were small. Climatology alone still had a lower MAE on both tasks, and both
+TimesNet scores remained above 13 W/m².
 
-| Tarefa | Candidato | Perda | Dimensão | Taxa | Contexto |
+| Task | Candidate | Loss | Model dimension | Learning rate | Input window |
 |---|---|---|---:|---:|---|
-| 1 mês | mae_dim16_lr_0003 | MAE | 16 | 0,0003 | 12 meses |
-| 6 meses | huber | Huber | 8 | 0,001 | 12 meses |
+| 1 month | mae_dim16_lr_0003 | MAE | 16 | 0.0003 | 12 months |
+| 6 months | huber | Huber | 8 | 0.001 | 12 months |
 
-Ambos usam um bloco, dropout 0,1 e lote 32. As épocas finais para as sementes 11, 23, 42, 67 e 89 são 64/45/60/65/94 (um mês) e 77/20/30/52/36 (seis meses).
+Both configurations used one block, a dropout rate of 0.1, and a batch
+size of 32. For seeds 11, 23, 42, 67, and 89, the final epoch counts were
+64/45/60/65/94 for the one-month task and 77/20/30/52/36 for the six-month task.
 
-## Busca e validação
+## Search and validation
 
-A grade padrão de `codigo_fonte/experimentos/otimizacao_timesnet_mensal.py` contém apenas candidatos de alvo bruto. Compara perdas MSE, MAE e Huber (delta 0,1 na escala normalizada), taxas 0,001/0,0003, dimensões 8/16, um/dois blocos e janelas de 12/24/36 meses. O máximo é 300 épocas, com paciência de 30. No histórico disponível (2019–2024), a janela de 36 meses é descartada pelo mínimo de 18 origens de ajuste por localidade.
+The default grid in `codigo_fonte/experimentos/otimizacao_timesnet_mensal.py`
+includes only candidates that forecast GHI directly. It covers MSE, MAE,
+and Huber losses (Huber delta of 0.1 on the normalized scale), learning
+rates of 0.001 and 0.0003, model dimensions of 8 and 16, one or two blocks,
+and input windows of 12, 24, or 36 months. Training runs for up to 300
+epochs with an early stopping patience of 30 epochs. With the available
+2019–2024 records, the 36-month window leaves fewer than the required
+18 training origins per site and is therefore excluded.
 
-A seleção das épocas e do candidato usa macro-MAE físico em 2023. A configuração canônica escolhia épocas por MSE normalizado; essa mudança também integra a otimização, além dos hiperparâmetros. A classificação dos candidatos utiliza as previsões médias das cinco sementes, antes do piso zero, e não a média dos seus erros individuais. Essa média reúne treinamentos da mesma TimesNet; não combina a rede com climatologia.
+The search uses 2023 macro-MAE in physical units to select both the epoch
+count and the candidate. The original configuration selected epochs by
+normalized MSE, so the optimization also changed the selection criterion.
+To rank candidates, the procedure first averages the predictions from five
+seeds before applying the zero floor. It scores this mean forecast instead
+of averaging the errors from individual runs. All five runs use the same
+TimesNet configuration. Climatology plays no part in this average.
 
-A normalização min–max por localidade permanece ativa, ajustada somente antes do corte temporal de cada fase. A saída é contínua, sem quantização. Após congelar a seleção, o vencedor é reinicializado e treinado até 2023 pelas épocas selecionadas; só então se calcula o teste de 2024.
+Each phase fits a separate min–max scaler for each site using only data
+before that phase's cutoff. Outputs are continuous, and the inputs are
+unquantized. Once selection is complete, training restarts from a fresh
+initialization of the winning configuration and runs for the selected
+number of epochs on data through 2023. Evaluation on the 2024 test set
+follows this final fit.
 
-A auditoria de 23/09/2026 confere os rankings, caches de validação, escolhas de épocas e previsões, e reproduz os dez checkpoints mensais em CPU. Ela permite reutilizar os experimentos puros já existentes sem refazer o treinamento. Ver [auditoria_mensal_v1_pura.json](../resultados/relatorios/correcao_timesnet_pura_20260923/auditoria_mensal_v1_pura.json).
+The [September 23, 2026 audit](../resultados/relatorios/correcao_timesnet_pura_20260923/auditoria_mensal_v1_pura.json)
+checked the rankings, validation caches, selected epoch counts, and forecasts.
+It reproduced forecasts from all ten monthly checkpoints on the CPU.
+This allowed the existing direct-forecast experiments to be reused without
+retraining.
 
-## Limites de interpretação
+## Limits of interpretation
 
-A janela de 24 meses reduz o número de exemplos de ajuste; variar a janela nesta grade não isola apenas o efeito do contexto. O histórico disponível não foi ampliado. A tarefa de seis meses tem sete origens de teste por localidade e alvos sobrepostos; a de um mês tem doze origens. Nenhuma representa uma previsão de cinco anos.
+The 24-month window reduces the number of training examples, so the grid
+cannot isolate the effect of input window length. The revision used the
+same historical records. The six-month task has seven test origins per
+site with overlapping targets. The one-month task has twelve. Neither
+task represents a five-year forecast.
 
-Como 2024 já havia sido examinado quando a otimização foi proposta, essa avaliação é retrospectiva. A confirmação precisa de outro período. Os resultados não comprovam superioridade sobre o artigo do Luís, que utiliza outros dados e histórico.
+The proposal to tune TimesNet came after the 2024 results had been examined.
+The evaluation is therefore retrospective and needs confirmation on a
+different period. It cannot establish superiority over the method in Luís's
+paper, which used different data and a different historical period.
 
-## Executar uma nova busca
+## Running a new search
 
-Na raiz do projeto, usando o ambiente `.venv-baselines-gpu-20260912`:
+From the project root, activate `.venv-baselines-gpu-20260912` and run the
+following commands in sequence.
 
 ```powershell
-# Nova pasta: seleção somente em 2023.
+# Select the candidate using only 2023 validation data in a new output directory.
 python -m codigo_fonte.experimentos.otimizacao_timesnet_mensal --pasta-saida resultados/timesnet_pura_nova_busca
 
-# Mesma configuração: refit e teste apenas do candidato congelado.
+# Keep the configuration fixed. Refit and test only the selected candidate.
 python -m codigo_fonte.experimentos.otimizacao_timesnet_mensal --pasta-saida resultados/timesnet_pura_nova_busca --avaliar-teste
 ```
 
-O padrão contém somente a TimesNet pura. `--candidatos`, `--sementes`, `--max-epocas`, `--paciencia` e `--minimo-origens` delimitam a busca. `--pasta-csv` aceita histórico diário ampliado, e `--inicio-ajuste` define a primeira origem. Dados, código ou configuração diferentes exigem outra pasta: os contratos históricos e seus hashes devem ser preservados. O treinamento mensal usa CPU e uma thread.
+The default search uses only TimesNet for direct GHI prediction. Use
+`--candidatos`, `--sementes`, `--max-epocas`, `--paciencia`, and
+`--minimo-origens` to limit the search. Set `--pasta-csv` to a directory
+with longer daily records and `--inicio-ajuste` to the first training
+origin. Use a new output directory whenever the data, code, or configuration
+change. Preserve previous run contracts and their hashes. Monthly training
+uses one CPU thread.
 
-Para contextos de 12/24 meses com as mesmas origens de treino, usar `--inicio-ajuste 2021-01-31`. Para manter origens a partir de janeiro de 2020, contextos de 24/36 meses exigem histórico desde janeiro de 2018/2017, respectivamente. Não foi feita nova coleta nesta revisão.
+To use the same training origins for 12- and 24-month windows, set
+`--inicio-ajuste 2021-01-31`. To retain training origins from January 2020
+onward, the 24-month window requires data from January 2018 and the
+36-month window requires data from January 2017. This revision involved
+no new data collection.
 
-## Histórico da variante retirada
+## Archived residual model
 
-`resultados/busca_timesnet_mensal_v2_20260920` contém o experimento adicional com alvo de desvio da climatologia. Seus MAEs 13,2363 e 13,1671 pertencem a outro procedimento e não substituem os valores da TimesNet pura acima. Os artefatos e a auditoria antiga em `resultados/relatorios/otimizacao_timesnet_20260922` permanecem preservados para rastreabilidade. As rotinas que leem esses checkpoints continuam disponíveis, mas seus candidatos saíram da grade padrão e o gerador do PDF principal recusa essa busca híbrida.
+`resultados/busca_timesnet_mensal_v2_20260920` contains a separate experiment
+in which TimesNet predicted deviations from climatology. Its MAEs of 13.2363
+and 13.1671 belong to that procedure. Keep them separate from the direct
+TimesNet results above. The artifacts and the earlier audit in
+`resultados/relatorios/otimizacao_timesnet_20260922` remain available for
+traceability. The checkpoint readers still support these runs. The default
+grid excludes residual candidates, and the main PDF generator rejects
+the hybrid search.
 
-A versão anterior desta documentação e do PDF está em `resultados/relatorios/correcao_timesnet_pura_20260923/antes_correcao/`. O [protocolo das quatro tarefas](OTIMIZACAO_TIMESNET_QUATRO_CASOS.md) reúne os resultados corrigidos.
+The previous documentation and PDF are in
+`resultados/relatorios/correcao_timesnet_pura_20260923/antes_correcao/`.
+The [four-task protocol](OTIMIZACAO_TIMESNET_QUATRO_CASOS.md) summarizes
+the corrected results.

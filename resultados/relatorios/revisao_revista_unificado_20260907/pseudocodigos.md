@@ -1,20 +1,22 @@
-> Registro da auditoria anterior. Para o escopo atual dos pseudocódigos e a remoção das inclusões de XGBoost, consulte [ajuste de foco](ajuste_de_foco.md).
+> This report records an earlier audit. See the [subsequent scope revision](ajuste_de_foco.md) for the final choice of algorithms and the removal of the XGBoost additions.
 
-# Revisão dos pseudocódigos — 2026-09-07
+# Pseudocode review — 2026-09-07
 
-Escopo: os três algoritmos de `artigos/revista_unificado/sections/`, o wrapper `04_algorithms.tex` e os três blocos de `appendices/supplementary_algorithms.tex`, conferidos contra a implementação efetivamente usada no experimento unificado.
+The review compared the three algorithms in `artigos/revista_unificado/sections/`, their wrapper `04_algorithms.tex` and the three blocks in `appendices/supplementary_algorithms.tex` with the implementation used in the unified study. The paths and line numbers below refer to the source files as they stood at the time of the audit.
 
-## Correções e esclarecimentos aplicados
+## Corrections and clarifications
 
-- **TimesNet:** amplitude definida como média dos módulos da rFFT pelos canais de uma única amostra; seleção limitada aos índices positivos, período inteiro e extensão para preenchimento com zeros explícitos; agregação usa os mesmos valores espectrais selecionados. Os dois bancos Inception calculam médias das saídas das convoluções 1×1 e 3×3, com GELU entre bancos. Indicadas as dimensões da entrada e da projeção temporal. Evidência: `codigo_fonte/timesnet_horario.py:42`, `:115`, `:143`, `:192`, `:264`, `:389`, `:475`; configurações ativas em `codigo_fonte/experimento_multirresolucao.py:180` e `codigo_fonte/experimento_horario_timesnet.py:125`.
-- **DilatedRNN:** explicitados entrada C×1, estados C×16, indexação temporal iniciando em zero, último estado C−1 e concatenação 16+8=24. Dilatações (1,2,4), pesos compartilhados dentro da camada e estados iniciais zero já estavam corretos. Evidência: `codigo_fonte/dilated_rnn_direta.py:29`, `:69`, `:74`, `:163`, `:192`.
-- **Protocolo principal:** incluídas retenção das previsões de validação antes de descartar cada modelo selecionador, inversão com a escala adequada a cada corte e aplicação do piso separadamente às sementes e ao ensemble. O XGBoost recebe dois ajustes independentes com orçamento fixo. Evidência: `codigo_fonte/experimento_multirresolucao.py:1237`, `:1384`, `:1861`.
-- **Suplemento:** unificada a notação `(r,C,H)`; explicitado o ramo horário que importa as previsões oficiais e acrescenta somente DilatedRNN/42; detalhadas as entradas e árvores de saída vetorial do XGBoost; explicitado que o ensemble é média de previsões brutas já em W/m², antes do piso; máscara solar calculada no centro do intervalo e aplicada somente aos novos resultados. Evidência: `codigo_fonte/experimento_multirresolucao.py:464`, `:543`, `:888`, `:914`, `:2175`, `:2455`.
+- **TimesNet.** For each sample, the amplitude at each frequency is the mean of the rFFT magnitudes across channels. Only positive frequency indices qualify for selection. The revised algorithm specifies the integer period, how far to extend the sequence with zero padding and how aggregation reuses the selected spectral amplitudes. Each of the two Inception blocks averages the outputs of 1×1 and 3×3 convolutions, with GELU between the blocks. The revision also specifies the input and temporal projection dimensions. See `codigo_fonte/timesnet_horario.py:42`, `:115`, `:143`, `:192`, `:264`, `:389` and `:475`. The active configurations appear in `codigo_fonte/experimento_multirresolucao.py:180` and `codigo_fonte/experimento_horario_timesnet.py:125`.
+- **DilatedRNN.** The revision specifies the C×1 input, C×16 hidden states, zero-based time indices, the last state at C−1 and the concatenated dimension of 16 + 8 = 24. The dilations (1, 2, 4), shared weights within each layer and zero initial states were already correct. See `codigo_fonte/dilated_rnn_direta.py:29`, `:69`, `:74`, `:163` and `:192`.
+- **Main protocol.** The algorithm now saves validation forecasts before discarding each model used for epoch selection. It reverses scaling using the scale for each cutoff and applies a zero floor separately to each seed's predictions and to the ensemble. XGBoost undergoes two independent fits with a fixed budget. See `codigo_fonte/experimento_multirresolucao.py:1237`, `:1384` and `:1861`.
+- **Supplement.** The revision standardizes the notation `(r,C,H)` and explains that the hourly branch imports the original forecasts and adds only DilatedRNN with seed 42. It also details the XGBoost inputs and vector-valued trees. The ensemble averages raw forecasts in W/m² before applying the zero floor. The solar mask uses the midpoint of each interval and applies only to newly generated forecasts. See `codigo_fonte/experimento_multirresolucao.py:464`, `:543`, `:888`, `:914`, `:2175` and `:2455`.
 
-## Verificações sem necessidade de alteração
+## Checks that required no changes
 
-As equações do background correspondem ao código: amplitude por amostra/canal, exclusão da componente DC, floor(T/f), softmax sobre amplitudes, resíduo do TimesBlock e recorrência h[t−d]. O treinamento usa Adam, MSE normalizado, restaura o checkpoint com menor perda de validação e reinicializa com a mesma semente para exatamente E* épocas; o wrapper inclui cada pseudocódigo uma vez. A implementação compacta possui diferenças deliberadas da TimesNet original, cuja explicitação na metodologia está sob responsabilidade do revisor principal.
+The background equations match the implementation for the per-sample amplitude calculation across channels, exclusion of the DC component, `floor(T/f)`, softmax over amplitudes, the TimesBlock residual connection and the recurrence `h[t−d]`.
 
-## Validação
+Training uses Adam and normalized MSE. It restores the checkpoint with the lowest validation loss, then reinitializes the model with the same seed and trains for exactly `E*` epochs. The wrapper includes each algorithm once. The lead reviewer was responsible for documenting the deliberate differences between the compact implementation and the original TimesNet architecture in the methods section.
 
-Verificação estrutural passou nos cinco arquivos: chaves, ambientes LaTeX e blocos If/For balanceados; seis rótulos de algoritmo sem duplicação. `git diff --check` passou para os arquivos do escopo. Compilação e inspeção da paginação ficam com o revisor principal. O trabalho alterou quatro arquivos TeX e este relatório; não exigiu executar novamente os experimentos.
+## Validation
+
+All five files passed structural checks. Braces, LaTeX environments and `If`/`For` blocks were balanced, and all six algorithm labels were unique. The files passed `git diff --check`. The lead reviewer was responsible for compilation and page layout checks. This review changed four TeX files and this report. The experiments did not need to run again.

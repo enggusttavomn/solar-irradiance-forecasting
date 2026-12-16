@@ -1,44 +1,100 @@
-# Revisão para envio aos orientadores — 07/09/2026
+# Review before sharing the thesis with the supervisors
 
-O artigo principal e o material suplementar estão adequados para circulação ao professor e ao coorientador. A revisão não equivale a uma aprovação institucional ou editorial.
+**September 7, 2026 · EA019 archive**
 
-## Correções e conferências
+The review found the main paper and supplementary material ready to share
+with the supervisor and co-supervisor. This assessment did not constitute
+institutional or editorial approval. No messages or files were sent to
+the supervisors as part of the review.
 
-- Plano EA019: data final corrigida de 09/11 para 02/11/2026; etapas de análise e redação/vídeo antecipadas para terminar em 01/11. Removidos os asteriscos sem nota em “DESCRIÇÃO”. Mantida a data real de elaboração, 07/09/2026. Preservadas as alterações que estavam abertas no Word e cópias anteriores em `.codex_pre_envio_20260907/backup/plano/`.
-- Texto científico: explicitado o período 1980–2016 da classificação Köppen–Geiger e a definição de confiança como concordância entre os 12 mapas usados por Beck et al. A descrição atual da TimesNet distingue a reversão da padronização da janela da posterior conversão para unidades físicas.
-- Documentação: README da raiz e índice de resultados agora identificam `avaliacao_multirresolucao_corrigida_v2/` como fonte atual local e deixam explícito que o pacote integral de previsões não está no snapshot público.
-- Versão IEEE: corrigido o transbordamento vertical dos elementos de resultados, ajustando somente os espaçamentos próprios desse formato.
-- PDFs principal, suplementar e IEEE recompilados a partir das fontes atuais. Cópias nativas verificadas por SHA-256 contra a saída do compilador.
+## Changes and checks
 
-## Validação
+- **EA019 work plan.** The final deadline changed from November 9 to
+  November 2, 2026. The analysis, writing, and video stages were moved
+  forward to finish by November 1. Asterisks with no corresponding note
+  were removed from “DESCRIÇÃO”. The plan retained its actual preparation
+  date of September 7, 2026. Edits open in Word and previous copies were
+  preserved in the local `backup/plano/` directory for this review.
+- **Scientific text.** The paper now specified the 1980–2016 period for
+  the Köppen–Geiger classification and defined confidence as agreement
+  among the 12 maps used by Beck et al. The TimesNet description distinguished
+  reversing window standardization from the subsequent conversion to
+  physical units.
+- **Documentation.** The repository README and results index identified
+  `avaliacao_multirresolucao_corrigida_v2/` as the local source for this
+  manuscript and explained that the public snapshot omitted the full
+  forecast package.
+- **IEEE layout.** Adjustments to spacing specific to this layout resolved
+  vertical overflow in the results section.
+- **PDFs.** The main paper, supplement, and IEEE version were recompiled
+  from the sources available at the time. SHA-256 checks confirmed that
+  the saved copies matched the compiler outputs.
 
-- 129 valores e vencedores conferidos independentemente nas tabelas atuais contra os CSVs corrigidos: nenhuma divergência.
-- A auditoria numérica anterior registra 276 verificações aprovadas; esse total não representa uma nova execução integral nesta revisão.
-- 44 testes existentes passaram: exportação Overleaf, comparação focal e geração de artefatos do artigo.
-- 52 registros bibliográficos; 49 chaves citadas no principal/IEEE e 11 no suplemento. Nenhuma chave ausente, rótulo duplicado ou referência cruzada indefinida.
-- PDFs: principal 19 páginas; suplemento 9; IEEE 18. Nenhum transbordamento horizontal/vertical, caractere de substituição ou marcador de referência indefinida na auditoria final.
-- Revisão visual das 19 páginas do principal, das 9 do suplemento e das páginas 12–13 do IEEE, que continham os elementos ajustados.
-- Permanecem avisos de espaçamento não preenchido e substituição de fontes do Tectonic na versão IEEE; não impedem leitura nem compilação.
-- Nenhum modelo foi treinado e nenhum resultado numérico foi alterado.
+## Validation
 
-## Pendência administrativa
+- An independent check of 129 table values and best-performing models
+  against the corrected CSVs found no discrepancies.
+- The earlier numerical audit recorded 276 successful checks. The team
+  did not repeat that full audit during this review.
+- All 44 existing tests for Overleaf export, the comparison between the
+  two main models, and manuscript artifact generation passed.
+- The bibliography contained 52 records. The main and IEEE versions cited
+  49 keys, and the supplement cited 11. No keys were missing, labels
+  duplicated, or cross-references unresolved.
+- The main paper had 19 pages, the supplement 9, and the IEEE version 18.
+  The final audit found no horizontal or vertical overflow, replacement
+  characters, or unresolved reference markers.
+- Visual inspection covered all 19 pages of the paper, all 9 pages of the
+  supplement, and pages 12–13 of the IEEE version, where the layout had
+  changed.
+- Tectonic still reported underfull boxes and font substitutions in the
+  IEEE version. These warnings affected neither compilation nor readability.
+- The review involved no model training or changes to numerical results.
 
-A página oficial da FEEC para EA019 no segundo semestre de 2026 informa entrega do plano até **31/08/2026** e do relatório final com vídeo até **02/11/2026**. Como o plano está datado de 07/09/2026, eventual prorrogação ou regularização precisa ser confirmada com os professores ou a secretaria. Não se alterou a data para simular uma entrega anterior. Isso é distinto de enviar os arquivos aos orientadores para revisão.
+The [document validation record](validacao_documentos.json) and
+[frozen source manifest](manifesto_fontes_congeladas.json) identify this
+specific package. A [separate technical review](../revisao_revista_unificado_20260907/)
+on the same date recorded a different IEEE page count for its own build.
 
-Fontes consultadas em 07/09/2026:
+## Administrative issue recorded at the time
 
-- [Calendário oficial FEEC — TCC](https://site.fee.unicamp.br/cg/tcc-trabalho-de-conclusao-de-curso).
-- [Beck et al. (2018), classificação Köppen–Geiger e definição de confiança](https://www.nature.com/articles/sdata2018214).
+The FEEC calendar for EA019 in the second semester of 2026 listed
+**August 31, 2026** as the deadline for the work plan and **November 2,
+2026** for the final report and video. The plan was dated September 7, 2026.
+Any extension or administrative exception still needed confirmation from
+the instructors or the academic office. The date was kept intact. Sharing
+drafts with the supervisors for review was separate from formal submission.
 
-Evidências técnicas desta execução: `.codex_pre_envio_20260907/validacao_documentos.json` e `manifesto_fontes_congeladas.json`.
-## Verificação final do plano e condição de compartilhamento
+The review consulted the [FEEC thesis calendar](https://site.fee.unicamp.br/cg/tcc-trabalho-de-conclusao-de-curso)
+and [Beck et al. (2018) on the Köppen–Geiger classification and confidence](https://www.nature.com/articles/sdata2018214)
+on September 7, 2026.
 
-O plano corrigido foi exportado pelo próprio Word, mantendo o DOCX salvo e aberto no caminho original. O PDF da raiz e o da pasta de envio estão atualizados: duas páginas, entrega em 02/11/2026, ausência da data antiga e referências completas. As duas páginas foram inspecionadas com PDFium; fonte, tabelas e texto estão legíveis, sem cortes. A distorção encontrada na primeira renderização era específica do renderizador PDF.js utilizado na revisão.
+## Final work plan and access restrictions
 
-A exportação normal do Word mantém proteção corporativa **NASCA DRM** tanto no DOCX quanto no PDF do plano. O cabeçalho protegido foi confirmado na leitura nativa do Windows. A leitura pelo Word e por processos autorizados nesta máquina não comprova que os professores conseguirão abrir esses arquivos externamente. Para o plano, é necessário um procedimento autorizado de compartilhamento que permita acesso aos destinatários. Nenhuma proteção foi removida ou alterada.
+Word exported the corrected plan directly. The DOCX remained saved and
+open at its original location. Both the PDF in the project root and the
+copy prepared for sharing were updated. Each had two pages, showed the
+November 2, 2026 deadline, omitted the old date, and included all references.
+Inspection of both pages with PDFium confirmed that the text and tables
+were legible, with no clipping. The distortion in the initial rendering
+was specific to the PDF.js renderer used during the review.
 
-O artigo e o suplemento da pasta de envio são PDFs comuns, com cabeçalho `%PDF` e cópias idênticas às saídas do compilador. O envio das mensagens e dos arquivos aos professores não foi realizado.
+Word's standard export retained the organization's **NASCA DRM** protection
+on both the DOCX and PDF. A native Windows read confirmed the protected
+header. Access through Word and authorized processes on that computer
+did not establish whether the supervisors could open the files externally.
+Sharing the plan required an authorized method that granted the recipients
+access. The review left all protections intact.
 
-## Versão de entrega
+The paper and supplement prepared for sharing were standard PDFs with
+`%PDF` headers. Both were identical to their corresponding compiler outputs.
 
-Novas edições de formatação do suplemento chegaram durante a revisão e foram incorporadas. O pacote final corresponde às 38 fontes preservadas em `.codex_pre_envio_20260907/fontes_entrega/`, incluindo o suplemento em uma coluna, recompilado e novamente conferido em suas nove páginas. Conteúdo, métricas e bibliografia foram preservados. Alterações posteriores nas fontes de trabalho não alteram este pacote de PDFs revisados. O manifesto das fontes congeladas registra a versão de entrega.
+## Reviewed package
+
+Formatting edits to the supplement arrived during the review and were
+incorporated into the package. The 38 preserved source files in the
+review's local `fontes_entrega/` directory included the single-column
+supplement. All nine pages were rechecked after recompilation. The text,
+metrics, and bibliography were preserved. Later edits to the working
+sources did not change the reviewed PDFs. The frozen source manifest
+identifies the version prepared for delivery.

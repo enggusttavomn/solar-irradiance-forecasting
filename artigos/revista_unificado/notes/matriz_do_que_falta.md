@@ -1,73 +1,80 @@
-# Matriz de conteúdo e experimentos
+# Experiment and content checklist
 
-## Escopo definitivo
+This checklist covers the historical September 2026 comparison of TimesNet
+and DilatedRNN in the undergraduate thesis (TCC).
 
-- Incluído: artigo IEEE/TimesNet.
-- Incluído: artigo BTSym/DilatedRNN.
-- Excluído: artigo MCSM e aproximação DeepNPTS.
-- Referência estrutural: Cabral et al. (2026),
-  [doi:10.1016/j.solener.2026.114964](https://doi.org/10.1016/j.solener.2026.114964).
+## Scope
 
-## Evidência já disponível
+The unified study draws on the IEEE paper on TimesNet and the BTSym paper on
+DilatedRNN. It excludes the MCSM paper and the DeepNPTS approximation.
+[Cabral et al. (2026)](https://doi.org/10.1016/j.solener.2026.114964)
+provided a reference for the paper's structure.
 
-| Resolução | Modelo | Entrada | Saída | Período | Situação |
-|---|---|---:|---:|---|---|
-| Horária | TimesNet | 336 h | 72 h direta; prefixos 24/48 h | 2019--2024 | Completo |
-| Mensal | DilatedRNN | 12 meses | 1 mês | 2019--2024 | Completo |
+## Evidence from the original studies
 
-## Experimentos executados para comparação justa
+| Resolution | Model | Input | Output | Period | Status |
+| --- | --- | ---: | --- | --- | --- |
+| Hourly | TimesNet | 336 h | Direct 72 h forecast, also evaluated over the first 24 and 48 h | 2019–2024 | Complete |
+| Monthly | DilatedRNN | 12 months | 1 month | 2019–2024 | Complete |
 
-| Experimento | Estado | Evidência |
-|---|---|---|
-| DilatedRNN horário | Concluído | Extensão 336 h → 72 h, semente oficial 42, alinhada um a um ao artefato TimesNet |
-| TimesNet mensal | Concluído | Tarefas 12 → 1 e 12 → 6 meses, com cinco sementes |
-| TimesNet diário | Concluído | Tarefa 365 → 30 dias, com horizontes congelados antes do teste |
-| DilatedRNN diário | Concluído | Mesmas amostras, origens e regras da tarefa TimesNet diária |
-| TimesNet e DilatedRNN multimensais | Concluído, exploratório | Saída direta de seis meses; sete origens de teste por local |
+## Additional experiments for comparable evaluations
 
-Os artefatos completos estão em
-`../../../resultados/avaliacao_multirresolucao_corrigida_v2/`; as consolidações e os dados
-de contexto estão em `../../../resultados/artigo_revista_unificado/`.
+| Experiment | Status | Design |
+| --- | --- | --- |
+| Hourly DilatedRNN | Complete | Extended to 336 h → 72 h using seed 42, with a one-to-one match to the TimesNet results |
+| Monthly TimesNet | Complete | 12 → 1 and 12 → 6 months with five seeds |
+| Daily TimesNet | Complete | 365 → 30 days, with horizons fixed before testing |
+| Daily DilatedRNN | Complete | Same samples, forecast origins, and rules as the daily TimesNet task |
+| Multimonth TimesNet and DilatedRNN | Complete, exploratory | Direct six-month output with seven test origins per site |
 
-## Conteúdo concluído
+The original experiment used `../../../resultados/avaliacao_multirresolucao_corrigida_v2/`.
+See the [historical input requirements](../README.md#regenerating-the-historical-tables-and-figures)
+before attempting a rerun. Summaries and contextual data are in
+[`../../../resultados/artigo_revista_unificado/`](../../../resultados/artigo_revista_unificado/).
 
-- revisão bibliográfica organizada por alvo, informação e horizonte;
-- definição operacional conjunta de resolução e horizonte;
-- classificação Köppen--Geiger documentada para as dez localidades;
-- mapa mundial com ampliações para localidades próximas;
-- contexto meteorológico independente do NASA POWER, usado apenas pós-hoc;
-- casos de maior ganho e maior déficit escolhidos por regra global prévia;
-- cinco sementes nas tarefas diária e mensais;
-- justificativa explícita para a única semente do protocolo horário;
-- hiperparâmetros, contrato temporal, versões e hashes no anexo;
-- tabelas macro, resultados por local, variabilidade e comparação pareada;
-- limitações estatísticas, meteorológicas e de validade externa.
+## Completed work
 
-## Pendências externas ao conteúdo executado
+- Organized the literature review by target, available information, and horizon.
+- Defined temporal resolution and forecast horizon together.
+- Documented the Köppen–Geiger climate classes for all ten sites.
+- Prepared a world map with insets for nearby sites.
+- Used independent NASA POWER meteorological data only after evaluation.
+- Applied a prespecified rule across all sites to select the largest gain and loss.
+- Used five seeds for the daily and monthly tasks.
+- Explained the single seed in the hourly protocol.
+- Recorded hyperparameters, timing rules, versions, and hashes in the appendix.
+- Reported aggregate metrics, site-level results, variability, and paired comparisons.
+- Discussed statistical and meteorological limitations and external validity.
 
-- substituir a descrição dos dois manuscritos-base por citações formais apenas
-  quando houver metadados públicos de publicação ou submissão autorizados;
-- recompilar os três documentos após as alterações finais e conferir os PDFs; o ambiente local dispõe de Tectonic, usado na revisão de setembro de 2026;
-- preencher, no momento da submissão, os campos editoriais dependentes do
-  periódico escolhido (declaração de dados/código, financiamento, CRediT e
-  conflitos de interesse) sem inferir informações dos autores.
+## Actions before submission
 
-## Restrições de integridade
+- Replace the descriptions of the two source manuscripts with formal citations
+  once public publication details or authorized submission metadata are available.
+- Recompile all three documents after final edits and inspect the PDFs.
+  The September 2026 revision used Tectonic locally.
+- Complete the selected journal's data and code availability, funding,
+  CRediT, and conflict of interest statements at submission. Confirm the
+  details with the authors.
 
-- Não comparar numericamente erros horários e mensais como se fossem a mesma tarefa.
-- Não chamar a previsão mensal de um passo de “vários meses à frente”.
-- Não afirmar chuva apenas porque a GHI observada foi baixa.
-- Não selecionar apenas fábricas ou métricas favoráveis ao método proposto.
-- Não preencher resultados ausentes por interpolação, estimativa ou texto hipotético.
+## Research integrity
 
-## Revisão de 6 de setembro de 2026
+- Keep numerical comparisons within the same forecasting task. Hourly and
+  monthly errors have different interpretations.
+- Describe a one-step monthly forecast as one month ahead.
+- Require independent meteorological evidence before identifying rain.
+- Report unfavorable sites and metrics alongside favorable ones.
+- Leave missing results explicit. Never invent or interpolate them.
 
-- Resultados conferidos independentemente a partir das previsões salvas; relatório
-  em `../../../resultados/artigo_revista_unificado/auditoria_topico5_20260906/`.
-- Tabela principal de vencedores TimesNet/DilatedRNN por horizonte cumulativo.
-- Benchmark completo preservado na Tabela S1 e Figura S1 do suplemento.
-- Três pseudocódigos no corpo principal, conectados ao diagrama do método.
-- Seção 5.7 com perfis de sete dias em três localidades, usando prefixos
-  diários de 24 horas, sem alegar previsão direta de 168 horas.
-- A revisão usa o artigo do Thales como referência de organização e nível de
-  detalhe; resultados, figuras e procedimentos pertencem ao experimento atual.
+## Revision of 6 September 2026
+
+- An [independent audit](../../../resultados/artigo_revista_unificado/auditoria_topico5_20260906/)
+  checked the results against saved forecasts.
+- The main table compares TimesNet and DilatedRNN at each cumulative horizon.
+- Supplementary Table S1 and Figure S1 retain the complete benchmark.
+- The main text links three algorithms to the method diagram.
+- Section 5.7 shows seven-day profiles at three sites. Each profile combines
+  the first 24 hours of seven daily forecasts. No model produced a direct
+  168-hour forecast.
+- The [structure notes](mapeamento_article_thales.md) explain how the article
+  by Thales Wulfert Cabral and coauthors informed the organization and level
+  of detail. The results, figures, and procedures come from this experiment.

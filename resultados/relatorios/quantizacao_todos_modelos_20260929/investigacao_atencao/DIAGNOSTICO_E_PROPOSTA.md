@@ -1,48 +1,107 @@
-# Diagnóstico dos controles de Transformer e Informer
+# Diagnosing the Transformer and Informer controls
 
-Os quatro trabalhos terminaram o treinamento do controle sem quantização e pararam na conferência contra os controles antigos. Não houve erro de memória, dado ausente ou falha de treinamento nos logs examinados. A mensagem de auditoria pendente decorre de diferenças numéricas entre retreinamentos no **mesmo dispositivo CUDA**: `novo_controle_por_dispositivo=false` nos quatro casos. A política de migração CPU→CUDA permanece inaplicável.
+This report records the investigation before the proposed change was
+implemented. All four jobs finished training the unquantized control and
+stopped when the new controls were checked against the previous ones.
+The logs showed no memory errors, missing data, or training failures.
 
-## Evidências verificadas
+The pending audit message reflected numerical differences between
+training runs on the **same CUDA device**. All four cases recorded
+`novo_controle_por_dispositivo=false`. The CPU-to-CUDA migration policy
+therefore did not apply.
 
-- **36 checkpoints reproduzidos com diferença máxima zero**: 12 controles novos de seleção, 12 originais de seleção e 12 originais de refit. A tolerância de 1e-6 W/m² foi preservada.
-- Cada inferência foi repetida sem restaurar RNG. As saídas permaneceram idênticas e o RNG global CUDA permaneceu inalterado. Os alvos foram substituídos por NaN durante o replay.
-- O Informer usa gerador local com semente 0 na avaliação. Sua amostragem de avaliação não explica as diferenças entre os arquivos antigos e novos.
-- Janelas, valores brutos, alvos, identidades, origens, normalização min-max e matrizes normalizadas foram comparados entre os executores antigo e novo nas fases de seleção/refit: igualdade exata.
-- Configuração, lotes, sementes, taxa de aprendizado, regularização, paciência, máximo de épocas e épocas selecionadas são iguais. Estados iniciais dos executores também são idênticos.
-- As fontes de arquitetura e executor GPU coincidem com os hashes originais. A única diferença em `experimento_multirresolucao.py` é o caminho textual do wrapper; reverter somente essa cadeia em memória reproduz exatamente o hash original. Nenhuma fonte foi editada.
+## Verified evidence
 
-## Onde a variabilidade aparece
+- **All 36 checkpoints reproduced their forecasts with a maximum
+  difference of zero.** The set comprised 12 new selection controls,
+  12 original selection controls, and 12 original refit controls.
+  The tolerance remained 1e-6 W/m².
+- Each inference run was repeated without restoring the random number
+  generator (RNG) state. Outputs were identical, and the global CUDA RNG
+  state did not change. Targets were replaced with NaN during replay.
+- Informer used a local generator with seed 0 during evaluation. Its
+  evaluation sampling did not explain the differences between the old
+  and new files.
+- The old and new runners matched exactly in both selection and refitting
+  for input windows, raw values, targets, identifiers, forecast origins,
+  min–max scaling, and normalized arrays.
+- The runners had identical initial states, configurations, batches,
+  seeds, learning rates, regularization, patience, maximum epoch counts,
+  and selected epoch counts.
+- The model and GPU runner source files matched their original hashes.
+  The only change in `experimento_multirresolucao.py` was the wrapper
+  path string. Reverting that string in memory reproduced the original
+  hash exactly. No source file was edited.
 
-Com os mesmos pesos, lote e RNG restaurado, o backend atual (`warn_only=True`) produziu saídas idênticas, mas gradientes ligeiramente diferentes entre repetições. O próprio PyTorch avisou sobre o algoritmo de backward de atenção não determinístico. Isso demonstra uma fonte de variabilidade durante o treinamento, enquanto a avaliação dos checkpoints é reproduzível.
+## Where the runs diverged
 
-As trajetórias antigas e novas começam com perdas muito próximas e terminam nas mesmas épocas selecionadas. No Informer, decisões discretas de top-k podem amplificar pequenas diferenças; isso é uma explicação plausível, não uma prova isolada de que esse componente explica toda a divergência pontual.
+With the same weights and batch and a restored RNG state, the backend
+used at the time (`warn_only=True`) produced identical outputs but slightly
+different gradients across repetitions. PyTorch warned that the attention
+backward pass used a nondeterministic algorithm. The test identified a
+source of training variability. Checkpoint inference remained reproducible.
 
-Os números abaixo são **MAEs de validação de 2023 de controles sem quantização**, no horizonte completo. Não são efeitos de quantização nem resultados novos do teste de 2024.
+The original and new training curves started with very similar losses
+and selected the same epochs. In Informer, discrete top-k decisions could
+amplify small differences. This is a plausible mechanism, but the
+investigation did not establish that it accounted for all pointwise
+differences.
 
-| Caso | Modelo | MAE antigo | MAE novo | Diferença |
+The table reports **full-horizon 2023 validation MAE for unquantized
+controls**, in W/m². It measures variation across training runs. It gives
+no estimate of the quantization effect or new 2024 test performance.
+
+| Task | Model | Previous MAE | New MAE | Difference |
 |---|---|---:|---:|---:|
-| Diário, 30 dias | Transformer | 44,469381 | 44,467647 | -0,001734 |
-| Diário, 30 dias | Informer | 45,244231 | 45,242915 | -0,001316 |
-| Horário, 72 horas | Transformer | 54,444250 | 54,435365 | -0,008885 |
-| Horário, 72 horas | Informer | 131,067300 | 131,088022 | +0,020721 |
+| Daily, 30 days | Transformer | 44.469381 | 44.467647 | -0.001734 |
+| Daily, 30 days | Informer | 45.244231 | 45.242915 | -0.001316 |
+| Hourly, 72 hours | Transformer | 54.444250 | 54.435365 | -0.008885 |
+| Hourly, 72 hours | Informer | 131.067300 | 131.088022 | +0.020721 |
 
-A maior diferença pontual bruta do Informer horário, 279,1758 W/m², não corresponde a uma mudança dessa magnitude no MAE agregado. Ainda assim, a reprodução exata do retreinamento antigo falhou e não foi aprovada por este diagnóstico.
+For hourly Informer, the largest raw difference for an individual
+prediction was 279.1758 W/m². The change in aggregate MAE was much smaller.
+The earlier training run could not be reproduced exactly, so this
+investigation did not approve the new control.
 
-## Proposta mínima, ainda não implementada
+## Proposed change at the time of the investigation
 
-Nos quatro pares, três repetições do mesmo lote com `torch.use_deterministic_algorithms(True, warn_only=False)` tiveram **saídas e gradientes bitexatos** usando o backend automático. SDPA MATH estrito também passou. Portanto, a primeira candidata é tornar o determinismo estrito após cada chamada de `fixar_semente`, preservando a escolha automática de backend. Não há evidência de que seja necessário forçar MATH.
+For each of the four model–task pairs, three repetitions of the same batch
+with `torch.use_deterministic_algorithms(True, warn_only=False)` produced
+**bitwise-identical outputs and gradients** under automatic backend
+selection. Strict SDPA MATH also passed. The first proposal was therefore
+to enforce strict determinism after each call to `fixar_semente` while
+retaining automatic backend selection. The results gave no reason to
+force MATH.
 
-Antes de qualquer execução completa, validar essa candidata em duas pequenas execuções idênticas de treinamento, com múltiplos lotes e atualizações, verificando pesos, curvas e previsões. A sonda atual contém somente forward/backward, sem `optimizer.step`; ela não comprova sozinha a reprodução de toda a trajetória.
+The proposed pilot called for two identical short training runs with
+multiple batches and updates, comparing weights, training curves, and
+forecasts before any full run. The initial probe covered only forward and
+backward passes and omitted `optimizer.step`. It could not establish
+reproducibility of the entire training trajectory.
 
-Se esse piloto passar, usar um adaptador versionado restrito aos quatro pares, mantendo arquitetura, dados, épocas, sementes, hiperparâmetros, min-max e quantização. Preservar os 12 checkpoints atuais e seus relatórios como diagnóstico; gerar novamente o controle e as três variantes sob a mesma configuração estrita. O motor ca56d204… e a política de seis migrações não precisam ser alterados. Os demais pares já concluídos permanecem utilizáveis.
+If the pilot succeeded, the plan was to use a versioned adapter limited
+to these four pairs. Architecture, data, epochs, seeds, hyperparameters,
+min–max scaling, and quantization would remain unchanged. The 12 existing
+checkpoints and reports would be preserved for diagnosis. The control
+and all three variants would be regenerated under the same strict
+settings. The `ca56d204…` engine and the policy covering six migrations
+could remain unchanged. Other completed pairs remained usable.
 
-Nenhum aceite, treinamento completo adicional ou alteração dos motores foi realizado por estes scripts.
+The diagnostic scripts issued no approvals, launched no additional full
+training runs, and made no changes to the engines.
 
-## Artefatos
+## Supporting records
 
-- `indice.json`: hashes dos quatro relatórios completos por par.
-- `resumo_replays.json`: replay, repetição da avaliação, configuração, épocas e MAE.
-- `sonda_determinismo_estrito.json`: três repetições por backend/par, sem atualização de pesos.
-- `diferenca_fonte_multirresolucao.json`: demonstração do hash após reversão textual do caminho do wrapper, somente em memória.
-- `metricas/`: comparação dos controles, sem emissão de aceite.
-- Scripts `scripts/investigar_controles_atencao.py` e `scripts/sondar_determinismo_atencao.py`.
+| Artifact | Contents |
+|---|---|
+| [`indice.json`](indice.json) | Hashes of the four detailed reports, one per pair |
+| [`resumo_replays.json`](resumo_replays.json) | Replay, repeated evaluation, configuration, epochs, and MAE |
+| [`sonda_determinismo_estrito.json`](sonda_determinismo_estrito.json) | Three repetitions per backend and pair, without weight updates |
+| [`diferenca_fonte_multirresolucao.json`](diferenca_fonte_multirresolucao.json) | Hash check after reverting the wrapper path in memory |
+| [`metricas/`](metricas/) | Control comparisons without approval |
+
+The original script paths were `scripts/investigar_controles_atencao.py`
+and `scripts/sondar_determinismo_atencao.py`. The repository now contains
+the [control investigation](../../../../codigo_fonte/analises_e_relatorios/investigar_controles_atencao.py)
+and [determinism probe](../../../../codigo_fonte/analises_e_relatorios/sondar_determinismo_atencao.py)
+under `codigo_fonte/analises_e_relatorios/`.

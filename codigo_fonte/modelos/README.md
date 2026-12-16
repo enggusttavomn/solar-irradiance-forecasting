@@ -1,22 +1,23 @@
-# Modelos de previsão
+# Forecasting models
 
-Os modelos ficam juntos nesta área. As famílias organizam as implementações
-e suas funções de construção, treinamento e previsão.
+Each model family groups its implementations with the functions that build,
+train, and run the models. The `main` branch preserves the broader set of
+experiments from the undergraduate thesis (TCC). The current five-model
+paper lives on the [`ic` branch](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic).
 
-| Pasta ou arquivo | Conteúdo |
-|---|---|
-| [`referencias_simples/`](referencias_simples/) | persistência, sazonal ingênuo, climatologia e suporte aos modelos estatísticos |
-| [`tabulares/`](tabulares/) | XGBoost e MLP |
-| [`recorrentes/`](recorrentes/) | RNN, LSTM e DilatedRNN |
-| [`probabilisticos/`](probabilisticos/) | DeepAR e DeepNPTS |
-| [`timesnet_horario.py`](timesnet_horario.py) | componentes e arquitetura TimesNet |
-| [`modelos_baselines_adicionais.py`](modelos_baselines_adicionais.py) | modelos de referência adicionais |
+| Directory or file | Contents |
+| --- | --- |
+| [`referencias_simples/`](referencias_simples/) | Persistence, seasonal naïve, climatology, and utilities for statistical models |
+| [`tabulares/`](tabulares/) | XGBoost and MLP |
+| [`recorrentes/`](recorrentes/) | RNN, LSTM, and DilatedRNN |
+| [`probabilisticos/`](probabilisticos/) | DeepAR and DeepNPTS |
+| [`timesnet_horario.py`](timesnet_horario.py) | TimesNet components and architecture |
+| [`modelos_baselines_adicionais.py`](modelos_baselines_adicionais.py) | Additional baselines |
 
-As funções públicas por modelo reutilizam as implementações da própria
-família. Os experimentos que coordenam treinamento e avaliação ficam em
-[`../experimentos/`](../experimentos/); os modelos treinados e as métricas
-produzidas ficam em [`../../resultados/`](../../resultados/).
+Each model's public functions reuse the implementation for its family.
+[`../experimentos/`](../experimentos/) coordinates training and evaluation.
+[`../../resultados/`](../../resultados/) holds trained models and metrics.
 
-O código anterior à reorganização está preservado no
-[arquivo de fontes originais](../../documentacao/organizacao/fontes_antes_reorganizacao_20261027.zip),
-identificado pelo registro de migração para conferir auditorias históricas.
+For historical audits, the migration log identifies the
+[original source archive](../../documentacao/organizacao/fontes_antes_reorganizacao_20261027.zip)
+from before the reorganization.

@@ -1,17 +1,24 @@
-# Execução incompleta — não publicar
+# Superseded monthly run with unregistered embeddings
 
-Esta pasta contém somente artefatos parciais de uma tentativa interrompida do
-pipeline global opcional. O `status_execucao.json` registra
-`fonte_artigos_atuais: false` e uma etapa diferente de `concluido`.
+**Do not use any CSV, model, or numerical result from this directory in the
+thesis, a paper, or a submission.** Use the [reference monthly
+evaluation](../avaliacao_mensal_canonica/) for the earlier monthly papers.
+The [results index](../README.md) lists the sources for other studies.
 
-Nenhum CSV, modelo ou número desta árvore pode ser usado no TCC, nos artigos ou
-em submissões. A fonte publicável atual permanece exclusivamente:
+This directory preserves an earlier run of the optional global pipeline.
+DeepNPTS did not correctly register the categorical embeddings. The later
+reference run fixed the registration and superseded this run.
 
-```text
-resultados/avaliacao_mensal_corrigida/
-```
+## Why the status and earlier description differ
 
-Uma futura execução do protocolo global deve usar uma pasta nova e vazia,
-concluir todas as etapas e passar pelas validações antes de qualquer análise.
-Mesmo concluída, ela constitui um experimento novo e não atualiza
-automaticamente os textos atuais.
+An earlier note described an interrupted attempt, with an incomplete
+stage and `fonte_artigos_atuais: false`. It pointed to
+`resultados/avaliacao_mensal_corrigida/` as the source in use at that
+time. The preserved [status file](status_execucao.json) records a resumed
+run that reached `etapa: concluido` with
+`detalhes.fonte_artigos_atuais: true`. Those fields describe the run when
+it finished. The subsequent embedding correction supersedes that designation.
+
+Run any future evaluation in a new, empty directory. Complete every stage
+and pass all validation checks before analysis. A completed rerun is a
+separate experiment and does not automatically update a manuscript.

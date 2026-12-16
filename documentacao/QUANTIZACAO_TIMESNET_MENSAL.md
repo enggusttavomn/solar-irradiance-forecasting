@@ -1,35 +1,74 @@
-# TimesNet mensal: testes de quantização com min-max
+# Monthly TimesNet forecasts with min–max scaling and input quantization
 
-O experimento compara a TimesNet mensal com entradas contínuas e com quantização uniforme de 64, 128 e 256 níveis. O min-max por localidade permanece em todos os casos. A quantização atua somente nas entradas após a normalização; os alvos de treinamento, as saídas e as observações usadas nas métricas permanecem contínuos. Os pesos da rede não são quantizados.
+This experiment compares continuous inputs with uniform quantization at
+64, 128, and 256 levels. All variants use site-specific min–max scaling.
+Only the normalized inputs are quantized. Training targets, model outputs,
+and observations used to calculate the metrics remain continuous. The
+network weights are unchanged by quantization.
 
-## Protocolo fixado antes dos novos testes
+## Protocol fixed before testing
 
-- Tarefas: mensal de um mês e mensal exploratória de seis meses, nas mesmas dez localidades.
-- Entrada: 12 meses. Um valor por mês e por localidade, média dos valores diários de GHI.
-- Um mês: perda MAE, dimensão 16, dimensão interna 32 e taxa de aprendizado 0,0003.
-- Seis meses: perda Huber (delta 0,1 na escala normalizada), dimensão 8, dimensão interna 16 e taxa 0,001.
-- Ambas: um bloco, dropout 0,1, lote 32, sementes 11/23/42/67/89, CPU com uma thread por processo, máximo de 300 épocas e paciência de 30.
-- Controle sem quantização treinado novamente com as mesmas configurações e sementes. As versões de 64, 128 e 256 alteram apenas o processamento das entradas.
+Both the one-month task and the exploratory six-month task use the same
+ten sites. Each input window contains 12 months of observations from
+one site. Each monthly value is the mean of the daily GHI values.
 
-A seleção usa dados de ajuste anteriores a 2023 e validação de 2023. Cada semente seleciona a época pelo macro-MAE físico. O nível selecionado é o de menor macro-MAE das previsões médias das cinco sementes, no horizonte completo. Em empate, a ordem predefinida é controle, 64, 128 e 256.
+| Task | Loss | Model dimension | Inner dimension | Learning rate |
+|---|---|---:|---:|---:|
+| One month | MAE | 16 | 32 | 0.0003 |
+| Six months | Huber (delta of 0.1 on the normalized scale) | 8 | 16 | 0.001 |
 
-As escolhas de ambas as tarefas são congeladas juntas antes de construir as janelas do novo teste de 2024. Depois, todas as quatro variantes são reinicializadas e treinadas com dados até 2023 pelas épocas selecionadas. O teste apresenta todas as variantes predefinidas para transparência; não escolhe novamente o nível pelo resultado de 2024.
+Both tasks use one block, a dropout rate of 0.1, a batch size of 32,
+seeds 11/23/42/67/89, and one CPU thread per process. Training runs for
+up to 300 epochs with an early stopping patience of 30 epochs. The
+unquantized control was retrained with the same configurations and seeds.
+Only the input processing differs in the 64-, 128-, and 256-level variants.
 
-## Transformação e saturação
+Selection uses training data from before 2023 and validation data from
+2023. For each seed, the epoch count is selected using macro-MAE in
+physical units. The procedure then averages the forecasts from the five
+seeds and selects the variant with the lowest full-horizon macro-MAE.
+Ties favor the control, followed by 64, 128, and 256 levels in that order.
 
-Para N níveis, a entrada normalizada é transformada por `rint(clip(x, 0, 1) * (N - 1)) / (N - 1)`. Os empates de arredondamento usam o inteiro par mais próximo, conforme `numpy.rint`. A transformação é calculada em float64 e entregue à rede em float32. A inferência usa a mesma transformação e não consulta os alvos.
+The procedure fixes the choices for both tasks together before constructing
+the new 2024 test windows. All four variants are then reinitialized and
+trained on data through 2023 for their selected epoch counts. For
+transparency, the report shows all four prespecified variants. The
+2024 test results play no role in selecting the level.
 
-As escalas min-max são ajustadas com dados anteriores a 2023 na seleção e anteriores a 2024 no treinamento final. Valores novos podem cair fora de [0, 1]; nas versões quantizadas são limitados aos extremos. O controle mantém o comportamento anterior, sem essa limitação. Portanto, a comparação mede o efeito conjunto do arredondamento e da saturação, e não isola apenas o arredondamento.
+## Transformation and saturation
 
-Os diagnósticos registram entradas abaixo de zero e acima de um, quantas foram saturadas e os erros de entrada gerados pelo processamento. Os denominadores contam posições nas janelas, que podem repetir um mesmo mês em origens diferentes. A tabela não deve interpretá-los como meses independentes.
+For N levels, the transformation of normalized input x is
+`rint(clip(x, 0, 1) * (N - 1)) / (N - 1)`. As in `numpy.rint`, ties round
+to the nearest even integer. The transformation runs in float64 and passes
+float32 values to the network. Inference applies the same transformation
+without accessing the targets.
 
-O piso zero continua aplicado às previsões depois de inverter o min-max. As cinco previsões brutas são promediadas antes desse piso. As métricas são calculadas contra GHI real em W/m², primeiro por localidade e depois pela média entre os dez locais.
+Each site's min–max scaler is fitted on observations before 2023 during
+selection and before 2024 during final training. New observations can fall
+outside [0, 1]. Quantized variants clip them to the nearest endpoint.
+The control retains the original values outside this range. The comparison
+therefore measures the combined effect of rounding and clipping. It cannot
+isolate rounding alone.
 
-## Execução e rastreabilidade
+Diagnostics record inputs below zero and above one, the number of clipped
+inputs, and the input errors introduced by preprocessing. The denominators
+count positions in the input windows. A month can appear at multiple
+forecast origins, so these counts do not represent independent months.
 
-O novo código fica em `codigo_fonte/experimentos/quantizacao_timesnet.py` e `codigo_fonte/experimentos/experimento_quantizacao_timesnet.py`. Os módulos históricos de treinamento e os resultados anteriores foram preservados. Os novos artefatos ficam em `resultados/quantizacao_timesnet_mensal_20260923`.
+After inverse min–max scaling, the five raw forecasts are averaged before
+negative values are set to zero. Each metric compares the forecast with
+observed GHI in W/m² at each site. The reported value is the mean across
+the ten sites.
 
-Na raiz do projeto, usando `.venv-baselines-gpu-20260912/Scripts/python.exe`:
+## Running and tracing the experiment
+
+The implementation is in `codigo_fonte/experimentos/quantizacao_timesnet.py`
+and `codigo_fonte/experimentos/experimento_quantizacao_timesnet.py`. The
+earlier training modules and results are preserved. The experiment stores
+artifacts in `resultados/quantizacao_timesnet_mensal_20260923`.
+
+From the project root, run these commands with
+`.venv-baselines-gpu-20260912/Scripts/python.exe`.
 
 ```powershell
 python -m codigo_fonte.experimentos.experimento_quantizacao_timesnet --tarefa monthly_1 --fase selecao --workers 2
@@ -39,42 +78,70 @@ python -m codigo_fonte.experimentos.experimento_quantizacao_timesnet --tarefa mo
 python -m codigo_fonte.experimentos.experimento_quantizacao_timesnet --tarefa monthly_6 --fase refit --workers 2
 ```
 
-Cada checkpoint inclui os níveis, as escalas, as identidades das localidades, os parâmetros da rede, a semente e as referências às seleções congeladas. Cada semente possui histórico de épocas, previsão e duração. Contratos vinculam código, dados e configurações por hashes; retomadas incompatíveis são recusadas. Uma mudança de configuração exige outra pasta de saída.
+Each checkpoint records the quantization level, scaling parameters,
+site IDs, network parameters, seed, and references to the fixed selections.
+The experiment also records epoch history, forecasts, and elapsed time per
+seed. Run contracts identify the code, data, and configuration by hash.
+The runner rejects incompatible attempts to resume. Use a new output
+directory for any change to the configuration.
 
-O PDF mantém as quatro páginas anteriores e acrescenta duas páginas de comparação mensal. O relatório e a cópia do PDF anterior ficam em `resultados/relatorios/quantizacao_timesnet_20260923`.
+The revised PDF retains the four original pages and adds two pages
+comparing the monthly results. The report and a copy of the previous PDF
+are in `resultados/relatorios/quantizacao_timesnet_20260923`.
 
-## Resultado da seleção em 2023
+## 2023 validation results
 
-MAE em W/m², no horizonte completo de cada tarefa:
+The table reports full-horizon MAE in W/m². Bold values mark the
+validation choices for each task.
 
-| Entrada | Um mês | Seis meses |
+| Input | One month | Six months |
 |---|---:|---:|
-| Sem quantização | 15,4369 | 17,0540 |
-| 64 níveis | 15,4543 | 16,9798 |
-| 128 níveis | 15,4269 | **16,9724** |
-| 256 níveis | **15,3957** | 17,0350 |
+| Unquantized | 15.4369 | 17.0540 |
+| 64 levels | 15.4543 | 16.9798 |
+| 128 levels | 15.4269 | **16.9724** |
+| 256 levels | **15.3957** | 17.0350 |
 
-As escolhas congeladas foram 256 níveis para um mês e 128 níveis para seis meses. Os valores em negrito indicam a seleção pela validação; não são resultados de teste.
+Validation selected 256 levels for the one-month task and 128 for the
+six-month task. Both choices were fixed before testing.
 
-## Resultado do teste de 2024
+## 2024 test results
 
-MAE em W/m². Todos os níveis foram definidos antes do teste:
+The table reports MAE in W/m² for all prespecified variants.
 
-| Entrada | Um mês | Seis meses |
+| Input | One month | Six months |
 |---|---:|---:|
-| Sem quantização | 13,8561 | 14,1975 |
-| 64 níveis | 13,7922 | 14,0762 |
-| 128 níveis | 13,9436 | 14,2176 |
-| 256 níveis | 13,9215 | 14,2058 |
+| Unquantized | 13.8561 | 14.1975 |
+| 64 levels | 13.7922 | 14.0762 |
+| 128 levels | 13.9436 | 14.2176 |
+| 256 levels | 13.9215 | 14.2058 |
 
-Os 64 níveis apresentaram o menor MAE observado no teste: redução de 0,0639 W/m² (0,46%) em um mês e 0,1213 W/m² (0,85%) em seis meses. Entretanto, essa variante não venceu a validação de 2023. As escolhas congeladas (256 e 128, respectivamente) tiveram MAE um pouco maior que o controle em 2024. Portanto, o experimento não demonstra melhora consistente da quantização pelo protocolo de seleção; não se promoveu 64 com base no teste.
+The 64-level variant had the lowest observed test MAE on both tasks.
+Relative to the control, MAE fell by 0.0639 W/m² (0.46%) at one month and
+0.1213 W/m² (0.85%) over six months. However, this variant did not win
+the 2023 validation comparison. The selected variants (256 and 128 levels,
+respectively) both had slightly higher MAEs than the control in 2024.
+The selection protocol therefore showed no consistent benefit from
+quantization. The test results did not change the selection to 64 levels.
 
-Os controles reproduziram exatamente as previsões do experimento puro anterior, nas cinco sementes e na média. O PDF apresenta as quatro variantes, destaca a seleção de 2023 e mantém os resultados das quatro tarefas anteriores.
+The controls exactly reproduced the forecasts from the earlier direct
+TimesNet experiment for each of the five seeds and for their mean. The
+PDF shows all four variants, identifies the 2023 selections, and retains
+the results for the four original tasks.
 
-A implementação e o gerador passaram em 84 testes automatizados. Os registros de testes, reprodução dos controles, auditoria dos modelos e verificação do PDF ficam em `resultados/relatorios/quantizacao_timesnet_20260923`.
+The implementation and report generator passed 84 automated tests.
+`resultados/relatorios/quantizacao_timesnet_20260923` contains the
+test records, control reproduction checks, model audit, and PDF verification.
 
-## Limites da comparação
+## Limits of comparison
 
-O ano de 2024 já havia sido analisado antes desta proposta. Mesmo usando 2023 para selecionar as épocas e os níveis, a avaliação é retrospectiva e precisa de confirmação em outro período. A dispersão entre cinco sementes não representa um intervalo de confiança para outros anos.
+The 2024 results had already been examined when this experiment was
+proposed. Although epoch counts and levels were selected on 2023 data,
+the evaluation is retrospective and needs confirmation on another period.
+The spread across five seeds does not provide a confidence interval for
+other years.
 
-A tarefa mensal de seis meses usa sete origens de teste por localidade, com alvos sobrepostos. Seus horizontes de 1, 3 e 6 meses são cumulativos. A tarefa de um mês usa doze origens e não é intercambiável com o primeiro passo da tarefa de seis meses. Não houve ampliação do histórico ou previsão de cinco anos.
+The six-month task uses seven test origins per site with overlapping
+targets. Scores at 1, 3, and 6 months are cumulative. The one-month task
+uses twelve origins and differs from the first lead of the six-month
+task. The experiment used the existing historical records and did not
+evaluate a five-year forecast.

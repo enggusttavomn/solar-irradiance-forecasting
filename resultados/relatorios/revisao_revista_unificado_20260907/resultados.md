@@ -1,34 +1,59 @@
-# Auditoria de resultados — revista unificada — 7 de setembro de 2026
+# Results audit for the unified paper — 2026-09-07
 
-## Conclusão
+## Findings
 
-Os resultados apresentados no resumo, nas seções 07–09 e nas tabelas incluídas no artigo principal e no suplemento conferem com as previsões canônicas salvas. A auditoria independente repetida nesta revisão aprovou 276 verificações, sem falhas: 725.700 linhas de previsões de validação/teste, 10.440 linhas de métricas locais e 1.044 linhas macro. A maior diferença absoluta em MAE, RMSE, nRMSE ou R² foi 3,552713678800501e-14, abaixo da tolerância de 1e-8. Nenhum modelo foi treinado.
+The abstract, Sections 07–09 and the tables in the main paper and supplement agreed with the archived reference forecasts. An independent rerun of the audit passed all **276 checks** across 725,700 validation and test forecast rows, 10,440 site-level metric rows and 1,044 aggregate rows. The largest absolute difference in MAE, RMSE, nRMSE or R² was `3.552713678800501e-14`, below the tolerance of `1e-8`. The audit required no model training.
 
-Foi encontrada e corrigida uma tabela residual: `artigos/revista_unificado/tables/terminal_location_comparison.tex`. Ela continha 29 valores de MAE de TimesNet desatualizados nas colunas horária e mensais. Os valores foram substituídos pelos canônicos; os 40 grupos local/tarefa, incluindo ambas as arquiteturas e o vencedor, foram conferidos após a edição. Não houve alteração dos vencedores. Esse arquivo não é incluído por `main.tex`, `main_ieee.tex` ou `supplementary_material.tex`; por isso, a correção não muda os resultados dos documentos principais. O formato foi preservado.
+The review corrected 29 outdated TimesNet MAE values in the hourly and monthly columns of `artigos/revista_unificado/tables/terminal_location_comparison.tex`. A second check covered both architectures and the winner for all 40 site–task combinations. The winners and table layout stayed the same. None of `main.tex`, `main_ieee.tex` or `supplementary_material.tex` included this table, so the correction did not affect the results in those documents.
 
-## Evidências verificadas
+## Benchmark and paired comparisons
 
-- **Vencedores do benchmark completo:** XGBoost em 24/48/72 horas e em 1/3/14 dias; LSTM em 7 dias; DilatedRNN em 30 dias; climatologia em todos os checkpoints mensais. A redação atual corresponde aos resultados.
-- **Comparação focal terminal:** TimesNet vence em 72 h (52,48 contra 52,96 W/m²); DilatedRNN vence em 30 d (43,85 contra 44,08), 1 mês (13,01 contra 13,89) e 6 meses (14,37 contra 14,46).
-- **Arredondamento:** o ganho mensal relativo é 6,379256543527569%, corretamente publicado como 6,38%. As diferenças horárias de 24/48 h são calculadas antes do arredondamento e corretamente publicadas como −1,35/+0,02 W/m².
-- **Métricas:** MAE/RMSE usam W/m²; nRMSE é uma razão nos CSVs e porcentagem na tabela terminal. As métricas macro são médias das métricas calculadas separadamente por localidade; os 10 locais contribuem para os resultados cumulativos.
-- **Sementes:** diário/mensais usam 11, 23, 42, 67 e 89; horário usa 42. As estatísticas por semente e os ensembles são distinguidos corretamente. DilatedRNN vence 3/5 sementes no diário terminal e 4/5 em cada tarefa mensal terminal.
-- **Horizontes:** os resultados principais são cumulativos. Leads horários exatos 24/48/72 selecionam 23:00, têm MAE/RMSE zero e nRMSE/R² indefinidos. As advertências no texto estão corretas.
-- **Origem e cobertura:** as contagens de ajuste/validação/refit/teste em `study_design.tex` correspondem aos protocolos. Conferem os 48 pontos de origem por local no refit mensal primário e as 7 origens de teste no mensal exploratório. O término horário em 30/12/2024 está explicitado no setup.
-- **Casos selecionados:** os ganhos/déficits, datas, localidades e campos meteorológicos conferem com os artefatos. O maior ganho é GM Factory Zero, 31/03/2024, 24 h; o maior déficit é Tesla Gigafactory Texas, 28/03/2024, 24 h. O evento meteorológico independente é Hyundai Georgia em 05/08/2024.
-- **Perfis de sete dias:** recalculados diretamente das previsões horárias, cada um contém 168 alvos únicos e 7 origens; os MAEs TimesNet/DilatedRNN são 99,73360268/115,06636838 (GM), 91,90038715/89,19018693 (Tesla Texas) e 109,42394245/122,97647813 (Hyundai). Todos os valores publicados conferem. São sete prefixos de 24 h, conforme descrito.
-- **Tabelas de apoio:** `metricas_terminais`, `comparacao_timesnet_dilatedrnn_resumo`, `desempenho_macro`, `variabilidade_sementes`, `configuracao_treinamento` e tabelas `caso_*` conferem com os derivados auditados.
-- **Integridade:** nenhum hash de entrada ou saída divergiu em `revisao_20260907/manifesto_revisao.json`; os arquivos PNG/SVG dos perfis publicados são idênticos às saídas registradas.
+In the full benchmark, **XGBoost** had the lowest cumulative MAE at 24, 48 and 72 hours and at 1, 3 and 14 days. **LSTM** ranked first at 7 days, **DilatedRNN** at 30 days and **climatology** at every monthly checkpoint. The manuscript described these rankings accurately.
 
-## Artefatos desta verificação
+The comparison below covers only TimesNet and DilatedRNN at the final horizon of each task. Each entry is the mean of the site-level cumulative MAEs across all ten sites.
 
-- `resultados/artigo_revista_unificado/auditoria_resultados_20260907/auditoria_numerica.json`: resultado detalhado das 276 verificações.
-- No mesmo diretório: vencedores, comparações pareadas/por semente e variabilidade recalculados.
-- `terminal_location_corrections.json`: registro completo dos 29 valores anteriores e corrigidos; tarefa 0 = diário, 1 = horário, 2 = mensal primário e 3 = mensal exploratório.
-- O auditor executado foi `resultados/artigo_revista_unificado/auditoria_topico5_20260906/auditar_resultados.py`, com apenas o diretório de saída redirecionado em memória para preservar a auditoria anterior. Interpretador: Python 3.14 local.
+| Horizon | TimesNet MAE (W/m²) | DilatedRNN MAE (W/m²) | Lower MAE |
+|---|---:|---:|---|
+| 72 hours | 52.48 | 52.96 | TimesNet |
+| 30 days | 44.08 | 43.85 | DilatedRNN |
+| 1 month | 13.89 | 13.01 | DilatedRNN |
+| 6 months | 14.46 | 14.37 | DilatedRNN |
 
-A revisão comprova consistência entre previsões salvas, agregação, números e interpretação textual. A reconstrução de treinamentos e a auditoria bibliográfica/pseudocódigos são etapas separadas da revisão conjunta.
+- **Rounding.** The one-month reduction in MAE was 6.379256543527569%, reported correctly as 6.38%. The hourly differences (TimesNet minus DilatedRNN) at 24 and 48 hours were calculated before rounding and correctly reported as −1.35 and +0.02 W/m².
+- **Metrics.** MAE and RMSE use W/m². The CSV files express nRMSE as a ratio, and the final-horizon table expresses it as a percentage. Each aggregate metric averages the values computed separately for each site.
+- **Random seeds.** Daily and monthly runs used 11, 23, 42, 67 and 89. Hourly runs used 42. The manuscript distinguished individual seeds from ensembles. In the paired comparisons at the final horizon, DilatedRNN had lower MAE for 3 of 5 seeds in the daily task and 4 of 5 seeds in each monthly task.
+- **Forecast horizons.** The main results are cumulative. The individual leads of 24, 48 and 72 hours all select 23:00. At those exact leads, MAE and RMSE are zero and nRMSE and R² are undefined, as the manuscript explains.
+- **Forecast origins and coverage.** The counts for initial training, validation, refitting and testing in `study_design.tex` matched the protocols. The primary monthly task used 48 refit origins per site. The exploratory monthly task used 7 test origins per site. The experimental setup recorded the hourly end date as 2024-12-30.
 
-## Contagem adicional de capacidade neural
+## Selected cases and seven-day profiles
 
-Os 12 totais de `model_capacity.tex` foram confirmados instanciando LSTM, TimesNet e DilatedRNN com a configuracao congelada e somando os parametros treinaveis, sem treinamento/inferencia: horario 7.512/27.009/3.096; diario 5.790/13.725/2.382; mensal primario 4.601/2.758/1.889; mensal exploratorio 4.806/2.823/1.974. Evidencia: `resultados/artigo_revista_unificado/auditoria_resultados_20260907/model_capacity_verification.json`; 12 verificacoes, zero divergencias.
+The gains, deficits, dates, sites and weather variables matched the archived records. The largest gain occurred at GM Factory Zero on 2024-03-31 and the largest deficit at Tesla Gigafactory Texas on 2024-03-28, both at 24 hours. The independent weather event occurred at Hyundai Georgia on 2024-08-05.
+
+The audit reconstructed each seven-day profile directly from hourly forecasts. Taking the first 24 hours from each of seven forecast origins yielded 168 unique targets per site. All published MAEs agreed with the recalculation.
+
+| Site | TimesNet MAE (W/m²) | DilatedRNN MAE (W/m²) |
+|---|---:|---:|
+| GM Factory Zero | 99.73360268 | 115.06636838 |
+| Tesla Gigafactory Texas | 91.90038715 | 89.19018693 |
+| Hyundai Georgia | 109.42394245 | 122.97647813 |
+
+The supporting tables `metricas_terminais`, `comparacao_timesnet_dilatedrnn_resumo`, `desempenho_macro`, `variabilidade_sementes`, `configuracao_treinamento` and `caso_*` matched the audited outputs. Every input and output hash matched `revisao_20260907/manifesto_revisao.json`. The published profile images in PNG and SVG were identical to the recorded outputs.
+
+## Audit files and scope
+
+- [Numerical audit](../../artigo_revista_unificado/auditoria_resultados_20260907/auditoria_numerica.json) records all 276 checks. The [same directory](../../artigo_revista_unificado/auditoria_resultados_20260907/) contains the recalculated winners, paired and per-seed comparisons, and variability estimates.
+- [Correction log](../../artigo_revista_unificado/auditoria_resultados_20260907/terminal_location_corrections.json) records all 29 original and corrected values. Task codes are `0` for daily, `1` for hourly, `2` for primary monthly and `3` for exploratory monthly.
+- The [audit script](../../artigo_revista_unificado/auditoria_topico5_20260906/auditar_resultados.py) ran locally under Python 3.14. Only the output directory changed in memory to preserve the previous audit.
+
+The audit checked consistency among the saved forecasts, aggregation, reported numbers and interpretation. Reconstructing training runs and reviewing the bibliography and pseudocode were separate tasks.
+
+## Additional check of trainable parameter counts
+
+The reviewers instantiated LSTM, TimesNet and DilatedRNN with the frozen configuration and counted trainable parameters without training or inference. All 12 counts checked in `model_capacity.tex` matched the [verification record](../../artigo_revista_unificado/auditoria_resultados_20260907/model_capacity_verification.json).
+
+| Task | LSTM | TimesNet | DilatedRNN |
+|---|---:|---:|---:|
+| Hourly | 7,512 | 27,009 | 3,096 |
+| Daily | 5,790 | 13,725 | 2,382 |
+| Primary monthly | 4,601 | 2,758 | 1,889 |
+| Exploratory monthly | 4,806 | 2,823 | 1,974 |

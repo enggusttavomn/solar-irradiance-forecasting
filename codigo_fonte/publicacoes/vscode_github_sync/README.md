@@ -1,11 +1,15 @@
-# EA019: GitHub ao salvar
+# EA019 GitHub sync on save
 
-Extensão local do VS Code que chama o sincronizador do projeto após salvar.
-Utiliza os eventos do próprio editor e executa Python/Git somente durante o envio.
-Não cria monitor externo, tarefa do Windows, varredura da pasta ou timer periódico.
-Sua ativação não dispara um envio.
+This local VS Code extension runs the project's synchronization script after
+a save. It listens to editor events and invokes Python and Git only during
+a sync. It uses no external file watcher, Windows task, directory scan, or
+periodic timer. Activating the extension does not trigger a push.
 
-Habilite apenas na configuração da pasta desejada, em `.vscode/settings.json`:
+## Configuration
+
+The extension is disabled by default and requires a trusted workspace.
+To enable automatic pushes, add the following settings to
+`.vscode/settings.json` in the intended project folder only.
 
 ```json
 {
@@ -17,24 +21,39 @@ Habilite apenas na configuração da pasta desejada, em `.vscode/settings.json`:
 }
 ```
 
-O Python pode ser informado com caminho absoluto ou relativo ao projeto.
-O runner precisa estar dentro da pasta e executa apenas um ciclo, sem `--watch`.
-O workspace deve ser confiável. O comportamento permanece desabilitado por padrão.
+The Python path can be absolute or relative to the project root. The runner
+must reside inside the project folder. It runs a single cycle without `--watch`.
 
-Salvamentos de textos e notebooks, além de criação, renomeação e exclusão feitas
-pelo próprio VS Code, agrupam alterações e iniciam o envio após 15 segundos.
-Alterações durante um envio geram um novo ciclo quando houver pausa nos salvamentos.
-Caches, ambientes, arquivos temporários e logs locais não adiam o envio.
+## When changes are pushed
 
-Alterações feitas por programas externos não acionam a extensão. Elas podem entrar
-no próximo envio iniciado por um salvamento no VS Code. Quando o editor está fechado,
-nenhum monitor desta extensão continua executando. Um envio já iniciado pode concluir.
-Aguarde a pausa configurada e a conclusão do envio antes de fechar o editor.
+The extension groups text and notebook saves with files created, renamed,
+or deleted in VS Code. With the configuration above, it starts a sync
+15 seconds after the last change. Edits during a sync trigger another cycle
+after the next pause. Changes to caches, environments, temporary files, and
+local logs do not reset the delay.
 
-A extensão preserva as guardas do sincronizador existente: não faz pull, push forçado
-ou mudanças nos arquivos staged. Se rede, autenticação ou guardas impedirem o envio,
-consulte o painel de saída **EA019: GitHub ao salvar**. Um novo salvamento tenta novamente.
-O comando **EA019: Enviar alteracoes ao GitHub agora** também inicia um ciclo manual.
+Changes made by external programs can join the next sync triggered by a
+VS Code save, but they cannot start one. Closing the editor stops event
+monitoring. A sync already in progress may finish. Wait for the configured
+delay and the sync to complete before closing VS Code.
 
-Para instalar um pacote local: `code --install-extension ea019-github-sync-1.0.0.vsix`.
-Para testar o núcleo: `node --test test/extension.test.js`.
+## Troubleshooting
+
+The runner never pulls, force-pushes, or changes staged files. If a network
+error, authentication failure, or repository check blocks a push, inspect
+the EA019 GitHub sync channel in the **Output** panel. Save again to retry,
+or run the manual sync command (`ea019GitHubSync.syncNow`).
+
+## Local installation and testing
+
+Install the local package from its directory.
+
+```bash
+code --install-extension ea019-github-sync-1.0.0.vsix
+```
+
+Run the extension tests from the source directory.
+
+```bash
+node --test test/extension.test.js
+```

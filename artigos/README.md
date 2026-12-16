@@ -1,21 +1,26 @@
-# Artigos e materiais de publicação
+# Manuscripts and publication files
 
-Os manuscritos e seus ativos estão consolidados neste diretório. Cada artigo
-mantém suas próprias figuras e arquivos de compilação para evitar dependências
-implícitas entre submissões.
+The `main` branch preserves the papers and supporting materials from the
+undergraduate thesis (TCC). For the current five-model study in English and
+Portuguese, see the [`ic` branch](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic).
 
-| Conteúdo | Entrada principal | Estado |
-|---|---|---|
-| Artigo de revista unificado | [`revista_unificado/main.tex`](revista_unificado/main.tex) | manuscrito principal |
-| Artigo IEEE | [`ieee/artigo.tex`](ieee/artigo.tex) | estudo horário de TimesNet |
-| Artigo BTSym'26 | [`btsym26/main.tex`](btsym26/main.tex) | estudo mensal de DilatedRNN |
-| Manuscrito MCSM | [`mcsm/artigo_ghi_iii_mcsm.tex`](mcsm/artigo_ghi_iii_mcsm.tex) | material histórico |
-| Templates parametrizados | [`templates/`](templates/) | fontes internas dos geradores |
+Each paper keeps its own figures and build files so it can compile
+independently of other submissions.
 
-O fluxo automatizado com o Overleaf publica somente
-`artigos/revista_unificado/` e somente quando alterações chegam à branch
-`main`. Os demais manuscritos permanecem independentes.
+| Manuscript or resource | Entry point | Scope |
+| --- | --- | --- |
+| Unified journal paper | [`revista_unificado/main.tex`](revista_unificado/main.tex) | Historical comparison of TimesNet and DilatedRNN across resolutions |
+| IEEE paper | [`ieee/artigo.tex`](ieee/artigo.tex) | Hourly TimesNet forecasts |
+| BTSym'26 paper | [`btsym26/main.tex`](btsym26/main.tex) | Monthly DilatedRNN forecasts |
+| MCSM paper | [`mcsm/artigo_ghi_iii_mcsm.tex`](mcsm/artigo_ghi_iii_mcsm.tex) | Historical manuscript |
+| Parameterized templates | [`templates/`](templates/) | Inputs to the manuscript generators |
 
-Arquivos em `templates/` contêm marcadores e não são manuscritos prontos para
-submissão. Resultados e números devem ser regenerados a partir das pastas
-canônicas em `resultados/`, nunca copiados manualmente de execuções legadas.
+The [Overleaf workflow](../.github/workflows/sincronizar-overleaf.yml) runs
+manually on `main` and publishes only the files required by the unified TCC
+manuscript and supplement. The two language versions of the current study
+have a separate publication process.
+
+The files in `templates/` contain placeholders. Process them with the
+appropriate generator before submission. Regenerate results and numerical
+values from the corresponding reference runs in [`resultados/`](../resultados/).
+Avoid copying values by hand from earlier runs.

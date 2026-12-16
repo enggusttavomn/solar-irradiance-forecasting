@@ -1,42 +1,43 @@
-# Testes operacionais
+# Operations tests
 
-Esta pasta reúne testes de monitoramento, estimativas de tempo, integração de
-controles, dados históricos e proteções de processos. Os testes usam fixtures e
-simulações para verificar a operação sem iniciar treinamentos reais.
+These tests cover monitoring, runtime estimates, control integration,
+historical data, and process safeguards. Fixtures and simulations exercise
+the controls without starting training jobs.
 
-A suíte do projeto está organizada assim:
-
-| Pasta | Responsabilidade |
+| Directory | Coverage |
 | --- | --- |
-| `testes/` | Dados, modelos, métricas, experimentos e integridade dos artigos. |
-| `testes/operacao/` | Painéis, filas, processos, retomadas e integração dos controles. |
+| `testes/` | Data, models, metrics, experiments, and manuscript integrity |
+| `testes/operacao/` | Dashboards, queues, processes, recovery, and control integration |
 
-Execute todos os testes a partir da raiz do projeto:
+## Running tests
+
+Run commands from the repository root. To run the entire suite, use
 
 ```powershell
 python -m pytest -q
 ```
 
-Para verificar somente a operação e os contratos históricos:
+To check only operations and compatibility with historical runs, use
 
 ```powershell
 python -m pytest testes/operacao -q
 ```
 
-Para executar um módulo específico:
+To run a single module, specify its path.
 
 ```powershell
 python -m pytest testes/operacao/test_painel_progresso_quantizacao.py -q
 ```
 
-O `pyproject.toml` descobre apenas `testes/`, incluindo esta subpasta, e usa o
-modo de importação `importlib`. Os testes complementares de durabilidade JSON
-foram reunidos no mesmo arquivo.
+## Adding tests
 
-Adicione novos testes operacionais aqui. Prefira fixtures temporárias do `pytest`
-e mocks para subprocessos; saídas de testes não devem ir para `resultados/`.
+`pyproject.toml` restricts test discovery to `testes/`, including this
+subdirectory, and selects `importlib` mode. The complementary JSON durability
+tests share a single file.
 
-O finalizador de recuperação agora faz parte do código em
+Add new operations tests here. Use temporary `pytest` fixtures and mock
+subprocesses. Keep test outputs out of `resultados/`.
+
+The recovery finalizer now lives in
 [`codigo_fonte/acompanhamento/finalizar_sequencia_recuperacao.py`](../../codigo_fonte/acompanhamento/finalizar_sequencia_recuperacao.py).
-Seu teste não depende mais de um programa local em `tmp/` e também pode rodar
-em um clone do projeto.
+Its test runs in a fresh clone without the former local program in `tmp/`.

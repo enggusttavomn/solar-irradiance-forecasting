@@ -1,58 +1,122 @@
-# TimesNet: otimização das quatro tarefas de GHI
+# TimesNet optimization across four GHI forecasting tasks
 
-Revisão de 23/09/2026: o PDF `tabela_resultados_ghi_2024.pdf` compara a TimesNet original com a TimesNet otimizada por hiperparâmetros nas quatro tarefas. A combinação com climatologia foi retirada dessa comparação. A climatologia permanece como modelo de referência independente, como no benchmark original.
+The September 23, 2026 revision of `tabela_resultados_ghi_2024.pdf`
+compares the original and tuned TimesNet configurations across four tasks.
+The revised thesis report excludes the hybrid model that combined
+TimesNet with climatology. Climatology remains an independent baseline,
+as in the original benchmark.
 
-## Resultados de teste de 2024
+## 2024 test results
 
-Macro-MAE em W/m², no horizonte completo de cada tarefa, calculado como a média entre dez localidades.
+The table reports macro-MAE in W/m² across the full forecast horizon
+for each task. Each score is the mean of the ten site-level MAEs.
 
-| Tarefa | TimesNet original | TimesNet otimizada | Redução do MAE |
+| Task and horizon | Original TimesNet | Optimized TimesNet | MAE reduction |
 |---|---:|---:|---:|
-| Horária - 72 h | 52,48 | 47,91 | 8,70% |
-| Diária - 30 dias | 44,08 | 42,17 | 4,33% |
-| Mensal - 1 mês | 13,89 | 13,86 | 0,25% |
-| Mensal - 6 meses | 14,46 | 14,20 | 1,80% |
+| Hourly, 72 h | 52.48 | 47.91 | 8.70% |
+| Daily, 30 days | 44.08 | 42.17 | 4.33% |
+| Monthly, 1 month | 13.89 | 13.86 | 0.25% |
+| Monthly, 6 months | 14.46 | 14.20 | 1.80% |
 
-Os ganhos mensais são pequenos. A climatologia isolada ainda tem menor MAE nos horizontes completos mensais (12,57 e 13,03). Nenhum dos dois resultados mensais da TimesNet fica abaixo de 13 W/m².
+The monthly gains were small. Climatology alone still achieved lower
+full-horizon MAEs of 12.57 and 13.03 W/m² for the one- and six-month tasks,
+respectively. Both monthly TimesNet scores remained above 13 W/m².
 
-A busca prioriza MAE; isso não implica melhorar todas as métricas. No diário, o RMSE aumenta de 55,16 para 56,02 W/m², e o MSE de 3143,38 para 3247,65 (W/m²)². O PDF apresenta as demais métricas e os horizontes intermediários.
+The search prioritized MAE, and some other metrics worsened. For daily
+forecasts, RMSE rose from 55.16 to 56.02 W/m² and MSE from 3143.38 to
+3247.65 (W/m²)². The PDF reports the other metrics and intermediate horizons.
 
-Os valores sem arredondamento estão em [metricas_tabela.csv](../resultados/relatorios/tabela_resultados_ghi_pura_20260923/metricas_tabela.csv). A [comparação consolidada](../resultados/relatorios/correcao_timesnet_pura_20260923/comparacao_final.json) registra os quatro horizontes completos.
+[metricas_tabela.csv](../resultados/relatorios/tabela_resultados_ghi_pura_20260923/metricas_tabela.csv)
+contains the unrounded values. The
+[consolidated comparison](../resultados/relatorios/correcao_timesnet_pura_20260923/comparacao_final.json)
+covers all four full horizons.
 
-## O que foi corrigido
+## Changes to the comparison
 
-Foram mantidos os ajustes já concluídos para os casos horário e diário. Para os dois mensais, foram recuperados os experimentos da busca exclusivamente com TimesNet (`busca_timesnet_mensal_20260920`), com seleção pela validação de 2023. As previsões e os checkpoints foram novamente conferidos; não foi necessário retreinar os modelos para corrigir a comparação.
+The revision retained the completed hourly and daily runs. For both monthly
+tasks, it used the direct TimesNet forecasts from
+`busca_timesnet_mensal_20260920`, with candidate selection based on 2023
+validation data. A second check of the forecasts and checkpoints confirmed
+that the comparison could be corrected without retraining.
 
-A grade mensal padrão agora contém somente candidatos que preveem diretamente o GHI. O gerador do PDF rejeita uma busca mensal com alvo residual ou combinação com climatologia. Os artefatos da busca híbrida V2 foram preservados como histórico, sem entrar nos novos resultados principais. A versão anterior do PDF e dos documentos está em [antes_correcao](../resultados/relatorios/correcao_timesnet_pura_20260923/antes_correcao/).
+The default monthly grid now contains only candidates that predict GHI
+directly. The PDF generator rejects monthly searches that use a residual
+target or combine the forecasts with climatology. The V2 hybrid search
+artifacts remain in the archive and are excluded from the revised main
+results. The previous PDF and documentation are in
+[antes_correcao](../resultados/relatorios/correcao_timesnet_pura_20260923/antes_correcao/).
 
-## Configurações selecionadas
+## Selected configurations
 
-| Tarefa | Perda | Contexto | Dimensão da rede | Taxa de aprendizado | Lote | Sementes |
+| Task | Loss | Input window | Model dimension | Learning rate | Batch size | Seeds |
 |---|---|---|---:|---:|---:|---|
-| Horária | MAE | 336 horas | 16 | 0,0003 | 64 | 42 |
-| Diária | Huber | 365 dias | 8 | 0,001 | 128 | 11, 23, 42, 67, 89 |
-| Mensal - 1 mês | MAE | 12 meses | 16 | 0,0003 | 32 | 11, 23, 42, 67, 89 |
-| Mensal - 6 meses | Huber | 12 meses | 8 | 0,001 | 32 | 11, 23, 42, 67, 89 |
+| Hourly | MAE | 336 hours | 16 | 0.0003 | 64 | 42 |
+| Daily | Huber | 365 days | 8 | 0.001 | 128 | 11, 23, 42, 67, 89 |
+| Monthly, 1 month | MAE | 12 months | 16 | 0.0003 | 32 | 11, 23, 42, 67, 89 |
+| Monthly, 6 months | Huber | 12 months | 8 | 0.001 | 32 | 11, 23, 42, 67, 89 |
 
-A escolha usa o macro-MAE físico de 2023, após inversão da escala e pós-processamento. Além dos hiperparâmetros, mudou o critério de seleção das épocas em relação ao MSE normalizado da configuração original; portanto, os ganhos não isolam o efeito de cada ajuste. As épocas de treinamento foram selecionadas por semente. Horária: 30; diária: 7, 6, 7, 7, 7; mensal de um mês: 64, 45, 60, 65, 94; mensal de seis meses: 77, 20, 30, 52, 36. A ordem das cinco sementes é a indicada na tabela. A horária atingiu o limite operacional de 30 épocas e pode não ter convergido.
+Selection used 2023 macro-MAE in physical units after inverse scaling and
+postprocessing. The original configuration used normalized MSE for epoch
+selection. Since both the selection criterion and the hyperparameters
+changed, the gains cannot be attributed to any single change.
 
-## Protocolo e limites
+The search selected the following epoch counts for each task, in the seed
+order shown above.
 
-As entradas usam min–max por localidade, ajustado antes de 2023 na seleção e antes de 2024 no treinamento final. Não há quantização. As redes usam saída contínua. Na diária e nas mensais, calcula-se a média de cinco treinamentos da mesma TimesNet, com sementes diferentes; não se somam previsões de climatologia a essa média.
+| Task | Epochs per seed |
+|---|---|
+| Hourly | 30 |
+| Daily | 7, 6, 7, 7, 7 |
+| Monthly, one month | 64, 45, 60, 65, 94 |
+| Monthly, six months | 77, 20, 30, 52, 36 |
 
-Após congelar a escolha em 2023, cada rede foi reinicializada e treinada com dados até 2023 pelo número de épocas selecionado. Os resultados finais usam os mesmos locais, origens e observações do benchmark de 2024. Aplica-se piso zero; no horário, também a máscara de elevação solar do protocolo original. As observações noturnas continuam incluídas nas métricas.
+The hourly run reached the operational limit of 30 epochs and may not
+have converged.
 
-A grade horária/diária compara perdas MAE e Huber, rede de dimensão 16 com taxa 0,0003 e contexto mais curto (168 horas ou 182 dias), além da configuração original. A grade mensal compara MSE/MAE/Huber, taxas 0,001/0,0003, dimensões 8/16, um/dois blocos e contextos de 12/24 meses. O contexto de 36 meses foi descartado por falta de histórico suficiente. Nos mensais, variar o contexto também altera o número de exemplos de treino; não é um experimento que isola apenas o comprimento da janela.
+## Protocol and limitations
 
-Cada métrica é calculada por localidade e depois agregada pela média dos dez locais; MSE e RMSE são agregados separadamente. Os horizontes intermediários são cumulativos. A seleção pelo horizonte completo não garante melhora em cada subtabela.
+Each site had its own min–max scaler, fitted on observations before 2023
+during selection and before 2024 during final training. Inputs were
+unquantized and network outputs were continuous. For the daily and monthly
+tasks, the forecast was the mean of five runs of the same TimesNet
+configuration with different seeds. Climatology made no contribution to
+that mean.
 
-O mensal de seis meses possui sete origens de teste por localidade, com alvos sobrepostos, e não equivale a prever cinco anos. O mensal de um mês possui doze origens e não é intercambiável com o primeiro passo da tarefa de seis meses.
+After selection on the 2023 validation set, each network was reinitialized
+and trained on data through 2023 for its selected number of epochs. Final
+evaluation used the same sites, forecast origins, and observations as the
+2024 benchmark. Negative forecasts were set to zero. Hourly forecasts also
+used the original solar elevation mask. The metrics include nighttime
+observations.
 
-A otimização foi motivada por resultados de 2024 já observados. Embora a seleção interna use 2023, a avaliação de 2024 é retrospectiva e precisa de confirmação em outro período. Não houve ampliação do histórico disponível (2019–2024), avaliação da variação entre anos ou comprovação de superioridade sobre o artigo do Luís.
+The hourly and daily grids included the original configuration, candidates
+with MAE and Huber losses, a model dimension of 16 with a learning rate of
+0.0003, and shorter input windows of 168 hours or 182 days. The monthly
+grid considered MSE, MAE, and Huber losses, learning rates of 0.001 and
+0.0003, model dimensions of 8 and 16, one or two blocks, and windows of
+12 and 24 months. The available records were too short for the 36-month
+window. Changing the monthly window length also changes the number of
+training examples, so this search cannot isolate the effect of window length.
 
-## Reprodução e auditoria
+Each metric is calculated per site and averaged across the ten sites.
+MSE and RMSE are averaged separately. Intermediate horizons are cumulative.
+Selection at the full horizon does not guarantee improvements at every
+intermediate horizon.
 
-Executar na raiz do projeto com `.venv-baselines-gpu-20260912/Scripts/python.exe`:
+The six-month task has seven test origins per site with overlapping targets.
+It cannot be interpreted as a five-year forecast. The one-month task has
+twelve origins and differs from the first lead of the six-month task.
+
+The observed 2024 results motivated the optimization. Although internal
+selection used 2023, the 2024 evaluation is retrospective and needs
+confirmation on another period. The study used the existing 2019–2024
+records and did not assess year-to-year variability. These results do
+not establish superiority over the method in Luís's paper.
+
+## Reproduction and audit
+
+From the project root, run the following commands with
+`.venv-baselines-gpu-20260912/Scripts/python.exe`.
 
 ```powershell
 python resultados/relatorios/correcao_timesnet_pura_20260923/auditar_mensal_v1_pura.py
@@ -60,7 +124,31 @@ python -m codigo_fonte.analises_e_relatorios.gerar_tabela_resultados_ghi_otimiza
 python -m codigo_fonte.analises_e_relatorios.gerar_tabela_resultados_ghi_otimizada
 ```
 
-Fontes: `resultados/busca_timesnet_resolucoes_20260922` para horário/diário e `resultados/busca_timesnet_mensal_20260920` para os mensais puros. A auditoria de horário/diário está em `resultados/relatorios/otimizacao_timesnet_quatro_casos_20260922/auditoria_resolucoes.json`; a referência mensal híbrida contida nesse relatório antigo não foi reutilizada nesta revisão. A nova auditoria mensal está em [auditoria_mensal_v1_pura.json](../resultados/relatorios/correcao_timesnet_pura_20260923/auditoria_mensal_v1_pura.json).
+The hourly and daily runs are in `resultados/busca_timesnet_resolucoes_20260922`.
+The direct monthly forecasts are in `resultados/busca_timesnet_mensal_20260920`.
+The hourly and daily audit is in
+`resultados/relatorios/otimizacao_timesnet_quatro_casos_20260922/auditoria_resolucoes.json`.
+That earlier report also references the monthly hybrid model, which the
+revision excluded. See the
+[revised monthly audit](../resultados/relatorios/correcao_timesnet_pura_20260923/auditoria_mensal_v1_pura.json)
+for the direct forecasts.
 
-O PDF, seus valores, hashes e renderizações são conferidos na pasta `resultados/relatorios/tabela_resultados_ghi_pura_20260923`. Os contratos históricos continuam intactos. Mudanças de código, configuração ou dados exigem uma nova pasta de busca; não se alteram hashes para forçar retomada. Para reproduzir a inferência, preservar dispositivo, tamanho e ordem dos lotes, pois a escolha de frequências da TimesNet depende do lote.
-A [auditoria consolidada desta revisão](../resultados/relatorios/correcao_timesnet_pura_20260923/auditoria_quatro_casos_puros.json) reúne somente as quatro tarefas puras e confere 328 artefatos. Passaram 81 testes de busca mensal, checkpoints, locks e geração da tabela. Há uma ressalva histórica de procedência: os contratos canônicos mensais divergem de seus manifestos antigos, embora as previsões, checkpoints e demais 54 arquivos de cada tarefa permaneçam íntegros. Essa divergência foi registrada, sem modificar os contratos; as previsões do benchmark consolidado também foram conferidas contra as canônicas. Os dez checkpoints da busca mensal pura reproduziram exatamente suas previsões em CPU.
+The checks in `resultados/relatorios/tabela_resultados_ghi_pura_20260923`
+cover the PDF, its numerical values, hashes, and page renderings. The
+original run contracts remain intact. Use a new search directory whenever
+the code, configuration, or data change. Never alter hashes to force a
+run to resume. For reproducible inference, preserve the device, batch size,
+and batch order because TimesNet selects frequencies from each batch.
+
+The [consolidated audit](../resultados/relatorios/correcao_timesnet_pura_20260923/auditoria_quatro_casos_puros.json)
+covers only the four direct forecasting tasks and checks 328 artifacts.
+All 81 tests covering the monthly search, checkpoints, locks, and table
+generation passed.
+
+One provenance issue remains. The reference monthly run contracts differ
+from their earlier manifests, although the forecasts, checkpoints, and
+54 other files for each task remain intact. The audit recorded the
+discrepancy without modifying the contracts. It also checked the consolidated
+benchmark forecasts against the reference forecasts. All ten monthly
+checkpoints from the direct TimesNet search reproduced their forecasts
+exactly on the CPU.
