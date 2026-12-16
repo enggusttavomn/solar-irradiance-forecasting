@@ -1,0 +1,52 @@
+{
+  "name": "ea019-github-sync",
+  "displayName": "EA019: Sync with GitHub on Save",
+  "description": "Push EA019 changes to GitHub when saving files in VS Code.",
+  "version": "1.0.0",
+  "publisher": "ea019-local",
+  "private": true,
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "extensionKind": ["workspace"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "ea019GitHubSync.syncNow",
+        "title": "EA019: Sync with GitHub Now"
+      }
+    ],
+    "configuration": {
+      "title": "EA019: Sync with GitHub on Save",
+      "properties": {
+        "ea019GitHubSync.enabled": {
+          "type": "boolean", "default": false, "scope": "resource",
+          "description": "Push changes to GitHub when saving files in this workspace."
+        },
+        "ea019GitHubSync.delaySeconds": {
+          "type": "number", "default": 15, "minimum": 0, "maximum": 3600, "scope": "resource",
+          "description": "Seconds to wait after the last save before starting a sync."
+        },
+        "ea019GitHubSync.runner": {
+          "type": "string", "default": "solar_forecasting/publishing/auto_sync.py", "scope": "resource",
+          "description": "Path to the synchronization script relative to the project root."
+        },
+        "ea019GitHubSync.pythonPath": {
+          "type": "string", "default": ".venv/Scripts/python.exe", "scope": "resource",
+          "description": "Absolute or project-relative path to the Python executable, without arguments."
+        },
+        "ea019GitHubSync.gitPath": {
+          "type": "string", "default": "git", "scope": "resource",
+          "description": "Git executable as an absolute path or a command on PATH, without arguments."
+        }
+      }
+    }
+  },
+  "scripts": { "test": "node --test test/extension.test.js" },
+  "license": "UNLICENSED"
+}

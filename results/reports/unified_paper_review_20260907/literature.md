@@ -1,0 +1,27 @@
+# Evidence for the related work section — 2026-09-07
+
+This review covers claims about ten studies in `papers/unified_paper/sections/02_related_work.tex` and `tables/literature_review.tex`. It records the available evidence. The lead reviewer received the editorial recommendations separately.
+
+## Recommended revisions
+
+1. **Huang (2021) uses next-hour weather forecasts.** Step (6) in the introduction states that the MLP receives forecasts of temperature, humidity and wind speed for T+1 alongside the network output. The table should distinguish these forecasts from historical weather observations. The first table's title, “observation-driven,” should also allow for forecast inputs. The evidence supports the WPD–CNN–LSTM–MLP architecture, three cities, one-hour horizon and stated baselines. [Publisher's article](https://www.sciencedirect.com/science/article/pii/S0960148121003402).
+
+2. **Chow (2011) evaluates clouds and GHI differently.** The abstract and Section 2.1 confirm the 30-second sampling interval, four partly cloudy days, six pyranometers and forecasts up to five minutes ahead. The quantitative evaluation concerns cloud conditions. Section 2.3 states that estimated GHI enters only the qualitative assessment. The evaluation column should explain this distinction and separate cloud nowcasting from extrapolation up to five minutes ahead. See pages 2, 4 and 9 of the [authors’ manuscript in the UC San Diego repository](https://escholarship.org/content/qt5813b9j0/qt5813b9j0.pdf), counting the repository cover page.
+
+3. **Zhao (2024) includes meteorological inputs.** Contribution (2) states that TimesNet combines irradiance sequences decomposed with ICEEMDAN with weather data. The input description should include those data. The experimental section confirms a 48-hour history and horizons of 24, 48, 96 and 168 hours. The title uses “irradiation,” while the abstract and methods use “irradiance.” The title alone provides insufficient grounds to infer an energy unit. [Publisher's article](https://www.sciencedirect.com/science/article/abs/pii/S096014812301621X).
+
+4. **Ozoegwu (2019) uses the month number as the exogenous variable.** The introduction defines `e(t)` as the month number. NARX uses its lagged values, and the hybrid uses the current month. “Month number, and exogenous series” could imply additional inputs. Describe the radiation history and these two encodings of the month instead. The source confirms the NAR, NARX and hybrid models, the monthly target and the use of the hybrid for forecasts up to two years ahead. [Publisher's article](https://www.sciencedirect.com/science/article/abs/pii/S0959652619301076).
+
+5. **Cheng (2021) forecasts daytime values.** The experiments use ten hourly readings per day between 08:00 and 18:00. “Daytime hourly irradiance” describes the target more precisely. The evidence also confirms the Taiwan setting, a one-dimensional CNN with LSTM, concatenation and a dense output layer, limited training data, observed and forecast temperature, humidity and rainfall, and horizons up to seven days. [Publisher's article](https://www.sciencedirect.com/science/article/abs/pii/S096014812101199X).
+
+## Claims supported without substantive changes
+
+- **Guariso (2020).** Sections 2.1, 3.1 and 3.2 of the [MDPI article](https://www.mdpi.com/1996-1073/13/15/3987) support the table and text. The study used a 24-hour history, horizons of 1–12 hours, recursive, multi-model and multi-output feedforward strategies, and LSTM. The baselines included persistence, 24-hour persistence and a clear-sky model. Models developed in Como transferred to three stations without retraining.
+- **Voyant (2022).** The highlights, abstract and Section 2 of the [authors’ manuscript](https://arxiv.org/pdf/2203.14959) describe five baselines and their combination, for six methods in total. ARTU is a second-order model. The direct multi-step forecasts require almost no history and no training stage. The data cover multiple climates.
+- **Zhu (2024).** The [publisher's article](https://www.sciencedirect.com/science/article/abs/pii/S019689042400699X) describes TimesNet, Informer, Transformer and Pyraformer in a photovoltaic greenhouse. It covers nine horizons (10, 20, 30, 40, 50 and 60 minutes and 6, 12 and 24 hours), five training set sizes, four seasons and several combinations of weather variables.
+- **Cabral (2026).** The abstract, highlights and experimental design in the [publisher's article](https://www.sciencedirect.com/science/article/pii/S0038092X26006535) confirm GPT-Neo with GHI as its sole input, 40 sites across multiple climates, a multiyear horizon and an assessment of computational performance.
+- **Jung (2020).** The introduction of the [publisher's article](https://www.sciencedirect.com/science/article/pii/S095965261934346X) confirms an LSTM for monthly photovoltaic generation at 164 plants and its application to new sites. The unified paper correctly distinguishes this target from GHI.
+
+## Limits of the review
+
+The reviewers consulted the authors’ PDFs for Chow and Voyant. For the other studies, relevant passages were available on publisher pages or in indexed excerpts from those pages. Some direct requests to DOI, ScienceDirect or MDPI pages returned HTTP 403 or 429, although search results supplied the necessary passages. The review did not establish full-text access to every study or independently validate the external experiments. The recommendations above reflect only the evidence available at the time.

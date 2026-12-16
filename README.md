@@ -1,6 +1,8 @@
 # Solar irradiance forecasting
 
-**[Active research study (`ic`)](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic)** · [English paper](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/artigos/pdf/artigo_en.pdf) · [Portuguese paper](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/artigos/pdf/artigo_pt.pdf) · [All 16 comparisons](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/resultados/resumo.md) · [How to verify the paper](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic#how-to-verify-the-paper)
+**[Active research study (`ic`)](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic)** · [English paper](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/papers/pdf/paper_en.pdf) · [Portuguese paper](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/papers/pdf/paper_pt.pdf) · [All 16 comparisons](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/results/summary.md) · [How to verify the paper](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic#how-to-verify-the-paper)
+
+The [research project map](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/docs/project_map.md) traces a published score back to its inputs and code.
 
 The `ic` branch has a separate Git history from `main`, which preserves the
 undergraduate thesis (TCC). The two studies use different models and evaluation
@@ -8,18 +10,18 @@ protocols. Both examine global horizontal irradiance (GHI) at ten electric
 vehicle manufacturing sites in Brazil, Mexico and the United States.
 
 The active study compares TimesNet, Transformer, LSTM, persistence and the
-annual seasonal naïve method. Review its [data](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic/dados),
-[protocol](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic/protocolo)
-and [experiments](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/docs/experimentos.md).
+annual seasonal naïve method. Review its [data](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic/data),
+[protocol](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic/protocol)
+and [experiments](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/docs/experiments.md).
 To explore site-level results offline, [download the study ZIP](https://github.com/enggusttavomn/solar-irradiance-forecasting/archive/refs/heads/ic.zip),
 extract it in full and open `index.html` in a browser.
 
 ## Undergraduate thesis (`main`)
 
-[![Thesis tests](https://github.com/enggusttavomn/solar-irradiance-forecasting/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/enggusttavomn/solar-irradiance-forecasting/actions/workflows/testes.yml)
+[![Thesis tests](https://github.com/enggusttavomn/solar-irradiance-forecasting/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/enggusttavomn/solar-irradiance-forecasting/actions/workflows/tests.yml)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-The [thesis manuscript](artigos/revista_unificado/README.md) compares TimesNet,
+The [thesis manuscript](papers/unified_paper/README.md) compares TimesNet,
 DilatedRNN, LSTM, XGBoost, persistence, seasonal naïve forecasting and
 climatology. Within each task, the models share forecast origins. Training
 uses chronological splits and excludes test targets. We compute metrics for
@@ -33,28 +35,28 @@ each site before averaging them with equal weight.
 | Monthly | Up to six months | Exploratory analysis | Five |
 
 **Reproducibility limit.** The four tasks draw on the local forecast package
-`resultados/avaliacao_multirresolucao_corrigida_v2/` identified in the
-[supplement](artigos/revista_unificado/supplementary_material.tex). The
+`results/corrected_multiresolution_evaluation_v2/` identified in the
+[supplement](papers/unified_paper/supplementary_material.tex). The
 public checkout omits the full set of individual forecasts, so it cannot
-reproduce every thesis metric from scratch. The [results index](resultados/README.md)
+reproduce every thesis metric from scratch. The [results index](results/README.md)
 identifies the source for each revision.
 
 ### Project map
 
-Start with the [project map](MAPA_DO_PROJETO.md), [visual overview](resultados/relatorios/panorama_projeto_ghi.html)
-or [directory guide](documentacao/estrutura_do_projeto.md).
+Start with the [project map](project_map.md), [visual overview](results/reports/ghi_project_overview.html)
+or [directory guide](docs/project_structure.md).
 
 | Area | Where to look |
 |---|---|
-| Code | [Source tree](codigo_fonte/) · [Models](codigo_fonte/modelos/) · [Experiments](codigo_fonte/experimentos/) · [Command catalog](codigo_fonte/COMANDOS.md) |
-| Data and results | [Inputs](dados/) · [Run outputs](resultados/) · [Trained models](resultados/modelos/) · [Reports and dashboards](resultados/relatorios/README.md) · [Exported PDFs](resultados/pdf/) |
-| Papers and protocols | [Manuscripts](artigos/) · [Thesis paper](artigos/revista_unificado/) · [Documentation](documentacao/) |
-| Validation | [Tests](testes/) · [CI workflow](.github/workflows/testes.yml) |
+| Code | [Source tree](solar_forecasting/) · [Models](solar_forecasting/models/) · [Experiments](solar_forecasting/experiments/) · [Command catalog](solar_forecasting/commands.md) |
+| Data and results | [Inputs](data/) · [Run outputs](results/) · [Trained models](results/models/) · [Reports and dashboards](results/reports/README.md) · [Exported PDFs](results/pdf/) |
+| Papers and protocols | [Manuscripts](papers/) · [Thesis paper](papers/unified_paper/) · [Documentation](docs/) |
+| Validation | [Tests](tests/) · [CI workflow](.github/workflows/tests.yml) |
 
 Audit records, file names and data keys retain their original wording,
 including Portuguese, so existing scripts and manifests remain usable.
-The [path mapping](documentacao/organizacao/reorganizacao_codigo_20261027.json)
-and [source archive](documentacao/organizacao/fontes_antes_reorganizacao_20261027.zip)
+The [path mapping](docs/organization/code_migration_20261027.json)
+and [source archive](docs/organization/source_snapshot_20261027.zip)
 connect historical audits to the code used at the time.
 
 ### Set up and test the thesis code
@@ -101,16 +103,16 @@ Review the options before starting a long run. Run these commands from the
 root of the `main` checkout.
 
 ```bash
-python -m codigo_fonte.experimentos.experimento_multirresolucao --help
-python -m codigo_fonte.experimentos.experimento_mensal_canonico --help
-python -m codigo_fonte.publicacoes.gerar_artefatos_artigo_unificado --help
-python -m codigo_fonte.experimentos.rodar_quantizacao_todos_modelos --help
-python -m codigo_fonte.analises_e_relatorios.auditar_quantizacao_todos_modelos --help
-python -m codigo_fonte.acompanhamento.painel_progresso_quantizacao --help
+python -m solar_forecasting.experiments.multiresolution_experiment --help
+python -m solar_forecasting.experiments.reference_monthly_experiment --help
+python -m solar_forecasting.publishing.generate_unified_paper_artifacts --help
+python -m solar_forecasting.experiments.run_all_model_quantization --help
+python -m solar_forecasting.reporting.audit_all_model_quantization --help
+python -m solar_forecasting.monitoring.quantization_progress_dashboard --help
 ```
 
-On Windows, `Abrir painel de progresso.cmd` runs the [PowerShell launcher](codigo_fonte/acompanhamento/abrir_painel_progresso.ps1)
-for the [training dashboard](resultados/relatorios/painel_treinamentos.html).
+On Windows, `open_progress_dashboard.cmd` runs the [PowerShell launcher](solar_forecasting/monitoring/open_progress_dashboard.ps1)
+for the [training dashboard](results/reports/training_dashboard.html).
 
 For a new NSRDB download, copy [`.env.example`](.env.example) to `.env`,
 set `NREL_API_KEY` and `NREL_EMAIL`, and keep `.env` local. Product revisions
@@ -126,10 +128,10 @@ can change the data, so a fresh download may differ from the original series.
   variation across initializations. The retrospective results apply to the
   configurations tested. They establish neither operational performance
   nor the general superiority of a model architecture.
-- [Earlier multiresolution](resultados/avaliacao_multirresolucao/) and
-  [monthly](resultados/avaliacao_mensal_canonica/) runs document previous
+- [Earlier multiresolution](results/multiresolution_evaluation/) and
+  [monthly](results/canonical_monthly_evaluation/) runs document previous
   studies. Check the designated run, settings, seeds, SHA-256 hashes and
-  completion status before citing results. Correction and `validacao`
+  completion status before citing results. Correction and `validation`
   folders may contain intermediate work. A `smoke` run checks software only.
 
 ## Contributing, citation and reuse

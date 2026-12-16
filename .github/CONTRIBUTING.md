@@ -9,7 +9,7 @@ and how you verified the result.
 | Scope | Target branch | Checks with Python 3.12 |
 |---|---|---|
 | Undergraduate thesis (TCC), historical code, and tools | `main` | Create a virtual environment, run `python -m pip install -r requirements-test.txt`, then run `python -m pytest -q`. |
-| Undergraduate research paper | [`ic`](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/CONTRIBUTING.md) | From the root of the `ic` checkout, run `python -m verificacao` and `python -m unittest discover -s tests -v`. |
+| Undergraduate research paper | [`ic`](https://github.com/enggusttavomn/solar-irradiance-forecasting/blob/ic/CONTRIBUTING.md) | From the root of the `ic` checkout, run `python -m verification` and `python -m unittest discover -s tests -v`. |
 
 The two studies have independent histories. Start a short-lived branch from
 the target branch and open your pull request against that same branch.
@@ -27,26 +27,26 @@ The thesis workflow requires a manual start and a dedicated Overleaf project.
 Set `TCC_OVERLEAF_PROJECT_ID` to the thesis project in the repository variables
 for Actions or in the local environment for PowerShell. The former default
 destination now hosts the English research paper. Keep the thesis separate.
-See the [publication guide](../artigos/revista_unificado/README.md#overleaf-publication).
-Use the [research paper sources](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic/artigos)
+See the [publication guide](../papers/unified_paper/README.md#overleaf-publication).
+Use the [research paper sources](https://github.com/enggusttavomn/solar-irradiance-forecasting/tree/ic/papers)
 for the current study and apply editorial changes to both languages.
 
 ## Where to work on `main`
 
-- Keep related functions, programs, and commands in `codigo_fonte/<task>/`.
-  The [command catalog](../codigo_fonte/COMANDOS.md) lists the entry points.
-  Run `python -m codigo_fonte.<area>.<module>` from the repository root.
-- Give each run a separate directory in `resultados/` for forecasts,
+- Keep related functions, programs, and commands in `solar_forecasting/<task>/`.
+  The [command catalog](../solar_forecasting/commands.md) lists the entry points.
+  Run `python -m solar_forecasting.<area>.<module>` from the repository root.
+- Give each run a separate directory in `results/` for forecasts,
   metrics, trained models, and manifests. Put analyses and audits in
-  `resultados/relatorios/` and exported PDFs in `resultados/pdf/`.
-- Use `documentacao/` for guides and protocols, `artigos/` for manuscripts,
-  `dados/` for inputs, and `testes/` for tests. Local operations tests belong
-  in `testes/operacao/`.
+  `results/reports/` and exported PDFs in `results/pdf/`.
+- Use `docs/` for guides and protocols, `papers/` for manuscripts,
+  `data/` for inputs, and `tests/` for tests. Local operations tests belong
+  in `tests/operations/`.
 - Use `tmp/` for local previews. Keep environments, caches, and intermediate
   files with no research value out of version control.
 
-Read the [directory guide](../documentacao/estrutura_do_projeto.md) before
-adding or moving files. The [migration record](../documentacao/organizacao/reorganizacao_codigo_20261027.json)
+Read the [directory guide](../docs/project_structure.md) before
+adding or moving files. The [migration record](../docs/organization/code_migration_20261027.json)
 tracks archived sources used in earlier audits. Historical manifests retain
 the original execution details.
 

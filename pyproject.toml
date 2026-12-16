@@ -1,12 +1,12 @@
 [tool.pytest.ini_options]
 minversion = "9.0"
 pythonpath = ["."]
-testpaths = ["testes"]
+testpaths = ["tests"]
 addopts = "--import-mode=importlib"
 
 [tool.coverage.run]
 branch = true
-source = ["codigo_fonte"]
+source = ["solar_forecasting"]
 
 [tool.coverage.report]
 show_missing = true
