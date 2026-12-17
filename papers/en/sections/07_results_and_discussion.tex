@@ -170,13 +170,11 @@ the lowest MAE and Transformer the lowest RMSE.
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{hyundai_weekly_case.pdf}
-\caption{Irradiance at the Hyundai Metaplant Georgia site. (a) Hourly
-NSRDB GHI and reconstructed persistence and annual seasonal na\"ive
-forecasts for 2--8 August 2024. Each day shows the first 24 hours of the
-forecast issued at midnight using a fixed UTC$-5$ offset. Shading marks 5
-August. (b) Site-level cumulative MAE through 72 hours for all five models
-with unquantized inputs across the 363 test origins from 1 January to 28
-December 2024.}
+\caption{Hourly GHI profiles at Hyundai Metaplant Georgia, 2--8 August
+2024. NSRDB GHI is the reference. Each day shows the first 24 hours
+of forecasts issued at midnight (UTC$-5$) with unquantized inputs.
+The TimesNet curve uses forecasts from the original CUDA run.
+Shading marks 5 August.}
 \label{fig:hyundai_week}
 \end{figure*}
 
@@ -211,15 +209,20 @@ The week was selected on the basis of NASA POWER's estimated precipitation
 for 5 August 2024 (82.66~mm in the grid cell containing the plant),
 independently of forecast errors. Peak hourly reference GHI fell from
 441~W/m$^2$ on 4 August to 125~W/m$^2$ the next day
-(Figure~\ref{fig:hyundai_week}a). For 5 August, persistence repeated the
+(Figure~\ref{fig:hyundai_week}). For 5 August, persistence repeated the
 previous day's profile, with a peak of 441~W/m$^2$. The annual seasonal
 na\"ive forecast repeated the profile of 5 August 2023, with a peak of
 770.5~W/m$^2$.
 
-For the selected week, the available time series cover only reference GHI
-and the two deterministic forecasts. Figure~\ref{fig:hyundai_week}b
-compares all five models at this site over the full 2024 test. TimesNet's
-cumulative MAE over 72 hours was 56.00~W/m$^2$, 10.2\% lower than that of
-LSTM, which ranked second at 62.38~W/m$^2$.
+The TimesNet forecasts in Figure~\ref{fig:hyundai_week} come from the
+same CUDA run used for the 72-hour evaluation (seed 42, 30 epochs).
+On 5 August, TimesNet predicted a peak of 608.2~W/m$^2$ at noon (UTC$-5$).
+
+At Hyundai, we evaluated all five models with unquantized inputs
+across 363 test origins from 1 January to 28 December 2024.
+TimesNet had the lowest cumulative MAE through 72 hours (56.00~W/m$^2$), 10.2\%
+below that of the second-ranked LSTM (62.38~W/m$^2$). The corresponding
+MAE was 62.52~W/m$^2$ for Transformer, 69.46~W/m$^2$ for persistence and
+76.73~W/m$^2$ for the annual seasonal na\"ive forecast.
 
 \FloatBarrier

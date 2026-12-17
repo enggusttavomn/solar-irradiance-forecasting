@@ -54,7 +54,7 @@ python -m unittest discover -s tests -v
 
 | Command | What it checks |
 |---|---|
-| `python -m verification` | Checks [192 reference files](SHA256SUMS), 21,920 daily records and 526,080 hourly records. Verifies temporal cutoffs and scaling, reconstructs both CSVs in `build/subset/` and checks 512 values across Tables 6–10 of the English and Portuguese LaTeX manuscripts. |
+| `python -m verification` | Checks [194 reference files](SHA256SUMS), 21,920 daily records and 526,080 hourly records. Verifies temporal cutoffs and scaling, reconstructs both CSVs in `build/subset/` and checks 512 values across Tables 6–10 of the English and Portuguese LaTeX manuscripts. |
 | `python -m analysis` | Recomputes site averages from 2,400 site-level rows, checks 240 aggregate rows and writes 16 comparisons to `build/analysis/`. The repository includes the summaries in [Markdown](results/summary.md) and [CSV](results/summary.csv). |
 | `python -m unittest discover -s tests -v` | Runs the [test suite](tests/), including cases with missing observations, aggregation errors and discrepancies between languages. |
 

@@ -169,13 +169,11 @@ foi da TimesNet e o menor RMSE, do Transformer.
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{hyundai_weekly_case.pdf}
-\caption{Irradiância na localidade da Hyundai Metaplant Georgia. (a) GHI
-horária da NSRDB e previsões reconstruídas por persistência e pelo método
-sazonal ingênuo anual, de 2 a 8 de agosto de 2024. Cada dia mostra as
-primeiras 24 horas da previsão emitida à meia-noite no horário fixo
-UTC$-5$. A faixa sombreada destaca 5 de agosto. (b) MAE cumulativo local
-dos cinco modelos até 72 horas, sem quantização, nas 363 origens de teste
-de 1 de janeiro a 28 de dezembro de 2024.}
+\caption{Perfis horários de GHI na Hyundai Metaplant Georgia, de 2 a 8 de
+agosto de 2024. A GHI da NSRDB é a referência. Cada dia mostra as
+primeiras 24 horas das previsões emitidas à meia-noite (UTC$-5$) com
+entradas sem quantização. A curva da TimesNet usa as previsões da
+execução original em CUDA. A faixa sombreada destaca 5 de agosto.}
 \label{fig:hyundai_week}
 \end{figure*}
 
@@ -206,19 +204,25 @@ combinaram a TimesNet com decomposição de sinais e dados meteorológicos.
 
 \subsection{Uma semana na Hyundai Metaplant Georgia}
 
-A semana foi escolhida pela precipitação estimada pelo NASA POWER para 5
-de agosto de 2024 (82,66~mm na célula que contém a fábrica), sem
-considerar os erros de previsão. O pico horário da GHI de referência
-passou de 441~W/m$^2$ em 4 de agosto para 125~W/m$^2$ no dia seguinte
-(Figura~\ref{fig:hyundai_week}a). Para 5 de agosto, a persistência repetiu
-o perfil da véspera, com pico de 441~W/m$^2$. O método sazonal ingênuo
-anual repetiu o perfil de 5 de agosto de 2023, com pico de 770,5~W/m$^2$.
+Escolhemos a semana pela precipitação que o NASA POWER estimou para
+5 de agosto de 2024 na célula da fábrica (82,66~mm), sem consultar os
+erros de previsão. De 4 para 5 de agosto, o pico da GHI de referência
+caiu de 441 para 125~W/m$^2$ (Figura~\ref{fig:hyundai_week}). Para o
+dia 5, a persistência repetiu o perfil da véspera (pico de 441~W/m$^2$)
+e o método sazonal ingênuo anual, o de 5 de agosto de 2023
+(pico de 770,5~W/m$^2$).
 
-Para a semana selecionada, as séries disponíveis cobrem apenas a GHI de
-referência e as duas previsões determinísticas. A
-Figura~\ref{fig:hyundai_week}b compara os cinco modelos nessa localidade
-ao longo de todo o teste de 2024. O MAE cumulativo de 72 horas da TimesNet
-foi de 56,00~W/m$^2$, 10,2\% menor que o da LSTM, segunda colocada com
-62,38~W/m$^2$.
+As previsões da TimesNet na Figura~\ref{fig:hyundai_week} vêm da mesma
+execução em CUDA usada na avaliação de 72 horas (semente 42, 30 épocas).
+Em 5 de agosto, a TimesNet previu um pico de 608,2~W/m$^2$ ao meio-dia
+(UTC$-5$).
+
+Na Hyundai, avaliamos os cinco modelos sem quantização em 363 origens de
+teste de 1\textsuperscript{o}~de janeiro a 28 de dezembro de 2024. A TimesNet
+obteve o menor MAE cumulativo até
+72 horas (56,00~W/m$^2$), 10,2\% abaixo do valor da LSTM, segunda
+colocada (62,38~W/m$^2$). O MAE foi de 62,52~W/m$^2$ para o Transformer,
+69,46~W/m$^2$ para a persistência e 76,73~W/m$^2$ para o método sazonal
+ingênuo anual.
 
 \FloatBarrier

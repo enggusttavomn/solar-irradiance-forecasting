@@ -19,7 +19,11 @@ def gerar(raiz: Path) -> None:
 
     dados = carregar(raiz / "results")
     geo = mapa.ler_mapa(raiz / "data")
-    semana_ghi = semana.ler_semana(raiz / "data/context/baseline_time_series.csv")
+    context = raiz / "data/context"
+    semana_ghi = semana.ler_semana(
+        context / "baseline_time_series.csv",
+        context / "hyundai_weekly_timesnet_from_figure.csv",
+    )
     posicoes = ranking.classificar(dados)
 
     def salvar(fig, nome, **opcoes):
@@ -54,7 +58,7 @@ def gerar(raiz: Path) -> None:
                 )
         with plt.rc_context(estilo.SEMANA):
             salvar(
-                semana.desenhar(dados, semana_ghi, pt), "hyundai_weekly_case",
+                semana.desenhar(semana_ghi, pt), "hyundai_weekly_case",
                 metadata={"Title": "Hyundai Metaplant Georgia", "ModDate": None},
             )
 

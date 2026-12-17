@@ -1,0 +1,58 @@
+{
+  "metodo": "Decodificação das coordenadas vetoriais da curva azul. O CSV é derivado da figura e sua precisão é limitada pelas coordenadas em pontos no PDF.",
+  "origem": {
+    "projeto_overleaf_en": "6a8dc7b2da2512458af80763",
+    "commit": "c7254d59cffe7c0565295e6ac9df99cc85d157b3",
+    "arquivo": "figures/caso_semanal_hyundai.pdf",
+    "sha256": "acea198206b4415409321846378608c8538a0be5c9245753c86aebe31687ef07"
+  },
+  "gerador": {
+    "arquivo": "ferramentas/gerar_caso_semanal_hyundai.py",
+    "sha256": "279bfb88b1d8c67fa40b70c498ee57c93d70d9c40ce0e54663e578c9f53d1139"
+  },
+  "calibracao": {
+    "valores_eixo_wm2": [
+      0,
+      250,
+      500,
+      750,
+      1000
+    ],
+    "coordenadas_y_pdf_pt": [
+      "26.065622",
+      "57.799216",
+      "89.532811",
+      "121.266405",
+      "153.000000"
+    ],
+    "formula": "GHI = 1000 * (y - y_min) / (y_max - y_min)"
+  },
+  "verificacao": {
+    "horas_timesnet": 168,
+    "pico_de_5_de_agosto_wm2_derivado_do_pdf": "608.154853",
+    "ordem_series_por_cor": {
+      "152538": "GHI de referência",
+      "114BA4": "TimesNet",
+      "6B588E": "Persistência",
+      "8D6200": "Sazonal ingênuo"
+    },
+    "diferenca_maxima_pt_por_cor_grafico_pt": {
+      "152538": "0.000000",
+      "114BA4": "0.000000",
+      "6B588E": "0.000000",
+      "8D6200": "0.000000"
+    },
+    "diferenca_maxima_pt_por_cor_grafico_en_recriado": {
+      "152538": "0.000000",
+      "114BA4": "0.000000",
+      "6B588E": "0.000000",
+      "8D6200": "0.000000"
+    },
+    "sha256_original_en_verificado_apos_geracao": "acea198206b4415409321846378608c8538a0be5c9245753c86aebe31687ef07"
+  },
+  "derivados_sha256": {
+    "caso_semanal_hyundai.pdf": "0d23e9f52cb678f10604c782f156bb6a79437cbd7dce7f7142f0c1a2cf243b01",
+    "timesnet_serie_vetorial.csv": "6c9efdedb53fec29beb47c61fe8d9752abc8589d9e6d3757616c952f2e01a3ff",
+    "caso_semanal_hyundai.png": "e5508628ab9a889528d432cba384972aa7f7c9661fd1273e0e2fc116d3f798ee"
+  }
+}

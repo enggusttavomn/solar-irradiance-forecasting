@@ -73,11 +73,11 @@ controls against earlier forecasts. Fixed seeds do not guarantee identical
 results across devices. Differences in execution conditions and timing
 methods prevent ranking the models by efficiency.
 
-The audit checked source file hashes and agreement between site-level
-metrics and the reported averages without rerunning training. The
-available archive lacks a complete set of corresponding neural outputs,
-model checkpoints, and software environments needed to reproduce every
-forecast.
+The audit used checksums to verify source data integrity and checked
+agreement between site-level metrics and the reported averages without
+rerunning training. Incomplete availability of neural outputs, model
+checkpoints, and software environments limits full reproduction of the
+forecasts.
 
 \subsection{Physical constraints, weather, and climate context}
 

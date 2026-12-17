@@ -4,10 +4,10 @@ The [PDF directory](pdf/) contains all five reading copies. The journal and IEEE
 
 | Document | LaTeX source | Pages | `SOURCE_DATE_EPOCH` |
 |---|---|---:|---:|
-| [English paper](pdf/paper_en.pdf) | [en/main.tex](en/main.tex) | 18 | 1797115292 |
+| [English paper](pdf/paper_en.pdf) | [en/main.tex](en/main.tex) | 18 | 1797529999 |
 | [English supplement](pdf/supplement_en.pdf) | [en/supplementary_material.tex](en/supplementary_material.tex) | 11 | 1797113881 |
-| [English paper in IEEE format](pdf/paper_ieee.pdf) | [en/main_ieee.tex](en/main_ieee.tex) | 17 | 1797115292 |
-| [Portuguese paper](pdf/paper_pt.pdf) | [pt/main.tex](pt/main.tex) | 18 | 1797115352 |
+| [English paper in IEEE format](pdf/paper_ieee.pdf) | [en/main_ieee.tex](en/main_ieee.tex) | 17 | 1797530011 |
+| [Portuguese paper](pdf/paper_pt.pdf) | [pt/main.tex](pt/main.tex) | 18 | 1797530008 |
 | [Portuguese supplement](pdf/supplement_pt.pdf) | [pt/supplementary_material.tex](pt/supplementary_material.tex) | 12 | 1797113881 |
 
 ## Build the documents
@@ -31,8 +31,12 @@ The [English](en/figures/) and [Portuguese](pt/figures/) source directories alre
 
 ## Verify the PDFs
 
-Tectonic embeds a build timestamp in each PDF. For a byte-for-byte comparison, set `SOURCE_DATE_EPOCH` to the value in the table **before building each document**. For the English paper, run `$env:SOURCE_DATE_EPOCH = '1797115292'` in PowerShell or `export SOURCE_DATE_EPOCH=1797115292` in Bash. Use a separate terminal to limit the setting to that session.
+Tectonic embeds a build timestamp in each PDF. For a byte-for-byte comparison, set `SOURCE_DATE_EPOCH` to the value in the table **before building each document**. For the English paper, run `$env:SOURCE_DATE_EPOCH = '1797529999'` in PowerShell or `export SOURCE_DATE_EPOCH=1797529999` in Bash. Use a separate terminal to limit the setting to that session.
 
-With the original timestamps, Tectonic 0.17.0 and the local package cache reproduced all five PDFs byte for byte. Different package or font versions can change the output. Without fixed timestamps, all 76 pages still matched the reference text and rendered pixels at 144 dpi using pypdfium2 5.13.0.
+Tectonic 0.17.0 reproduced all five reading copies byte for byte using
+the timestamps above and the cached LaTeX packages. Different package
+or font versions can change the PDF encoding. If a binary comparison
+differs after matching timestamps, compare the text and render the
+affected pages.
 
 The IEEE build log reported font substitutions by the `IEEEtran` class. The logs also contained spacing warnings and an encoding warning from `algorithm.sty`. These warnings did not affect the comparison with the supplied PDFs.

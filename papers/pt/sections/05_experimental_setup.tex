@@ -1,8 +1,7 @@
 \subsection{Configuração experimental}
 \label{sec:experiments}
 
-O material suplementar apresenta as datas e o número de origens das quatro
-tarefas do bloco A da Figura~\ref{fig:pipeline}. Em todas elas, expressamos
+Nas quatro tarefas do bloco A da Figura~\ref{fig:pipeline}, expressamos
 MAE e RMSE em W/m$^2$ e MSE em (W/m$^2$)$^2$. Como os alvos têm agregações
 temporais diferentes, interpretamos os erros separadamente por tarefa.
 
@@ -65,10 +64,10 @@ dezembro de 2024. A última janela termina às 23h de 30 de dezembro no
 horário local fixo, já em 31 de dezembro em UTC em algumas localidades a
 oeste.
 
-Usamos a semente 42 nas três redes da tarefa horária. Uma única execução
-por configuração impede estimar a variabilidade entre inicializações. As
-previsões da TimesNet vêm das execuções já ajustadas e auditadas no estudo
-de quantização com dados de 2019 a 2024.
+Usamos apenas a semente 42 nas três redes da tarefa horária, o que
+impede estimar a variabilidade entre inicializações. As métricas da
+TimesNet vêm das execuções auditadas no estudo de quantização com
+dados de 2019 a 2024.
 
 \subsubsection{Protocolo diário}
 
@@ -106,10 +105,7 @@ antecedência e sazonalidade.
 
 A Tabela~\ref{tab:hyperparameters} apresenta os hiperparâmetros
 selecionados para a TimesNet em buscas específicas por tarefa e as
-configurações fixas do Transformer e da LSTM. O material suplementar
-detalha as partições, os modelos, as regras de referência e as
-especificações dos arquivos, incluindo a origem e os hashes dos dados
-contextuais.
+configurações fixas do Transformer e da LSTM.
 
 \input{tables/hyperparameters}
 
@@ -126,7 +122,8 @@ passo. Assim, mantém 8.161 parâmetros nas quatro tarefas.
 
 \input{tables/model_capacity}
 
-As três redes usaram CUDA nas tarefas horária e diária e CPU nas mensais.
+Na comparação principal, as três redes usaram CUDA nas tarefas horária
+e diária e CPU nas mensais.
 Os registros indicam PyTorch 2.12.0 e, quando aplicável, CUDA 12.6. A
 auditoria verificou novos controles horários e diários do Transformer e da
 LSTM e comparou os controles mensais com as previsões anteriores. Sementes

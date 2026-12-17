@@ -21,7 +21,7 @@ class Integridade(unittest.TestCase):
     """Check the manifest, series coverage and temporal boundaries of the protocol."""
 
     def test_manifesto_de_referencia(self):
-        self.assertEqual(conferir_hashes(RAIZ), 192)
+        self.assertEqual(conferir_hashes(RAIZ), 194)
 
     def test_hash_alterado_duplicado_ou_fora_da_raiz(self):
         with TemporaryDirectory() as pasta:

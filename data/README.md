@@ -34,7 +34,8 @@ Use the original daily series to reproduce the daily task.
 |---|---|
 | [Geography](context/geographic_context.csv) | Coordinates for all ten sites, references to company sources and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), and Köppen–Geiger climate classes with confidence scores. |
 | [Weather](context/weather_context_2024.csv) | 3,660 daily records in local solar time (LST). Precipitation, cloud cover, and solar irradiation help explain differences across sites. The [original responses](external/nasa_power/) come from the [NASA POWER Daily API](https://power.larc.nasa.gov/docs/services/api/temporal/daily/). |
-| [Example week](context/baseline_time_series.csv) | 168 hours at Hyundai Metaplant Georgia from August 2 through 8, 2024. The file contains GHI and forecasts from persistence and the annual seasonal naïve method before and after post-processing. It supplies the time series in Figure 7. |
+| [Example week](context/baseline_time_series.csv) | 168 hours at Hyundai Metaplant Georgia from August 2 through 8, 2024. The file contains GHI and forecasts from persistence and the annual seasonal naïve method before and after post-processing. It supplies three series in Figure 7. |
+| [TimesNet curve](context/hyundai_weekly_timesnet_from_figure.csv) | The same 168 targets with values decoded from the vector plot in the English Overleaf paper. The [provenance record](context/hyundai_weekly_timesnet_provenance.json) records its source and precision. |
 
 The map uses the [0.5° grid and legend](external/koppen_geiger/Beck_KG_V1/)
 from [Beck et al. (2018)](https://doi.org/10.1038/sdata.2018.214).

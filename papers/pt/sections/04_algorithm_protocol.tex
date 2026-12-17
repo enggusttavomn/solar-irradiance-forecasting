@@ -3,7 +3,7 @@
 \label{alg:matched-training}
 \footnotesize
 \begin{algorithmic}[1]
-\Require Tarefa $(r,C,H)$, arquivos das localidades, cortes fixos e configurações registradas
+\Require Tarefa $(r,C,H)$, séries de GHI por localidade, cortes fixos e configurações registradas
 \Ensure Cinco conjuntos de previsões alinhadas por variante de entrada e métricas por localidade
 \State Audite os dados e construa janelas de treino inicial, validação, ajuste final e teste com todos os alvos na partição correspondente e entradas anteriores à origem
 \State Ajuste as escalas por localidade $S_A$ com dados anteriores a 2023 e $S_R$ com dados anteriores a 2024

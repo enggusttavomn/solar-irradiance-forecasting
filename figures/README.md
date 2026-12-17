@@ -16,8 +16,16 @@ The generator reads the [validated metrics](../analysis/audit.py) and [site cont
 | 4 | [comparisons.py](comparisons.py) | Cumulative MAE with unquantized inputs. Forecasting the next month's mean GHI is a separate task. |
 | 5 | [comparisons.py](comparisons.py) | At each site, subtract TimesNet MAE from the deterministic baseline's MAE. All ten sites use the baseline with the lowest average MAE for that task. |
 | 6 | [comparisons.py](comparisons.py) | Subtract TimesNet MAE from the best competitor's MAE. Within each panel, all five models use the same input precision. |
-| 7 | [week.py](week.py) | The upper panel shows 168 hours of GHI and both deterministic forecasts. The lower panel shows MAE for all five models across the 363 forecast origins in 2024 at Hyundai Metaplant Georgia. |
+| 7 | [week.py](week.py) | The 168 hourly values combine reference GHI, TimesNet, persistence and the annual seasonal naïve forecast at Hyundai Metaplant Georgia. |
 | S1 | [ranking.py](ranking.py) | Ranking by cumulative MAE with unquantized inputs for five models and 12 horizons. |
+
+The [TimesNet values](../data/context/hyundai_weekly_timesnet_from_figure.csv)
+were extracted from the English Overleaf PDF at revision `c7254d5`. The
+[provenance record](../data/context/hyundai_weekly_timesnet_provenance.json)
+identifies that PDF by SHA-256 and records the conversion from PDF coordinates
+to W/m². These values reproduce the plotted curve at the precision of the PDF.
+The original run's forecast file and weights remain outside this package.
+The paper's annual metrics use the separately archived test results.
 
 [style.py](style.py) defines the colors and markers. The axis limits reflect the data in the paper. If a new series exceeds the plotted range in Figure 4 or 7, the generator requests a review of the limits before plotting the series.
 

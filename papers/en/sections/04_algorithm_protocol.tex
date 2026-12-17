@@ -3,7 +3,7 @@
 \label{alg:matched-training}
 \footnotesize
 \begin{algorithmic}[1]
-\Require Task $(r,C,H)$, site records, fixed cutoffs, and recorded settings
+\Require Task $(r,C,H)$, site-level GHI series, fixed cutoffs, and recorded settings
 \Ensure Five aligned forecast sets per input variant and metrics for each site
 \State Audit the data and build initial training, validation, refit, and test windows with all targets in their assigned partition and inputs preceding the forecast origin
 \State Fit site scales $S_A$ on data before 2023 and $S_R$ on data before 2024

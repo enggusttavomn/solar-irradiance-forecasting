@@ -1,8 +1,8 @@
 \subsection{Experimental Setup}
 \label{sec:experiments}
 
-The Supplementary Material gives dates and forecast origin counts for the
-four tasks in Block A of Figure~\ref{fig:pipeline}. We report MAE and RMSE
+For the four tasks in Block A of Figure~\ref{fig:pipeline}, we report MAE
+and RMSE
 in W/m$^2$ and MSE in (W/m$^2$)$^2$. Because the targets differ in temporal
 aggregation, we interpret errors separately for each task.
 
@@ -64,9 +64,9 @@ includes 363 origins from 1 January to 28 December 2024. The final window
 ends at 11 p.m. on 30 December in fixed local time, already 31 December in
 UTC at some western sites.
 
-We used seed 42 for all three hourly neural models. A single run per
-configuration precludes estimating variability across initializations. The
-TimesNet forecasts come from the audited runs of the tuned model in the
+We used only seed 42 for the three hourly neural models, which
+precludes estimating variability across initializations. TimesNet
+metrics come from the audited runs of the tuned model in the
 quantization study using 2019--2024 data.
 
 \subsubsection{Daily protocol}
@@ -104,9 +104,7 @@ time and seasonality.
 
 Table~\ref{tab:hyperparameters} lists the hyperparameters selected in
 task-specific searches for TimesNet and the fixed settings for Transformer
-and LSTM. The Supplementary Material details the partitions, models,
-baseline rules, and file specifications, including sources and checksums
-for the contextual data.
+and LSTM.
 
 \input{tables/hyperparameters}
 
@@ -123,8 +121,8 @@ It has 8,161 parameters in all four tasks.
 
 \input{tables/model_capacity}
 
-All three networks ran on CUDA for hourly and daily tasks and on CPUs for
-monthly tasks. The records specify PyTorch 2.12.0 and, where applicable,
+In the main comparison, all three networks ran on CUDA for the hourly
+and daily tasks and on CPUs for the monthly tasks. The records specify PyTorch 2.12.0 and, where applicable,
 CUDA 12.6. The audit checked new hourly and daily controls for Transformer
 and LSTM and compared monthly controls against earlier forecasts. Fixed
 seeds do not guarantee identical results across devices or numerical
